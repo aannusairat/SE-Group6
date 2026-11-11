@@ -5,12 +5,14 @@
 A database-driven web application for managing company equipment, preventive and corrective maintenance, work orders, spare parts, maintenance history, and simulated IoT sensor alerts.
 
 ## Course Information
+-Student names: 
+Abdullah Nusairat 
+Mahmoud Alboom
+Abdallah AbuJamous
+Zaid Shihab
 - Course: Software Engineering
 - Group: 6
 - Team Size: 4
 
 ## Main Technologies
 To be determined during project planning.
-
-## Project Status
-Project initialization.
