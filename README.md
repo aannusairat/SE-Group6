@@ -5,7 +5,7 @@
 A database-driven web application for managing company equipment, preventive and corrective maintenance, work orders, spare parts, maintenance history, and simulated IoT sensor alerts.
 
 ## Course Information
--Student names: 
+- Student names: 
 Abdullah Nusairat 
 Mahmoud Alboom
 Abdallah AbuJamous
