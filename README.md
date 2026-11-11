@@ -6,10 +6,10 @@ A database-driven web application for managing company equipment, preventive and
 
 ## Course Information
 - Student names: 
-Abdullah Nusairat 
-Mahmoud Alboom
-Abdallah AbuJamous
-Zaid Shihab
+Abdullah Nusairat,
+Mahmoud Alboom,
+Abdallah AbuJamous,
+and Zaid Shihab
 - Course: Software Engineering
 - Group: 6
 - Team Size: 4
