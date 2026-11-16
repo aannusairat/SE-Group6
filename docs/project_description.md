@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-The Maintenance Management System (MMS) is a web-based application designed to help companies manage and organize their equipment maintenance activities within a single facility.
+The Maintenance Management System (MMS) is a web-based application designed to help companies manage and organize their equipment maintenance activities across multiple facilities.
 
 The system provides a centralized platform for managing equipment, maintenance requests, work orders, technicians, spare parts, maintenance schedules, and maintenance records.
 
@@ -10,7 +10,7 @@ It supports both preventive and corrective maintenance and provides dashboards a
 
 ## 2. Problem Statement
 
-Companies manage different types of equipment, maintenance requests, and maintenance activities.
+Companies that operate across multiple facilities often manage different types of equipment, maintenance requests, and maintenance activities.
 
 When these activities are handled manually or through disconnected systems, several problems can occur, including:
 - Difficulty tracking equipment and its maintenance history.
@@ -26,7 +26,7 @@ The MMS aims to address these problems by providing a centralized system that im
 
 The main objectives of the system are to:
 
-1. Centralize equipment information within the facility.
+1. Centralize equipment information across company facilities.
 2. Allow users to submit and manage maintenance requests.
 3. Enable supervisors to create and assign work orders to technicians.
 4. Track the progress and completion of maintenance activities.
@@ -34,7 +34,7 @@ The main objectives of the system are to:
 6. Manage spare parts and maintenance costs.
 7. Maintain equipment maintenance history.
 8. Monitor simulated sensor readings and generate alerts when predefined thresholds are exceeded.
-9. Provide dashboards and reports to monitor equipment status, maintenance activities, downtime, response time, and repair costs.
+9. Provide dashboards and reports about equipment status, downtime, maintenance activities, and costs.
 
 ## 4. Project Scope
 
@@ -43,7 +43,7 @@ The main objectives of the system are to:
 The system will include:
 
 - User authentication and role-based access control.
-- Equipment management within a single facility.
+- Facility and equipment management.
 - Maintenance request submission and management.
 - Work order creation, assignment, and tracking.
 - Preventive maintenance scheduling.
@@ -75,14 +75,13 @@ Technicians will be able to:
 - Record completed maintenance activities.
 - Report used spare parts and repair costs.
 - View relevant equipment information.
-- Submit maintenance requests.
 
 ### 5.2 Supervisor
 
 Supervisors will be able to:
 - Review maintenance requests.
 - Approve or reject maintenance requests.
-- Assign work orders to technicians.
+- Create and assign work orders.
 - Set maintenance priorities.
 - Monitor technician activities.
 - Review completed work orders.
@@ -91,7 +90,7 @@ Supervisors will be able to:
 
 Administrators will be able to:
 - Manage system users and roles.
-- Manage facility information.
+- Manage company facilities.
 - Manage equipment information.
 - Monitor overall maintenance operations.
 - Access system dashboards and reports.
@@ -100,7 +99,7 @@ Administrators will be able to:
 
 The project will be developed based on the following assumptions:
 
-1. The system will initially support one facility.
+1. The company operates across multiple facilities.
 2. Equipment information is already available and can be registered in the system.
 3. Each system user has an individual account.
 4. Users have permissions based on their assigned roles.
@@ -111,7 +110,7 @@ The project will be developed based on the following assumptions:
 
 ## 7. Expected Outcome
 
-The expected outcome is a functional web-based Maintenance Management System that allows a company to manage equipment and maintenance activities within a single facility.
+The expected outcome is a functional web-based Maintenance Management System that allows a company to manage equipment and maintenance activities across multiple facilities.
 
 The system should demonstrate equipment management, maintenance request handling, work order workflows, preventive maintenance scheduling, maintenance history, reporting, and simulated sensor alerts.
 
