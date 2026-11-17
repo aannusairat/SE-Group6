@@ -1,0 +1,73 @@
+@startuml use_case_diagram
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase { BackgroundColor #F4F8FC; BorderColor #315B7D; ArrowColor #526A7B }
+actor Technician
+actor Supervisor
+actor Administrator
+rectangle "Maintenance Management System (MMS)" {
+  usecase "Log In / Log Out" as Auth
+  usecase "Submit Maintenance Request" as Submit
+  usecase "View Request Status" as Status
+  usecase "View Equipment Details & Status" as ViewEquipment
+  usecase "View Assigned Work Orders" as ViewWO
+  usecase "Update Work Order Progress" as Progress
+  usecase "Record Maintenance Details,
+Completion Time, Parts & Cost" as Record
+  usecase "Complete Work Order" as Complete
+  usecase "Review Maintenance Requests" as Review
+  usecase "Approve / Reject Request" as Decide
+  usecase "Create Work Order" as CreateWO
+  usecase "Assign Technician & Set Priority" as Assign
+  usecase "Review Completed Work" as ReviewCompleted
+  usecase "Manage Preventive Schedules" as Schedules
+  usecase "Manage Facility & Equipment" as ManageEquipment
+  usecase "Manage Users & Roles" as ManageUsers
+  usecase "Manage Spare Parts" as ManageParts
+  usecase "View Maintenance History" as History
+  usecase "View Dashboard & Reports" as Dashboard
+  usecase "Simulate Sensor Readings" as Simulate
+  usecase "Evaluate Reading Thresholds" as Evaluate
+  usecase "Generate Sensor Alert" as Alert
+  usecase "Validate Registered Equipment" as ValidateEquipment
+  usecase "Validate Request / Schedule" as ValidateSource
+}
+Technician -- Auth
+Technician -- Submit
+Technician -- Status
+Technician -- ViewEquipment
+Technician -- ViewWO
+Technician -- Progress
+Technician -- Record
+Technician -- Complete
+Supervisor -- Auth
+Supervisor -- Review
+Supervisor -- Decide
+Supervisor -- CreateWO
+Supervisor -- Assign
+Supervisor -- ReviewCompleted
+Supervisor -- Schedules
+Supervisor -- ManageParts
+Supervisor -- History
+Supervisor -- Dashboard
+Supervisor -- ViewEquipment
+Administrator -- Auth
+Administrator -- ManageUsers
+Administrator -- ManageEquipment
+Administrator -- ManageParts
+Administrator -- History
+Administrator -- Dashboard
+Administrator -- ViewEquipment
+Submit ..> ValidateEquipment : <<include>>
+CreateWO ..> ValidateSource : <<include>>
+Schedules ..> CreateWO : <<include>>
+Complete ..> Record : <<include>>
+Evaluate ..> Alert : <<extend>>
+[threshold exceeded]
+note bottom of Simulate
+  Sensor readings are simulated by an internal MMS module;
+  no physical IoT integration is in the initial scope.
+end note
+@enduml
