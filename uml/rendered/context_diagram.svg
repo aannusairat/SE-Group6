@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 560" width="100%" role="img" aria-label="System Context Diagram for Maintenance Management System">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+    </marker>
+  </defs>
+
+  <!-- TOP: IoT Simulator -->
+  <g>
+    <rect x="335" y="28" width="210" height="74" rx="8" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.8" />
+    <text x="440" y="54" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-style="italic" fill="currentColor" opacity="0.75">«external_system»</text>
+    <text x="440" y="79" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="600" fill="currentColor">IoT Simulator</text>
+  </g>
+
+  <!-- CENTER: Maintenance Management System -->
+  <g>
+    <rect x="315" y="208" width="250" height="104" rx="8" fill="#1168BD" fill-opacity="0.14" stroke="currentColor" stroke-width="2.2" />
+    <text x="440" y="234" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-style="italic" fill="currentColor" opacity="0.8">«system»</text>
+    <text x="440" y="259" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="currentColor">Maintenance</text>
+    <text x="440" y="281" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="currentColor">Management System</text>
+  </g>
+
+  <!-- LEFT ACTOR: Supervisor -->
+  <g>
+    <circle cx="84" cy="226" r="11" fill="none" stroke="currentColor" stroke-width="1.8" />
+    <line x1="84" y1="237" x2="84" y2="266" stroke="currentColor" stroke-width="1.8" />
+    <line x1="65" y1="248" x2="103" y2="248" stroke="currentColor" stroke-width="1.8" />
+    <line x1="84" y1="266" x2="69" y2="288" stroke="currentColor" stroke-width="1.8" />
+    <line x1="84" y1="266" x2="99" y2="288" stroke="currentColor" stroke-width="1.8" />
+    <text x="84" y="311" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="600" fill="currentColor">Supervisor</text>
+  </g>
+
+  <!-- RIGHT ACTOR: Technician -->
+  <g>
+    <circle cx="796" cy="226" r="11" fill="none" stroke="currentColor" stroke-width="1.8" />
+    <line x1="796" y1="237" x2="796" y2="266" stroke="currentColor" stroke-width="1.8" />
+    <line x1="777" y1="248" x2="815" y2="248" stroke="currentColor" stroke-width="1.8" />
+    <line x1="796" y1="266" x2="781" y2="288" stroke="currentColor" stroke-width="1.8" />
+    <line x1="796" y1="266" x2="811" y2="288" stroke="currentColor" stroke-width="1.8" />
+    <text x="796" y="311" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="600" fill="currentColor">Technician</text>
+  </g>
+
+  <!-- BOTTOM ACTOR: Administrator -->
+  <g>
+    <circle cx="440" cy="458" r="11" fill="none" stroke="currentColor" stroke-width="1.8" />
+    <line x1="440" y1="469" x2="440" y2="498" stroke="currentColor" stroke-width="1.8" />
+    <line x1="421" y1="480" x2="459" y2="480" stroke="currentColor" stroke-width="1.8" />
+    <line x1="440" y1="498" x2="425" y2="520" stroke="currentColor" stroke-width="1.8" />
+    <line x1="440" y1="498" x2="455" y2="520" stroke="currentColor" stroke-width="1.8" />
+    <text x="440" y="543" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="600" fill="currentColor">Administrator</text>
+  </g>
+
+  <!-- ARROW: IoT Simulator -> System -->
+  <line x1="440" y1="102" x2="440" y2="203" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)" />
+  <text x="454" y="158" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" fill="currentColor">Sensor Readings</text>
+
+  <!-- ARROWS: Supervisor <-> System -->
+  <line x1="118" y1="238" x2="310" y2="238" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)" />
+  <text x="216" y="227" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" fill="currentColor">Monitoring requests</text>
+
+  <line x1="315" y1="282" x2="123" y2="282" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)" />
+  <text x="216" y="302" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" fill="currentColor">Status and alerts</text>
+
+  <!-- ARROWS: Technician <-> System -->
+  <line x1="762" y1="238" x2="570" y2="238" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)" />
+  <text x="664" y="227" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" fill="currentColor">Maintenance requests</text>
+
+  <line x1="565" y1="282" x2="757" y2="282" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)" />
+  <text x="664" y="302" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" fill="currentColor">Work assignments</text>
+
+  <!-- ARROWS: Administrator <-> System -->
+  <line x1="422" y1="312" x2="422" y2="442" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)" />
+  <text x="408" y="382" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" fill="currentColor">Operation results</text>
+
+  <line x1="458" y1="447" x2="458" y2="317" stroke="currentColor" stroke-width="1.8" marker-end="url(#arrow)" />
+  <text x="472" y="382" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" fill="currentColor">Management requests</text>
+</svg>
