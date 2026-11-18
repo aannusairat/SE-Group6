@@ -6,15 +6,16 @@
 
 This document defines the incremental development strategy for the Maintenance Management System (MMS).
 
-The system will be developed through a sequence of small, reviewable increments. Each functional increment will have two checkpoints:
+The system will be developed through small, reviewable increments. Each functional increment will normally have two checkpoints:
 
 1. **Design checkpoint:** Requirements, architecture, and relevant UML diagrams are prepared or updated.
+2. **Working checkpoint:** Functionality is implemented using Agentic AI, reviewed, tested, and demonstrated.
 
-2. **Working checkpoint:** The functionality is implemented using Agentic AI, reviewed, tested, and demonstrated.
+Each completed checkpoint will be merged through a GitHub Pull Request and assigned an appropriate version tag.
 
-Each completed working increment will be merged through a GitHub Pull Request and assigned a version tag.
+The design work will also be delivered progressively. The initial architecture diagrams, interaction diagrams, and structural diagram will be developed and reviewed as separate design milestones.
 
-The planned versions are based on the current requirements specification. They may be adjusted following team reviews, architecture decisions, and implementation findings.
+The plan is based on the current requirements specification. It may be adjusted following team reviews, architecture decisions, and implementation findings.
 
 ## 2. Development and Versioning Strategy
 
@@ -31,18 +32,24 @@ The project will use the following conventions:
 
 Each design and working checkpoint must represent a reviewed and merged repository state before it is tagged.
 
-## 3. Increment Overview
+The initial design milestones will be organized as follows:
 
-The following table summarizes the planned development increments.
+- `v0.1.0-design`: System architecture diagrams.
+- `v0.2.0-design`: System interaction diagrams.
+- `v0.3.0-design`: System structural diagram.
+
+Subsequent design and working checkpoints will cover the individual functional capabilities of the MMS.
+
+## 3. Increment Overview
 
 | Version | Type | Capability / Scope | Deliverable / Evidence | Requirements / Design Links |
 |---|---|---|---|---|
-| v0.1.0-design | Design | Project foundation and system architecture | Initial architecture and UML diagrams | Requirements; C4; use cases; `/uml/` |
+| v0.1.0-design | Design | System architecture | C4 Context, C4 Container, Component diagrams | `/uml/`; `architecture.md` |
 | v0.1.0 | Working | Application foundation | Runnable application skeleton and initial tests | `/src/`; `/tests/` |
-| v0.2.0-design | Design | Authentication and user management | Authentication and role-permission design | FR-01–FR-04; NFR-01–NFR-03; BR-02 |
-| v0.2.0 | Working | Authentication and user management | Login, logout, user management, and tests | Authentication and user modules |
-| v0.3.0-design | Design | Facility and equipment management | Facility/equipment models and interactions | FR-05–FR-08; BR-01 |
-| v0.3.0 | Working | Facility and equipment management | Facility and equipment functionality with tests | Facility and equipment modules |
+| v0.2.0-design | Design | System interactions | Use Case, Sequence, Activity diagrams and important Use Case Descriptions | Requirements; `/uml/` |
+| v0.2.0 | Working | Authentication and user management | Login, logout, user management, role permissions, and tests | FR-01–FR-04; NFR-01–NFR-03; BR-02 |
+| v0.3.0-design | Design | System structure | Class Diagram and relevant structural/data model updates | `/uml/`; requirements |
+| v0.3.0 | Working | Equipment management | Equipment registration, updates, viewing, and tests | FR-05–FR-08; BR-01 |
 | v0.4.0-design | Design | Maintenance request management | Request workflow and status design | FR-09–FR-13; BR-03 |
 | v0.4.0 | Working | Maintenance request management | Request submission, review, approval, and rejection | Maintenance request module |
 | v0.5.0-design | Design | Work order management | Work order lifecycle and assignment design | FR-14–FR-20; BR-04–BR-06; BR-08 |
@@ -59,7 +66,7 @@ The following table summarizes the planned development increments.
 
 ## 4. Detailed Increment Descriptions
 
-### Increment 1 — Project Foundation
+### Increment 1 — System Architecture
 
 **Design checkpoint: v0.1.0-design**
 
@@ -70,31 +77,29 @@ The following table summarizes the planned development increments.
 - Define the system boundary and external actors.
 - Establish the initial system architecture.
 - Identify the main application components.
-- Define the initial data model.
-- Identify the main system use cases.
+- Define the responsibilities of the main components.
 - Select the technology stack and development tools.
-
-**Tools:**
-
-- PlantUML or Draw.io for diagrams.
-- GitHub for version control.
-- Architecture and modeling tools selected by the team.
 
 **Expected design deliverables:**
 
 - C4 Level 1 System Context Diagram.
 - C4 Level 2 Container Diagram.
 - High-level architecture/component diagram.
-- Use Case Diagram.
-- Initial data model or ERD.
 - Initial technology-stack decision.
+
+**Tools:**
+
+- PlantUML or Draw.io.
+- GitHub for version control.
+- Architecture and modeling tools selected by the team.
 
 **Acceptance criteria:**
 
-- The system boundary and main actors are clearly defined.
-- The main components and their responsibilities are documented.
-- The initial architecture and diagrams are reviewed by the team.
-- The selected technology stack is documented.
+- The system boundary and external actors are clearly defined.
+- The main containers and components are identified.
+- Component responsibilities are documented.
+- The architecture diagrams are reviewed by the team.
+- The technology-stack decision is documented.
 
 **Working checkpoint: v0.1.0**
 
@@ -122,30 +127,45 @@ The following table summarizes the planned development increments.
 - Initial tests or health checks pass.
 - Run instructions are documented.
 
-### Increment 2 — Authentication and User Management
+### Increment 2 — System Interaction Design and Authentication
 
 **Design checkpoint: v0.2.0-design**
 
-**Main question:** How will users authenticate, and how will access permissions differ between administrators, supervisors, and technicians?
+**Main question:** How will users interact with the MMS, and how will the main system workflows operate?
 
 **Scope:**
 
-- Design the login and logout workflow.
-- Define the user model.
-- Define role-based access permissions.
-- Define secure password storage.
+- Identify the main system actors and use cases.
+- Model the important interactions between users and the system.
+- Model representative interactions between system components.
+- Model important workflows and decisions.
+- Define the main use case descriptions.
 
-**Requirements:** FR-01–FR-04, NFR-01–NFR-03, BR-02.
+**Expected design deliverables:**
 
-**Tools:** PlantUML or Draw.io, selected architecture tools, and security design references.
+- Use Case Diagram.
+- Important Use Case Descriptions.
+- Sequence Diagram(s) for representative interactions.
+- Activity Diagram(s) for important workflows.
+
+**Requirements:** Use the relevant functional requirements and user roles from `requirements.md`.
+
+**Tools:**
+
+- PlantUML or Draw.io.
+- GitHub.
+- Architecture and UML modeling tools.
 
 **Acceptance criteria:**
 
-- The user model and role permissions are documented.
-- Login and logout interactions are modeled.
-- Security requirements are considered in the design.
+- The main actors and use cases are identified.
+- Important use cases have clear descriptions.
+- Sequence diagrams show the main interactions.
+- Activity diagrams show the important workflow steps and decisions.
+- The diagrams are consistent with the architecture.
+- The team reviews and approves the diagrams.
 
-**Working checkpoint: v0.2.0**
+**Working checkpoint: v0.2.0 — Authentication and User Management**
 
 **Main question:** Can users authenticate and access only the functions allowed by their roles?
 
@@ -156,7 +176,14 @@ The following table summarizes the planned development increments.
 - Implement role-based access control.
 - Store passwords securely.
 
-**Tools:** Selected coding agent, application framework, database, and testing framework.
+**Requirements:** FR-01–FR-04, NFR-01–NFR-03, BR-02.
+
+**Tools:**
+
+- Selected coding agent.
+- Application framework.
+- Database.
+- Testing framework.
 
 **Acceptance criteria:**
 
@@ -166,47 +193,67 @@ The following table summarizes the planned development increments.
 - Administrators can create, update, and deactivate accounts.
 - Authentication tests pass.
 
-### Increment 3 — Facility and Equipment Management
+### Increment 3 — Structural Design and Equipment Management
 
 **Design checkpoint: v0.3.0-design**
 
-**Main question:** How will the system manage the facility information and associate equipment with the registered facility?
+**Main question:** What are the main classes in the MMS, and how are they related?
 
 **Scope:**
 
-- Define the facility and equipment data models.
-- Define the relationship between the facility and equipment.
-- Design equipment registration and update interactions.
-- Define equipment maintenance status information.
+- Identify the main application and domain classes.
+- Define important class attributes and operations.
+- Define associations and multiplicities.
+- Identify inheritance or composition where applicable.
+- Review the structural model against the system requirements.
+
+**Expected design deliverables:**
+
+- Class Diagram.
+- Relevant updates to the initial data model, if needed.
+
+**Requirements:** Use the relevant requirements from `requirements.md`.
+
+**Tools:**
+
+- PlantUML or Draw.io.
+- GitHub.
+- UML modeling tools.
+
+**Acceptance criteria:**
+
+- The principal domain classes are identified.
+- Important attributes and operations are documented.
+- Class relationships and multiplicities are clear.
+- The class diagram is consistent with the architecture and use cases.
+- The team reviews and approves the diagram.
+
+**Working checkpoint: v0.3.0 — Equipment Management**
+
+**Main question:** Can authorized users manage the company's equipment?
+
+**Scope:**
+
+- Register equipment belonging to the company.
+- Update equipment information.
+- Display equipment details.
+- Display equipment maintenance status.
 
 **Requirements:** FR-05–FR-08, BR-01.
 
-**Tools:** UML/ERD modeling tools and the selected architecture tools.
+**Tools:**
+
+- Selected coding agent.
+- Application framework.
+- Database.
+- Testing framework.
 
 **Acceptance criteria:**
 
-- Facility and equipment data models are documented.
-- Equipment must belong to the registered facility.
-- Registration, update, and viewing workflows are designed.
-
-**Working checkpoint: v0.3.0**
-
-**Main question:** Can authorized users manage the facility information and its equipment?
-
-**Scope:**
-
-- Manage the supported facility information.
-- Register and update equipment.
-- Associate equipment with the registered facility.
-- Display equipment details and maintenance status.
-
-**Tools:** Selected coding agent, application framework, database, and testing framework.
-
-**Acceptance criteria:**
-
-- Administrators can manage the facility information.
-- Equipment must be associated with the registered facility.
+- Administrators can register and update equipment.
+- Equipment information is stored correctly.
 - Authorized users can view equipment details.
+- Equipment maintenance status is displayed.
 - Equipment management tests pass.
 
 ### Increment 4 — Maintenance Request Management
@@ -217,14 +264,14 @@ The following table summarizes the planned development increments.
 
 **Scope:**
 
-- Design the maintenance request data model.
+- Define the maintenance request data model.
 - Define request statuses.
 - Model request submission and supervisor review.
 - Define approval and rejection workflows.
 
 **Requirements:** FR-09–FR-13, BR-03.
 
-**Tools:** UML activity and sequence diagrams, ERD, and architecture tools.
+**Tools:** UML activity and sequence diagrams, data modeling tools, and architecture tools.
 
 **Acceptance criteria:**
 
@@ -270,7 +317,7 @@ The following table summarizes the planned development increments.
 
 **Requirements:** FR-14–FR-20, BR-04–BR-06, BR-08.
 
-**Tools:** UML activity diagrams, sequence diagrams, ERD, and architecture tools.
+**Tools:** UML activity diagrams, sequence diagrams, data modeling tools, and architecture tools.
 
 **Acceptance criteria:**
 
@@ -278,7 +325,7 @@ The following table summarizes the planned development increments.
 - Assignment rules are defined.
 - Technician permissions are documented.
 - Completion and review workflows are modeled.
-- The required maintenance details before completion are defined.
+- Required maintenance details before completion are defined.
 
 **Working checkpoint: v0.5.0**
 
@@ -320,7 +367,7 @@ The following table summarizes the planned development increments.
 
 **Requirements:** FR-21–FR-24.
 
-**Tools:** UML, ERD, and architecture tools.
+**Tools:** UML, data modeling tools, and architecture tools.
 
 **Acceptance criteria:**
 
@@ -364,7 +411,7 @@ The following table summarizes the planned development increments.
 
 **Requirements:** FR-25–FR-27.
 
-**Tools:** ERD, UML, and architecture tools.
+**Tools:** Data modeling tools, UML, and architecture tools.
 
 **Acceptance criteria:**
 
@@ -406,7 +453,7 @@ The following table summarizes the planned development increments.
 
 **Requirements:** FR-28–FR-33, FR-38–FR-39.
 
-**Tools:** UML, ERD, dashboard design tools, and architecture tools.
+**Tools:** UML, data modeling tools, dashboard design tools, and architecture tools.
 
 **Acceptance criteria:**
 
@@ -520,15 +567,19 @@ The following table summarizes the planned development increments.
 
 ## 5. Cross-Cutting Requirements
 
-The following non-functional requirements apply across multiple increments rather than belonging to only one feature:
+Non-functional requirements apply across multiple increments rather than belonging to only one feature.
 
-- NFR-02: Role-based access control across system functions.
-- NFR-04 and NFR-05: Performance and concurrent access.
-- NFR-06, NFR-07, and NFR-08: Usability and user feedback.
-- NFR-09, NFR-10, and NFR-11: Input validation, data consistency, and access protection.
-- NFR-12 and NFR-13: Maintainability and documentation.
+The team will consider the applicable non-functional requirements throughout development, including:
 
-These requirements must be considered and validated throughout development.
+- Security and authentication.
+- Role-based access control.
+- Performance and concurrent access.
+- Usability and user feedback.
+- Input validation and data consistency.
+- Access protection.
+- Maintainability and documentation.
+
+The specific NFR identifiers and their validation evidence will be maintained in `requirements.md` and `traceability_matrix.md`.
 
 ## 6. Increment Completion Workflow
 
