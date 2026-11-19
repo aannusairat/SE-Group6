@@ -9,26 +9,53 @@ actor Supervisor
 actor Administrator
 actor "IoT Simulator" as IoT
 rectangle "Maintenance Management System (MMS)" as MMS {
-  usecase "Submit Maintenance Request" as Submit
-  usecase "View & Update Assigned Work" as AssignedWork
-  usecase "Review Requests & Assign Work" as ReviewAssign
-  usecase "Monitor Work Status & Alerts" as Monitor
-  usecase "Manage Users & Equipment" as Manage
-  usecase "View Dashboard & Operational Reports" as Results
-  usecase "Send Simulated Sensor Readings" as SensorReadings
+  together {
+    usecase "Manage Users & Roles" as Users
+    usecase "Manage Facilities" as Facilities
+    usecase "Manage Equipment" as Equipment
+    usecase "Manage Spare Parts" as SpareParts
+    usecase "View Dashboard" as Dashboard
+    usecase "View Operational Reports" as Reports
+  }
+  together {
+    usecase "Submit & Track Maintenance Requests" as Requests
+    usecase "View & Update Assigned Work Orders" as AssignedWork
+    usecase "Record Maintenance Details, Parts & Repair Cost" as RecordWork
+  }
+  together {
+    usecase "Review & Approve/Reject Requests" as ReviewRequests
+    usecase "Create & Assign Work Orders" as WorkOrders
+    usecase "Manage Preventive Maintenance" as Preventive
+    usecase "Monitor Work Status & Alerts" as Monitor
+    usecase "Review Completed Work & History" as History
+  }
+  together {
+    usecase "Receive Sensor Readings" as ReceiveReadings
+    usecase "Evaluate Sensor Readings" as EvaluateReadings
+    usecase "Generate Sensor Alerts" as GenerateAlerts
+  }
 }
-Technician -- Submit
+Administrator -- Users
+Administrator -- Facilities
+Administrator -- Equipment
+Administrator -- SpareParts
+Administrator -- Dashboard
+Administrator -- Reports
+Technician -- Requests
 Technician -- AssignedWork
-Supervisor -- ReviewAssign
+Technician -- RecordWork
+Supervisor -- ReviewRequests
+Supervisor -- WorkOrders
+Supervisor -- Preventive
 Supervisor -- Monitor
-Administrator -- Manage
-Administrator -- Results
-IoT -- SensorReadings
-note right of SensorReadings
-  IoT Simulator sends readings to the MMS.
-  The MMS checks thresholds and generates alerts for supervisors.
+Supervisor -- History
+IoT -- ReceiveReadings
+ReceiveReadings ..> EvaluateReadings : <<include>>
+GenerateAlerts ..> EvaluateReadings : <<extend>> [threshold exceeded]
+note right of SpareParts
+  Spare-parts management is assigned to Administrator here because the requirements specify authorized users but no separate stock role.
 end note
-note bottom of MMS
-  Related tasks are grouped into a small number of user goals.
+note right of ReceiveReadings
+  The external IoT Simulator sends readings. MMS evaluates thresholds and creates alerts for supervisors.
 end note
 @enduml
