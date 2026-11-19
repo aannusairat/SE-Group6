@@ -1,0 +1,75 @@
+@startuml MMS_Container_Diagram
+
+title Maintenance Management System (MMS)\nContainer Diagram
+
+top to bottom direction
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+
+skinparam rectangle {
+    BackgroundColor #EAF2F8
+    BorderColor #2874A6
+    FontColor #17202A
+    RoundCorner 12
+}
+
+skinparam database {
+    BackgroundColor #FCF3CF
+    BorderColor #B7950B
+    FontColor #17202A
+}
+
+'========================
+' USERS
+'========================
+
+actor "Administrator" as Admin
+actor "Supervisor" as Supervisor
+actor "Technician" as Technician
+
+'========================
+' EXTERNAL SYSTEM
+'========================
+
+rectangle "4. IoT SIMULATOR\n\nSimulates equipment sensors.\n\n- Generates sample readings\n- Sends readings to backend\n- Simulates abnormal readings" as IoT #FCF3CF
+
+'========================
+' SYSTEM CONTAINERS
+'========================
+
+package "Maintenance Management System (MMS)" {
+
+    rectangle "1. WEB APPLICATION\n\nUser interface for all users.\n\n- Login\n- Equipment management\n- Maintenance requests\n- Work orders\n- Dashboard" as Web
+
+    rectangle "2. BACKEND SYSTEM\n\nProcesses and manages system operations.\n\n- Checks user permissions\n- Processes maintenance requests\n- Assigns work orders\n- Manages equipment and parts\n- Creates alerts and reports" as Backend
+
+    database "3. DATABASE\n\nStores system information.\n\n- Users and roles\n- Equipment\n- Maintenance requests\n- Work orders\n- Spare parts and costs\n- Maintenance history\n- Sensor readings" as DB
+}
+
+'========================
+' USER CONNECTIONS
+'========================
+
+Admin --> Web : Uses the system
+Supervisor --> Web : Uses the system
+Technician --> Web : Uses the system
+
+'========================
+' SYSTEM COMMUNICATION
+'========================
+
+Web --> Backend : Returns results
+
+Backend --> Web : Sends user actions
+
+Backend --> DB : Saves and retrieves information
+
+IoT --> Backend : Sends simulated readings
+
+@enduml
