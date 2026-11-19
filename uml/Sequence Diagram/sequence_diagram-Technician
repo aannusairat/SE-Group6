@@ -1,0 +1,74 @@
+@startuml MMS_Submit_Maintenance_Request
+
+title Maintenance Management System (MMS)
+title Sequence Diagram - Submit Maintenance Request
+
+autonumber
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequence {
+    ArrowColor #34495E
+    LifeLineBorderColor #9AAFC1
+    ParticipantBorderColor #4779A8
+    ParticipantBackgroundColor #EAF2F8
+    ParticipantFontColor #193B5A
+    ActorBorderColor #34495E
+    GroupBorderColor #8095AA
+    GroupBackgroundColor #F4F7FB
+}
+
+actor Technician
+participant "Web Application" as Web
+participant "API Controller" as API
+participant "Authentication & Authorization" as Auth
+participant "Maintenance Request Management" as Request
+participant "Equipment Management" as Equipment
+participant "Repository / Data Access" as Repository
+database "MMS Database" as DB
+
+Technician -> Web : Open maintenance request form
+Web --> Technician : Display request form
+
+Technician -> Web : Submit request details
+Web -> API : Send maintenance request
+
+API -> Auth : Verify identity and permissions
+
+alt User is not authorized
+    Auth --> API : Access denied
+    API --> Web : Return authorization error
+    Web --> Technician : Display error message
+
+else User is authorized
+    Auth --> API : Access granted
+
+    API -> Request : Create maintenance request
+    Request -> Equipment : Validate selected equipment
+    Equipment -> Repository : Retrieve equipment details
+    Repository -> DB : Query equipment
+    DB --> Repository : Return equipment data
+    Repository --> Equipment : Return equipment details
+
+    alt Equipment is invalid
+        Equipment --> Request : Validation failed
+        Request --> API : Reject request
+        API --> Web : Return validation error
+        Web --> Technician : Display error message
+
+    else Equipment is valid
+        Equipment --> Request : Validation successful
+        Request -> Repository : Save maintenance request
+        Repository -> DB : Insert request record
+        DB --> Repository : Confirm saved request
+        Repository --> Request : Return saved request
+
+        Request --> API : Request created successfully
+        API --> Web : Return confirmation and request ID
+        Web --> Technician : Display success message
+    end
+end
+
+@enduml
