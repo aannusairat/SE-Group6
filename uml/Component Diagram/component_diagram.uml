@@ -1,0 +1,60 @@
+@startuml component_diagram
+left to right direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam component { BackgroundColor #F4F8FC; BorderColor #315B7D }
+actor "Administrator / Supervisor / Technician" as Users
+cloud "IoT Simulator" as IoT
+package "Presentation Layer" {
+  component "Web Application UI\nRole-Based Screens & Dashboard" as UI
+}
+package "Application Layer" {
+  component "User Management\nAuthentication & Roles" as UserMgmt
+  component "Facility Management" as Facility
+  component "Equipment Management" as Equipment
+  component "Maintenance Request\nManagement" as Requests
+  component "Work Order Management" as WorkOrders
+  component "Preventive Maintenance" as Preventive
+  component "Spare Parts & Maintenance Costs" as SpareParts
+  component "Maintenance History" as History
+  component "Reports & Dashboard" as Reports
+  component "Sensor Reading & Alert Processing" as Sensors
+}
+package "Data Layer" {
+  database "Centralized MMS Database" as DB
+}
+Users --> UI
+UI --> UserMgmt
+UI --> Facility
+UI --> Equipment
+UI --> Requests
+UI --> WorkOrders
+UI --> Preventive
+UI --> SpareParts
+UI --> History
+UI --> Reports
+UI --> Sensors
+Requests --> Equipment : registered equipment
+WorkOrders --> Requests : approved requests
+Preventive --> WorkOrders : scheduled maintenance
+WorkOrders --> SpareParts : parts and costs
+WorkOrders --> History : completed maintenance
+Reports --> History : history and downtime
+IoT --> Sensors : simulated readings
+Sensors --> DB : readings and alerts
+UserMgmt --> DB
+Facility --> DB
+Equipment --> DB
+Requests --> DB
+WorkOrders --> DB
+Preventive --> DB
+SpareParts --> DB
+History --> DB
+Reports --> DB
+note right of Sensors
+  The MMS evaluates simulated readings against predefined thresholds
+  and generates alerts when a threshold is exceeded.
+end note
+@enduml
