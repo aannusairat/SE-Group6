@@ -1,0 +1,28 @@
+
+@startuml MMS_Context_Diagram
+
+!include <C4/C4_Context>
+
+title Maintenance Management System (MMS)\nSystem Context Diagram (C4 Level 1)
+
+LAYOUT_TOP_DOWN()
+
+' People
+Person(admin, "Administrator", "Manages users, facility, equipment and system data.")
+Person(supervisor, "Supervisor", "Reviews requests, assigns work orders and monitors maintenance.")
+Person(technician, "Technician", "Submits maintenance requests and updates assigned work.")
+
+' Main system
+System(mms, "Maintenance Management System", "Supports corrective and preventive maintenance, equipment monitoring, reporting and alerts.")
+
+' External system
+System_Ext(iot, "IoT Simulator", "Generates and sends simulated sensor readings.")
+
+' Relationships
+Rel_D(admin, mms, "Manages users and assets; views reports")
+Rel_D(supervisor, mms, "Reviews requests and assigns work")
+Rel_D(technician, mms, "Submits requests and records maintenance")
+
+Rel_U(iot, mms, "Sends simulated sensor readings")
+
+@enduml

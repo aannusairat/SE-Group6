@@ -1,60 +1,180 @@
+
 @startuml component_diagram
-left to right direction
-skinparam componentStyle uml2
+
+title Maintenance Management System (MMS)\nComponent Diagram
+
+top to bottom direction
+
+skinparam backgroundColor white
 skinparam shadowing false
 skinparam packageStyle rectangle
+skinparam componentStyle rectangle
 skinparam linetype ortho
-skinparam component { BackgroundColor #F4F8FC; BorderColor #315B7D }
+skinparam nodesep 50
+skinparam ranksep 50
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #526A7B
+skinparam sameClassWidth true
+
+skinparam component {
+    BackgroundColor #F4F8FC
+    BorderColor #315B7D
+    FontColor #17202A
+    RoundCorner 12
+}
+
+skinparam package {
+    BackgroundColor #FAFCFE
+    BorderColor #315B7D
+    FontColor #315B7D
+}
+
+skinparam database {
+    BackgroundColor #F4F8FC
+    BorderColor #315B7D
+    FontColor #17202A
+}
+
+'========================
+' EXTERNAL ACTORS
+'========================
+
 actor "Administrator / Supervisor / Technician" as Users
-cloud "IoT Simulator" as IoT
-package "Presentation Layer" {
-  component "Web Application UI\nRole-Based Screens & Dashboard" as UI
+
+rectangle "IoT Simulator\n<<External System>>" as IoT #F2F2F2
+
+'========================
+' SYSTEM BOUNDARY
+'========================
+
+rectangle "Maintenance Management System (MMS)" as MMS {
+
+    '========================
+    ' PRESENTATION LAYER
+    '========================
+
+    package "Presentation Layer" as Presentation {
+
+        component "Web Application UI\nRole-Based Screens & Dashboard" as UI
+
+    }
+
+    '========================
+    ' APPLICATION LAYER
+    '========================
+
+    package "Application Layer" as Application {
+
+        ' First Row
+
+        together {
+            component "User Management\nAuthentication & Roles" as UserMgmt
+            component "Facility & Equipment\nManagement" as Equipment
+            component "Maintenance Request\nManagement" as Requests
+        }
+
+        ' Second Row
+
+        together {
+            component "Work Order\nManagement" as WorkOrders
+            component "Preventive Maintenance\nScheduling" as Preventive
+            component "Spare Parts &\nMaintenance Costs" as SpareParts
+        }
+
+        ' Third Row
+
+        together {
+            component "Maintenance\nHistory" as History
+            component "Reports &\nDashboard" as Reports
+            component "Sensor Reading &\nAlert Processing" as Sensors
+        }
+
+        '========================
+        ' HORIZONTAL ALIGNMENT
+        '========================
+
+        UserMgmt -[hidden]right-> Equipment
+        Equipment -[hidden]right-> Requests
+
+        WorkOrders -[hidden]right-> Preventive
+        Preventive -[hidden]right-> SpareParts
+
+        History -[hidden]right-> Reports
+        Reports -[hidden]right-> Sensors
+
+        '========================
+        ' VERTICAL ALIGNMENT
+        '========================
+
+        UserMgmt -[hidden]down-> WorkOrders
+        Equipment -[hidden]down-> Preventive
+        Requests -[hidden]down-> SpareParts
+
+        WorkOrders -[hidden]down-> History
+        Preventive -[hidden]down-> Reports
+        SpareParts -[hidden]down-> Sensors
+
+    }
+
+    '========================
+    ' DATA LAYER
+    '========================
+
+    package "Data Layer" as Data {
+
+database "Centralized MMS Database\n\nUsers - Facility - Equipment - Maintenance Requests\nWork Orders - Preventive Schedules\nSpare Parts - Work Order Spare Parts\nMaintenance Records - Sensors - Sensor Readings - Alerts" as DB
+    }
 }
-package "Application Layer" {
-  component "User Management\nAuthentication & Roles" as UserMgmt
-  component "Facility Management" as Facility
-  component "Equipment Management" as Equipment
-  component "Maintenance Request\nManagement" as Requests
-  component "Work Order Management" as WorkOrders
-  component "Preventive Maintenance" as Preventive
-  component "Spare Parts & Maintenance Costs" as SpareParts
-  component "Maintenance History" as History
-  component "Reports & Dashboard" as Reports
-  component "Sensor Reading & Alert Processing" as Sensors
-}
-package "Data Layer" {
-  database "Centralized MMS Database" as DB
-}
-Users --> UI
-UI --> UserMgmt
-UI --> Facility
-UI --> Equipment
-UI --> Requests
-UI --> WorkOrders
-UI --> Preventive
-UI --> SpareParts
-UI --> History
-UI --> Reports
-UI --> Sensors
-Requests --> Equipment : registered equipment
-WorkOrders --> Requests : approved requests
-Preventive --> WorkOrders : scheduled maintenance
-WorkOrders --> SpareParts : parts and costs
-WorkOrders --> History : completed maintenance
-Reports --> History : history and downtime
-IoT --> Sensors : simulated readings
-Sensors --> DB : readings and alerts
-UserMgmt --> DB
-Facility --> DB
-Equipment --> DB
-Requests --> DB
-WorkOrders --> DB
-Preventive --> DB
-SpareParts --> DB
-History --> DB
-Reports --> DB
-note right of Sensors
-  The MMS evaluates simulated readings against predefined thresholds
-  and generates alerts when a threshold is exceeded.
-end note
+
+'========================
+' USER INTERACTION
+'========================
+
+Users -down-> UI
+
+'========================
+' LAYER COMMUNICATION
+'========================
+
+UI -[norank]down-> Application : Application requests
+
+Application -[norank]down-> DB : Data access
+
+'========================
+' COMPONENT RELATIONSHIPS
+'========================
+
+Requests -[norank,dashed]-> Equipment
+
+WorkOrders -[norank,dashed]-> Requests
+
+Preventive -[norank,dashed]-> WorkOrders
+
+WorkOrders -[norank,dashed]-> SpareParts
+
+WorkOrders -[norank,dashed]-> History
+
+Reports -[norank,dashed]-> History
+
+Preventive -[norank,dashed]-> Equipment
+
+Sensors -[norank,dashed]-> Equipment
+
+'========================
+' LAYER CENTERING
+'========================
+
+UI -[hidden]down-> Equipment
+
+Reports -[hidden]down-> DB
+
+'========================
+' SENSOR INTEGRATION
+'========================
+
+Sensors -[hidden]right-> IoT
+
+IoT -[norank]-> Sensors : Sensor readings
+
 @enduml
