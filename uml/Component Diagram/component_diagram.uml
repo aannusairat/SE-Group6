@@ -1,43 +1,180 @@
+
 @startuml component_diagram
- top to bottom direction
- skinparam componentStyle uml2
- skinparam shadowing false
- skinparam packageStyle rectangle
- skinparam linetype ortho
- skinparam component { BackgroundColor #F4F8FC; BorderColor #315B7D }
- actor "Administrator / Supervisor / Technician" as Users
- cloud "IoT Simulator" as IoT
- package "Presentation Layer" {
-   component "Web Application UI\nRole-based screens" as UI
-   component "API / Application Interface\nRouting · validation · authentication" as API
- }
- package "Application Layer" {
-   package "Business Components" as Business {
-     component "User Management" as UsersModule
-     component "Facility & Equipment Management" as Equipment
-     component "Maintenance Request Management" as Requests
-     component "Work Order Management" as WorkOrders
-     component "Preventive Maintenance" as Preventive
-     component "Spare Parts & Inventory Management" as Inventory
-     component "Maintenance Cost Management" as Costs
-     component "Maintenance History" as History
-     component "Sensor Reading & Alert Processing" as Sensors
-     component "Reporting & Analytics\nDowntime · response time · cost KPIs" as Reporting
-   }
-   component "Data Access / Repository\nShared persistence for all business components" as Repository
- }
- package "Data Layer" {
-   database "Centralized MMS Database" as DB
- }
- Users --> UI
- UI --> API : HTTPS / UI requests
- API --> Business : validated application requests
- Business --> Repository : read / write persistent data
- Repository --> DB : database access
- IoT --> Sensors : simulated sensor readings
- Sensors --> Reporting : alerts and readings
- note right of Repository
-   All business components use this shared repository
-   to store and retrieve their records.
- end note
+
+title Maintenance Management System (MMS)\nComponent Diagram
+
+top to bottom direction
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 50
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #526A7B
+skinparam sameClassWidth true
+
+skinparam component {
+    BackgroundColor #F4F8FC
+    BorderColor #315B7D
+    FontColor #17202A
+    RoundCorner 12
+}
+
+skinparam package {
+    BackgroundColor #FAFCFE
+    BorderColor #315B7D
+    FontColor #315B7D
+}
+
+skinparam database {
+    BackgroundColor #F4F8FC
+    BorderColor #315B7D
+    FontColor #17202A
+}
+
+'========================
+' EXTERNAL ACTORS
+'========================
+
+actor "Administrator / Supervisor / Technician" as Users
+
+rectangle "IoT Simulator\n<<External System>>" as IoT #F2F2F2
+
+'========================
+' SYSTEM BOUNDARY
+'========================
+
+rectangle "Maintenance Management System (MMS)" as MMS {
+
+    '========================
+    ' PRESENTATION LAYER
+    '========================
+
+    package "Presentation Layer" as Presentation {
+
+        component "Web Application UI\nRole-Based Screens & Dashboard" as UI
+
+    }
+
+    '========================
+    ' APPLICATION LAYER
+    '========================
+
+    package "Application Layer" as Application {
+
+        ' First Row
+
+        together {
+            component "User Management\nAuthentication & Roles" as UserMgmt
+            component "Facility & Equipment\nManagement" as Equipment
+            component "Maintenance Request\nManagement" as Requests
+        }
+
+        ' Second Row
+
+        together {
+            component "Work Order\nManagement" as WorkOrders
+            component "Preventive Maintenance\nScheduling" as Preventive
+            component "Spare Parts &\nMaintenance Costs" as SpareParts
+        }
+
+        ' Third Row
+
+        together {
+            component "Maintenance\nHistory" as History
+            component "Reports &\nDashboard" as Reports
+            component "Sensor Reading &\nAlert Processing" as Sensors
+        }
+
+        '========================
+        ' HORIZONTAL ALIGNMENT
+        '========================
+
+        UserMgmt -[hidden]right-> Equipment
+        Equipment -[hidden]right-> Requests
+
+        WorkOrders -[hidden]right-> Preventive
+        Preventive -[hidden]right-> SpareParts
+
+        History -[hidden]right-> Reports
+        Reports -[hidden]right-> Sensors
+
+        '========================
+        ' VERTICAL ALIGNMENT
+        '========================
+
+        UserMgmt -[hidden]down-> WorkOrders
+        Equipment -[hidden]down-> Preventive
+        Requests -[hidden]down-> SpareParts
+
+        WorkOrders -[hidden]down-> History
+        Preventive -[hidden]down-> Reports
+        SpareParts -[hidden]down-> Sensors
+
+    }
+
+    '========================
+    ' DATA LAYER
+    '========================
+
+    package "Data Layer" as Data {
+
+database "Centralized MMS Database\n\nUsers - Facility - Equipment - Maintenance Requests\nWork Orders - Preventive Schedules\nSpare Parts - Work Order Spare Parts\nMaintenance Records - Sensors - Sensor Readings - Alerts" as DB
+    }
+}
+
+'========================
+' USER INTERACTION
+'========================
+
+Users -down-> UI
+
+'========================
+' LAYER COMMUNICATION
+'========================
+
+UI -[norank]down-> Application : Application requests
+
+Application -[norank]down-> DB : Data access
+
+'========================
+' COMPONENT RELATIONSHIPS
+'========================
+
+Requests -[norank,dashed]-> Equipment
+
+WorkOrders -[norank,dashed]-> Requests
+
+Preventive -[norank,dashed]-> WorkOrders
+
+WorkOrders -[norank,dashed]-> SpareParts
+
+WorkOrders -[norank,dashed]-> History
+
+Reports -[norank,dashed]-> History
+
+Preventive -[norank,dashed]-> Equipment
+
+Sensors -[norank,dashed]-> Equipment
+
+'========================
+' LAYER CENTERING
+'========================
+
+UI -[hidden]down-> Equipment
+
+Reports -[hidden]down-> DB
+
+'========================
+' SENSOR INTEGRATION
+'========================
+
+Sensors -[hidden]right-> IoT
+
+IoT -[norank]-> Sensors : Sensor readings
+
 @enduml
