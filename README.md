@@ -1,23 +1,246 @@
+Maintenance Management System (MMS)
 
-# Maintenance Management System (MMS)
+1. Group Information
 
-## Project Overview
+Group Number: 6
 
-A database-driven web application designed to manage facility equipment and maintenance operations, including preventive and corrective maintenance, work orders, spare parts, maintenance history, and simulated IoT sensor alerts.
+Case-Study Title: Maintenance Management System (MMS)
 
-## Course Information
+Course: Software Engineering
 
-- **Course:** Software Engineering
-- **Group:** 6
-- **Team Size:** 4
+Instructor: Dr.Samer ElKababji
 
-### Team Members
+Team Size: 4
 
-- Abdullah Nusairat (20201182)
-- Mahmoud Alboom (20230675)
-- Abdallah Abujamous (20231181)
-- Zaid Shihab (20221074)
+Team Members
 
-## Main Technologies
+Student Name
 
-To be determined during project planning and before implementation.
+Student ID
+
+Abdullah Nusairat
+
+20201182
+
+Mahmoud Alboom
+
+20230675
+
+Abdallah Abujamous
+
+20231181
+
+Zaid Shihab
+
+20221074
+
+2. Project Overview
+
+The Maintenance Management System (MMS) is a database-driven web application designed to manage equipment and maintenance operations within a single company.
+
+The system supports preventive and corrective maintenance, maintenance requests, work orders, spare parts management, maintenance history, operational reports, and simulated IoT sensor alerts.
+
+Expected Final Outcome: A functional web application/dashboard that allows administrators, supervisors, and technicians to manage equipment and maintenance activities efficiently, with supporting reports, maintenance records, and simulated sensor alerts.
+
+Main Technologies and Tools:
+
+Programming Language: To be determined.
+
+Database: To be determined.
+
+Web Framework: To be determined.
+
+Version Control: Git and GitHub.
+
+Diagram Modeling: PlantUML.
+
+Implementation Workflow: Agentic AI.
+
+3. Architecture and Diagrams
+
+The project uses architecture and UML diagrams to describe the system structure, interactions, and workflows.
+
+Diagram
+
+Description
+
+C4 Context Diagram
+
+Shows the MMS and its interactions with external actors and systems.
+
+C4 Container Diagram
+
+Shows the main application containers and their relationships.
+
+Component Diagram
+
+Describes the main software components and their dependencies.
+
+Use Case Diagram
+
+Shows the system functionalities available to each actor.
+
+Sequence Diagrams
+
+Illustrate interactions between actors and system components for important scenarios.
+
+Activity Diagram
+
+Represents the maintenance management workflow and its decisions.
+
+Class Diagram
+
+Describes the main application classes and their relationships.
+
+
+Represents the database entities and their relationships.
+
+4. Repository Structure
+
+The repository is organized to maintain source code, documentation, diagrams, tests, and development evidence.
+
+Directory / File
+
+Description
+
+README.md
+
+Project overview and repository documentation.
+
+docs/
+
+Project documentation and engineering records.
+
+uml/
+
+Editable UML and architecture diagram source files.
+
+rendered/
+
+Exported diagrams in PNG, SVG, or PDF formats.
+
+src/
+
+Application source code.
+
+tests/
+
+Unit, integration, and system tests.
+
+data/
+
+Small sample datasets and appropriate configuration data.
+
+prompts/
+
+Agentic AI implementation prompts and task records.
+
+config/
+
+Application configuration files.
+
+Main Documentation Files
+
+docs/project_description.md
+
+docs/requirements.md
+
+docs/incremental_development_plan.md
+
+docs/architecture.md
+
+docs/ai_development_log.md
+
+docs/traceability_matrix.md
+
+docs/testing.md
+
+docs/report.md
+
+5. Incremental Development
+
+The MMS will be developed through design checkpoints and functional increments, following semantic versioning.
+
+Version
+
+Type
+
+Main Capability / Scope
+
+v0.1.0-design
+
+Design
+
+System context, container, and component architecture.
+
+v0.1.0
+
+Working
+
+Application foundation and project setup.
+
+v0.2.0-design
+
+Design
+
+Use cases, use case descriptions, and sequence/activity workflows.
+
+v0.2.0
+
+Working
+
+Authentication and user management.
+
+v0.3.0-design
+
+Design
+
+Class diagram and structural design.
+
+v0.3.0
+
+Working
+
+Equipment management.
+
+v0.4.0
+
+Working
+
+Maintenance request management.
+
+v0.5.0
+
+Working
+
+Work order creation and assignment.
+
+v0.6.0
+
+Working
+
+Preventive maintenance.
+
+v0.7.0
+
+Working
+
+Spare parts and repair cost management.
+
+v0.8.0
+
+Working
+
+Maintenance history, reports, and dashboard.
+
+v0.9.0
+
+Working
+
+Simulated IoT monitoring and alerts.
+
+v1.0.0
+
+Final Release
+
+Integrated and tested Maintenance Management System.
