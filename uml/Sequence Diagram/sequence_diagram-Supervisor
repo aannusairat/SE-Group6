@@ -1,0 +1,106 @@
+@startuml MMS_Create_Assign_Work_Order
+
+title Maintenance Management System (MMS)
+title Sequence Diagram - Create & Assign Work Order
+
+autonumber
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequence {
+    ArrowColor #34495E
+    LifeLineBorderColor #9AAFC1
+    ParticipantBorderColor #4779A8
+    ParticipantBackgroundColor #EAF2F8
+    ParticipantFontColor #193B5A
+    ActorBorderColor #34495E
+    GroupBorderColor #8095AA
+    GroupBackgroundColor #F4F7FB
+}
+
+actor Supervisor
+participant "Web Application" as Web
+participant "API Controller" as API
+participant "Authentication & Authorization" as Auth
+participant "Work Order Management" as WorkOrder
+participant "Maintenance Request Management" as Request
+participant "Equipment Management" as Equipment
+participant "User Management" as Users
+participant "Repository / Data Access" as Repository
+database "MMS Database" as DB
+
+Supervisor -> Web : Open maintenance requests
+Web --> Supervisor : Display pending requests
+
+Supervisor -> Web : Select request and assign technician
+Web -> API : Send work order details
+
+API -> Auth : Verify identity and permissions
+
+alt Supervisor is not authorized
+    Auth --> API : Access denied
+    API --> Web : Return authorization error
+    Web --> Supervisor : Display error message
+
+else Supervisor is authorized
+    Auth --> API : Access granted
+
+    API -> Request : Retrieve selected maintenance request
+    Request -> Repository : Retrieve request details
+    Repository -> DB : Query maintenance request
+    DB --> Repository : Return request data
+    Repository --> Request : Return request details
+
+    alt Maintenance request is invalid
+        Request --> API : Request not found or invalid
+        API --> Web : Return validation error
+        Web --> Supervisor : Display error message
+
+    else Maintenance request is valid
+        Request --> API : Return valid request details
+
+        API -> Equipment : Validate associated equipment
+        Equipment -> Repository : Retrieve equipment details
+        Repository -> DB : Query equipment
+        DB --> Repository : Return equipment data
+        Repository --> Equipment : Return equipment details
+
+        alt Equipment is invalid
+            Equipment --> API : Equipment validation failed
+            API --> Web : Return validation error
+            Web --> Supervisor : Display error message
+
+        else Equipment is valid
+            Equipment --> API : Equipment validation successful
+
+            API -> Users : Validate assigned technician
+            Users -> Repository : Retrieve technician details
+            Repository -> DB : Query user details
+            DB --> Repository : Return user data
+            Repository --> Users : Return technician details
+
+            alt Technician is invalid
+                Users --> API : Technician validation failed
+                API --> Web : Return validation error
+                Web --> Supervisor : Display error message
+
+            else Technician is valid
+                Users --> API : Technician validation successful
+
+                API -> WorkOrder : Create and assign work order
+                WorkOrder -> Repository : Save work order and assignment
+                Repository -> DB : Insert work order record
+                DB --> Repository : Confirm saved work order
+                Repository --> WorkOrder : Return saved work order
+
+                WorkOrder --> API : Work order created successfully
+                API --> Web : Return confirmation and work order ID
+                Web --> Supervisor : Display success message
+            end
+        end
+    end
+end
+
+@enduml

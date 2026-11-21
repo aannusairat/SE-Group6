@@ -1,0 +1,55 @@
+
+@startuml
+
+!include <C4/C4_Container>
+
+title Maintenance Management System (MMS)\nContainer Diagram
+
+LAYOUT_TOP_DOWN()
+
+' Layout and spacing
+skinparam nodesep 85
+skinparam ranksep 85
+skinparam linetype polyline
+skinparam defaultFontName Arial
+
+' People
+Person(admin, "Administrator", "Manages users, facility, equipment and reports.")
+Person(supervisor, "Supervisor", "Reviews requests, assigns work orders and monitors maintenance.")
+Person(technician, "Technician", "Submits maintenance requests and updates assigned work.")
+
+' MMS System Boundary
+System_Boundary(mms, "Maintenance Management System (MMS)") {
+
+    Container(web, "Web Application", "Web UI", "Provides role-based screens and dashboards for MMS users.")
+
+    Container(api, "Backend System", "Application API", "Handles maintenance operations, business rules, sensor readings and alerts.")
+
+    ContainerDb(db, "Centralized Database", "Database", "Stores maintenance data, users, equipment, sensor readings and alerts.")
+}
+
+' External System
+System_Ext(iot, "IoT Simulator", "Generates and sends simulated equipment sensor readings.")
+
+' Layout helpers
+Lay_R(admin, supervisor)
+Lay_R(supervisor, technician)
+
+Lay_D(web, api)
+Lay_D(api, db)
+
+Lay_R(api, iot)
+
+' User interactions
+Rel_D(admin, web, "Uses")
+Rel_D(supervisor, web, "Uses")
+Rel_D(technician, web, "Uses")
+
+' Internal system interactions
+Rel_D(web, api, "Sends requests to", "API calls")
+Rel_D(api, db, "Reads from and writes to", "Data access")
+
+' External integration
+Rel(iot, api, "Sends sensor readings", "API calls")
+
+@enduml

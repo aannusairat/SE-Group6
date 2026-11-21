@@ -14,6 +14,12 @@ This architecture separates the user interface, application logic, and data mana
 
 The system will initially support a single facility.
 
+An external IoT Simulator will generate simulated
+sensor readings and send them to the MMS Application
+Layer. The MMS will process these readings, evaluate
+predefined thresholds, and generate alerts when
+necessary.
+
 ## 2. Main System Components
 
 The system consists of the following main components, which are implemented as modules within the Application Layer:
@@ -26,7 +32,7 @@ The system consists of the following main components, which are implemented as m
 6. **Spare Parts and Maintenance Cost Management:** Records spare parts and costs associated with maintenance activities.
 7. **Maintenance History:** Maintains records of completed maintenance activities for each piece of equipment.
 8. **Reports and Dashboard:** Displays equipment status, maintenance history, costs, downtime, response time, and maintenance activities.
-9. **Sensor Simulation and Alerts:** Simulates equipment readings and generates alerts when configured thresholds are exceeded.
+9. **Sensor Reading and Alert Processing:** Receives simulated sensor readings from the external IoT Simulator, evaluates them against configured thresholds, and generates alerts when thresholds are exceeded.
 
 ## 3. System Users and Their Responsibilities
 
@@ -79,7 +85,7 @@ The main corrective maintenance workflow is as follows:
 
 Additionally, the system supports preventive maintenance scheduling, where work orders can be created based on scheduled maintenance activities.
 
-The system also simulates sensor readings independently of the maintenance request workflow and generates alerts when configured thresholds are exceeded.
+The external IoT Simulator generates and sends simulated sensor readings to the MMS independently of the maintenance request workflow. The MMS receives and processes these readings, evaluates them against predefined thresholds, and generates alerts when the configured thresholds are exceeded.
 
 ## 6. Security Considerations
 

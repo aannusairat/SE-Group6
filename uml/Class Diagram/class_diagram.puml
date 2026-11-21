@@ -1,0 +1,272 @@
+@startuml
+
+title Maintenance Management System\nUML Class Diagram
+
+<style>
+document {
+  Margin 10 60 20 60
+}
+</style>
+
+left to right direction
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam pageMargin 35
+skinparam DiagramMargin 35
+skinparam nodesep 50
+skinparam ranksep 60
+skinparam defaultFontSize 12
+skinparam ArrowColor #46566B
+skinparam ClassBorderColor #46566B
+skinparam ClassBackgroundColor #FFFFFF
+
+hide empty members
+
+
+' 1. ENUMERATIONS
+
+enum UserRole {
+    Administrator
+    Supervisor
+    Technician
+}
+
+enum EquipmentStatus {
+    Operational
+    UnderMaintenance
+    OutOfService
+}
+
+enum RequestStatus {
+    Pending
+    Approved
+    Rejected
+}
+
+enum WorkOrderStatus {
+    Assigned
+    InProgress
+    Completed
+    Reviewed
+}
+
+enum Priority {
+    Low
+    Medium
+    High
+}
+
+enum AlertSeverity {
+    Warning
+    Critical
+}
+
+
+' 2. CORE MANAGEMENT CLASSES
+
+class Facility {
+    - facilityId : int
+    - name : string
+    - location : string
+    ...
+    + updateDetails(name : string, location : string) : void
+    
+}
+
+class Equipment {
+    - equipmentId : int
+    - name : string
+    - assetTag : string {readOnly}
+    - description : string
+    - model : string
+    - serialNumber : string
+    - status : EquipmentStatus
+    - installationDate : DateTime
+    ...
+    + updateStatus(status : EquipmentStatus) : void
+    + updateDetails() : void
+}
+
+class User {
+    - userId : int
+    - fullName : string
+    - email : string
+    - passwordHash : string
+    - role : UserRole
+    - isActive : bool
+    ...
+    + updateAccount() : void
+    + changePassword() : void
+    + deactivate() : void
+}
+
+
+' 3. MAINTENANCE MANAGEMENT CLASSES
+
+class MaintenanceRequest {
+    - requestId : int
+    - description : string
+    - submittedAt : DateTime
+    - respondedAt : DateTime?
+    - status : RequestStatus
+    - rejectionReason : string?
+    / responseTime : TimeSpan?
+    ...
+    + approve() : void
+    + reject(reason : string) : void
+}
+
+class PreventiveMaintenanceSchedule {
+    - scheduleId : int
+    - frequency : string
+    - nextDueDate : DateTime
+    - isActive : bool
+    ...
+    + generateWorkOrder() : WorkOrder
+    + updateSchedule() : void
+}
+
+class WorkOrder {
+    - workOrderId : int
+    - priority : Priority
+    - status : WorkOrderStatus
+    - createdAt : DateTime
+    - maintenanceDescription : string
+    - startedAt : DateTime?
+    - completedAt : DateTime?
+    - otherCost : decimal {>= 0}
+    / totalCost : decimal
+    ...
+    + assignTechnician(tech : User) : void
+    + start() : void
+    + complete() : void
+    + review() : void
+}
+
+' 4. SPARE PARTS AND MAINTENANCE HISTORY
+
+class SparePart {
+    - sparePartId : int
+    - name : string
+    - description : string
+    - unitPrice : decimal
+    - quantityInStock : int {>= 0}
+    ...
+    + updateStock(qty : int) : void
+}
+
+class WorkOrderSparePart {
+    - quantityUsed : int {> 0}
+    - unitPriceAtUsage : decimal
+    ...
+    + calculateCost() : decimal
+}
+
+class MaintenanceRecord {
+    - recordId : int
+    - downtimeStart : DateTime
+    - downtimeEnd : DateTime
+    / downtime : TimeSpan
+    ...
+    + calculateDowntime() : TimeSpan
+}
+
+
+' 5. IOT MONITORING CLASSES
+
+class Sensor {
+    - sensorId : int
+    - sensorType : string
+    - unit : string
+    - thresholdValue : decimal
+    - isActive : bool
+    ...
+    + recordReading(value : decimal) : SensorReading
+    + checkThreshold(value : decimal) : bool
+}
+
+class SensorReading {
+    - readingId : int
+    - value : decimal
+    - recordedAt : DateTime
+    ...
+    
+}
+
+class Alert {
+    - alertId : int
+    - message : string
+    - generatedAt : DateTime
+    - severity : AlertSeverity
+    ...
+    
+}
+
+
+' 6. CORE RELATIONSHIPS
+
+Facility "1" o-- "0..*" Equipment : contains
+Equipment "1" --> "0..*\n" MaintenanceRequest : has
+Equipment "1" --> "0..*" PreventiveMaintenanceSchedule : has
+Equipment "1" --> "0..*" WorkOrder : requires
+
+' 7. MAINTENANCE WORKFLOW RELATIONSHIPS
+
+MaintenanceRequest "0..1" --> "0..1" WorkOrder : generates\n(Supervisor)
+PreventiveMaintenanceSchedule "0..1" --> "0..*" WorkOrder : generates
+
+' 8. USER RELATIONSHIPS
+
+User "1" --> "\n0..*" MaintenanceRequest : submittedBy (Technician)
+User "0..1" --> "0..*" MaintenanceRequest : reviewedBy (Supervisor)
+User "1" --> "0..*" WorkOrder : createdBy (Supervisor)
+User "1" --> "0..*" WorkOrder : assignedTo (Technician)
+
+
+' 9. SPARE PARTS AND HISTORY RELATIONSHIPS
+
+WorkOrder "1" *-- "0..*" WorkOrderSparePart : uses
+SparePart "1" --> "0..*" WorkOrderSparePart : usedIn
+WorkOrder "1" -- "0..1" MaintenanceRecord : produces
+
+' 10. IOT RELATIONSHIPS
+
+Equipment "1" -down- "0..*" Sensor : monitoredBy
+Sensor "1" *-down- "0..*" SensorReading : records
+SensorReading "1" -down-> "0..1" Alert : triggers
+
+' 11. ENUMERATION DEPENDENCIES
+
+User ..> UserRole
+Equipment ..> EquipmentStatus
+MaintenanceRequest ..> RequestStatus
+WorkOrder ..> WorkOrderStatus
+WorkOrder ..> Priority
+Alert ..> AlertSeverity
+
+' 12. BUSINESS CONSTRAINTS
+
+note right of WorkOrder
+    A WorkOrder must originate
+    from exactly one source:
+
+    MaintenanceRequest XOR
+    PreventiveMaintenanceSchedule.
+end note
+
+
+' 13. LAYOUT CONTROL
+User -[hidden]down- PreventiveMaintenanceSchedule
+PreventiveMaintenanceSchedule -[hidden]down- MaintenanceRequest
+
+WorkOrder -[hidden]down- MaintenanceRecord
+SparePart -[hidden]down- WorkOrderSparePart
+
+Equipment -[hidden]right- PreventiveMaintenanceSchedule
+PreventiveMaintenanceSchedule -[hidden]right- WorkOrder
+WorkOrder -[hidden]right- SparePart
+
+
+@enduml
