@@ -18,3 +18,21 @@ No critical or high-severity findings were identified. The browser → controlle
 UC01–UC19, D01–D09, SD01–SD05 and AD01–AD04 describe the business workflows for later increments. The Foundation has no completed functional requirement. BR-10 names corrective downtime while UC18, SD04 and the ERD permit optional downtime on work orders generally. Ask the team to clarify preventive downtime reporting before FR-17.
 
 The Foundation is ready for student review as the first working candidate, `v0.1.0`. Review, pull request and merge remain pending. The existing `v0.4.0-design` tag identifies the system design baseline.
+
+## v0.2.0 — Authentication and user management
+
+The independent read-only review inspected the working diff and 17 untracked source and test files. The follow-up verified all five corrections and identified no remaining merge blocker. Student review is pending.
+
+| Module | Finding | Change and regression evidence |
+|---|---|---|
+| [Vite](../src/frontend/vite.config.ts) and [App](../src/frontend/src/App.tsx) | HTTP could forward account traffic and mount authentication before checking the protocol. | Restrict HTTP proxying to health and check HTTPS before mounting the provider. Chrome observed zero account requests on HTTP and a working status page. |
+| [SessionStore](../src/backend/Services/SessionStore.cs), AuthService and AdministrationService | A failed transaction could revoke or rotate a valid session. | Serialize commit and session mutation behind an async gate. An injected failed update preserved the prior cookie. A competing reset and login left no valid old-password session. |
+| [LoginAttempts](../src/backend/Services/LoginAttempts.cs) | A rejected cache insertion could leave an untracked attempt. | Verify the counter was retained. The 10,001st distinct key was denied in the capacity test. |
+| [AdministrationService](../src/backend/Services/AdministrationService.cs) | A last-administrator guard added an unapproved restriction. | Remove the restriction, warn before self-deactivation or demotion, and verify self-deactivation revokes access. A recovery policy needs student approval. |
+| [AccountRequests](../src/backend/Dtos/AccountRequests.cs) | A quoted address passed API validation but failed browser input validation. | Share browser-compatible validation across bootstrap, login and writes. The reproduced 204 became 400. |
+
+The [test record](testing.md) covers the final 27 cases and both browser widths.
+
+### Student-approved BR-02 correction
+
+The earlier review correctly identified a missing approval. The [student amendment](../prompts/v0.2.0-authentication-review.md) now authorizes the guard. Both last-administrator operations initially returned 204. The [service](../src/backend/Services/AdministrationService.cs) now checks for a different active Administrator inside the existing writer transaction before mutating the target. Blocked operations return 409 before session revocation. The UI distinguishes this conflict from a duplicate email. The [regression record](testing.md) covers success, denial and competing writes.

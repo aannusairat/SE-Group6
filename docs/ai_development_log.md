@@ -11,3 +11,21 @@
 | v0.1.0 foundation review | OpenAI Codex and independent read-only reviewer — [review prompt](../prompts/v0.1.0-foundation-review.md) | [API](../src/backend/), [status page](../src/frontend/src/), [tests](../tests/Mms.Api.Tests/), [guidelines](../AGENTS.md), [review evidence](refactoring_log.md) | Prevented health checks from creating missing paths, isolated SQLite errors, retained keyboard focus and strengthened security checks. Updated plan and traceability. Skills used include `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `systematic-debugging` and `pdf:pdf`. | Student review and pull request pending. |
 
 The earlier entries describe work before tagging. The [plan](incremental_development_plan.md) records the merged design tags.
+
+## v0.2.0 working candidate
+
+| Increment | Agent task | Changed modules | Issues and corrections | Student review |
+|---|---|---|---|---|
+| v0.2.0 | OpenAI Codex and independent read-only reviewer · [task](../prompts/v0.2.0-authentication-user-management.md) | [API](../src/backend/), [React UI](../src/frontend/src/), [tests](../tests/Mms.Api.Tests/AccountTests.cs), [setup](../README.md), [handoff](../CONTRIBUTING.md) | Compared SD01, UC01, UC02, UC05, CD01, CD02, C4 and ERD against the approved baseline. Resolved NuGet and test logging permissions, fixed five [review findings](refactoring_log.md) and verified [27 tests and two browser widths](testing.md). | Pending student review and pull request |
+
+Skills used were `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `frontend-app-builder` and `systematic-debugging`. The course PDF was read using PDF.js. Image generation supplied a UI reference. The implementation uses native React controls and Bootstrap. Playwright exercised the live application in local Chrome. The only added project dependency is the development-only Node 24 type package for Vite HTTPS configuration.
+
+### v0.2.0 final correction
+
+Codex applied the [student-approved task](../prompts/v0.2.0-authentication-review.md) to BR-02, UC05, CD02, the account service, HTTP conflict response, frontend feedback and tests. Reused the prior independent review and full browser evidence. Skills used for this correction were `react-best-practices`, `frontend-testing-debugging` and `systematic-debugging`. Two failing cases reproduced the defect. The final suite passed 33 cases and the targeted Chrome rerun passed at both widths. See the [compliance matrix](testing.md#original-prompt-compliance-matrix). Final student approval remains pending.
+
+### v0.2.0 student manual smoke test
+
+The student reported overall success. Manual checks covered backend and frontend startup, HTTP sign-in restrictions, HTTPS configuration, migration, invalid and successful administrator bootstrap, login, current account information, user listing, Supervisor and Technician creation, rejection of the last active Administrator’s demotion and deactivation, and clear validation feedback.
+
+Codex recorded the [student’s confirmed scenarios](testing.md#v020-student-manual-smoke-test) in the documentation. Final student approval remains pending.

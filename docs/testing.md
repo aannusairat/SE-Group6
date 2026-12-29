@@ -61,3 +61,105 @@ The Browser plugin was unavailable. Playwright used local Chrome at `http://loca
 The page displayed loading, then healthy after a real HTTPS API response through Vite. Tab focused Check again. Enter triggered a delayed, simulated 503. Another Enter during loading sent no extra request. Space activated Retry and a live 200 restored healthy status. Both viewports showed the sequence 200, 503, 200 with focus on the button through the retry. The only console error was the injected 503. No overflow or Vite overlay appeared.
 
 Computed normal-state contrast ratios were 4.69:1 for secondary text, 14.42:1 for the heading and status text, and 4.50:1 for the button. Screenshots were kept outside the repository. The review covered the status page only.
+
+## v0.2.0 authentication and user management
+
+Windows PowerShell, .NET SDK 10.0.405, EF Core 10.0.16, Node 24.19.0 and npm 11.17.0. The branch started at `v0.1.0` (`e12993e`). The [matrix](traceability_matrix.md) links requirements and design to the [integration suite](../tests/Mms.Api.Tests/AccountTests.cs) and [Foundation tests](../tests/Mms.Api.Tests/FoundationTests.cs).
+
+| Check | Baseline | Candidate |
+|---|---|---|
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build` | 11 passed | 27 passed, 0 failed, 0 skipped |
+| `npm.cmd --prefix src/frontend ci` and `npm.cmd --prefix src/frontend run build` | Passed | Passed with the updated lockfile |
+| EF CLI update on isolated SQLite | InitialFacility | InitialFacility and AddUsers. No pending model changes |
+| Bootstrap command | — | First run created the administrator. A repeat returned exit 1 |
+
+The 16 new cases exercise real middleware, cookies, antiforgery, authorization, isolated SQLite files and password hashing. The test fixture upgrades from InitialFacility and reruns the migration. Assertions cover normalized duplicate addresses, invalid input, persistent account IDs, role and active constraints, stored password verification, both login limits and cache capacity. Captured cookies fail after rotation, logout, expiry, role changes, resets and deactivation. The clock advances 30 minutes without waiting. Competing creates leave one account. Concurrent login and password reset allow either ordering and reject the old session afterward. An injected SQLite trigger fails an update and the prior session stays valid.
+
+The sandbox initially blocked NuGet configuration access. Restore succeeded with the cached packages and an isolated config. EF generation used `--no-build` after a successful explicit build. Windows Event Log permissions masked the first ten new test results. Matching the Foundation console logger yielded 21 passes. A later quoted-email regression reproduced a 204 instead of 400. The corrected validator and expanded suite passed. VSTest reported its private temporary artifact directory fallback.
+
+### Browser verification
+
+The Browser plugin was unavailable. Playwright 1.64.1 used local Chrome at `https://localhost:5173/` with a temporary localhost certificate pinned for the browser and trusted by the Vite proxy. Windows data protection required access outside the sandbox. The isolated host used a fresh database and generated test credentials.
+
+| Flow | 360 × 850 | 1280 × 850 |
+|---|---|---|
+| Title, visible login, Tab focus, malformed email, wrong credentials, Enter to sign in | Passed | Passed |
+| Administrator navigation, create both staff roles, duplicate email, edit, confirm deactivation, inactive denial | Passed | Passed |
+| Supervisor and Technician account views, hidden Users link, forbidden API and direct navigation | Passed | Passed |
+| Sign out, health and keyboard recheck | Passed | Passed |
+| Horizontal overflow, Vite overlay and unexpected console errors | None | None |
+
+The browser received live 200, 204, 401, 403 and 409 responses. Screenshots showed stacked account rows and compact navigation on mobile, a sidebar and table on desktop, and visible status feedback. Without the certificate, HTTP sign-in displayed the HTTPS requirement without calling the account API. The health page still reached the API. Other browsers and the future NFR-04 workload remain outside this check.
+
+`npm.cmd --prefix src/frontend audit --audit-level=low` found zero vulnerabilities. `dotnet list MMS.slnx package --vulnerable --include-transitive --no-restore` reported no vulnerable packages from the configured sources. These scans cover published advisories. The [independent review](refactoring_log.md) checked application behavior.
+
+## v0.2.0 final correction and prompt compliance
+
+The [student-approved correction](../prompts/v0.2.0-authentication-review.md) extends BR-02. The same Windows environment produced 27 baseline passes. Both new protection cases initially returned 204 instead of 409. After the correction, `dotnet test MMS.slnx --no-build` passed **33 of 33** with zero skipped. The seven new cases replace one permissive case. `dotnet build MMS.slnx --no-restore` passed with zero warnings and errors. `npm.cmd --prefix src/frontend run build` passed. `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` reported no changes.
+
+The [account tests](../tests/Mms.Api.Tests/AccountTests.cs) check rejected and permitted deactivation and demotion, including an inactive former administrator. The three competing request pairs cover two deactivations, two demotions and one of each. Each returned one 204 and one 409. A fresh list showed exactly one active Administrator. The losing session remained usable. The injected failure test now adds a second administrator to reach the database trigger.
+
+Playwright and local Chrome rechecked the affected flows over HTTPS at 360 × 850 and 1280 × 850. Keyboard actions triggered both conflicts and the specific alert. Cancel returned to the list, the duplicate-email alert remained distinct, and sign-out worked. No horizontal overflow or unexpected console errors appeared. The first script tried to activate Add user while the list was reloading. Waiting for the enabled button resolved the timeout. The earlier full role and health checks remain applicable.
+
+### Original prompt compliance matrix
+
+Each row covers the named items from the [original task](../prompts/v0.2.0-authentication-user-management.md). PASS denotes implementation or documented evidence. PARTIAL identifies a limit on verification. The earlier independent review covers the original increment. This correction received a focused diff and regression review.
+
+| Prompt item | Result | Evidence |
+|---|---|---|
+| Branch, released foundation and design baseline | PASS | feature/authentication-user-management at e12993e, design 66baca2 with approved BR-02 amendment |
+| Preparation, AGENTS, requirements, ERD, class diagrams, SD01, existing code | PASS | [AI record](ai_development_log.md) and [matrix](traceability_matrix.md) |
+| FR-01, FR-02, NFR-01–03, BR-02 and applicable cross-cutting checks | PASS | UC01, UC02, UC05, transaction, usability, validation, maintenance and setup evidence |
+| Skill discovery, four requested skills, systematic debugging | PASS | Initial skill record and test-host, validation and browser failure corrections |
+| Baseline before edits, focused review | PASS | 11 initial and 27 correction baseline passes. Reused prior evidence |
+| User persistence, EF migration, approved schema | PASS | AddUsers, six columns, unique index, checks and repeat upgrade. No Identity or session tables |
+| Administrator bootstrap and local configuration | PASS | [Setup](../README.md), first creation and repeat rejection with generated credentials |
+| Login, logout, current user | PASS | AuthController, AuthService and HTTP tests |
+| Administrator creation, update, assignment and deactivation | PASS | UsersController and AdministrationService, UC05 success and conflict tests |
+| Three roles and normalized unique emails | PASS | AllowedValues, normalized unique index and competing creates |
+| Password hashing | PASS | PasswordHasher, salt and stored hash verification |
+| Cookie authentication, server-side validation, expiration, revocation and replay | PASS | Live session and active account checks, 30-minute clock, replay after logout and deactivation |
+| Immediate role and account enforcement | PASS | Role, password and active-state tests, write-time actor recheck |
+| Authorization, validation, safe errors, CSRF and throttling | PASS | 401, 403, 400, 409, 429 and sanitized failure tests, both limits and capacity |
+| React, TypeScript, Bootstrap 5, responsive UI | PASS | Production build and two Chrome widths |
+| Login, authenticated layout, sidebar and role navigation | PASS | App and Auth, all three roles and denied navigation |
+| Administrator page, forms, deactivation and logout | PASS | Users and App, live create, edit, deactivate and sign-out scenarios |
+| Loading, success, validation, unauthorized and error states | PASS | Auth, Users and Notice, browser validation, conflict, denied access and retry paths |
+| Reusable components, client and authentication state | PASS | Shared, api and AuthProvider |
+| Scope and placeholder exclusion | PASS | Only account, navigation and Foundation health views |
+| Three tiers, SOLID, DRY, KISS, DI, separation and dependencies | PASS | Scoped services, typed DTOs, shared client and one development-only Node type dependency |
+| Backend enforcement and sensitive data protection | PASS | Protected routes, safe projections, generic failure tests and file inspection |
+| Foundation preservation and design approvals | PASS | All 11 original tests, health at /status, explicit BR-02 approval |
+| Automated login success and failure, logout, revocation, inactive and stale sessions | PASS | AccountTests and FoundationTests |
+| Automated hashing, duplicates, administrator management, unauthorized and forbidden operations, role changes | PASS | AccountTests, including both staff roles and competing administrator changes |
+| Automated CSRF, constraints, migration and Foundation regression | PASS | Real middleware, SQLite and 33 passing cases |
+| Browser widths, keyboard, roles, validation and connectivity | PASS | Earlier full Chrome runs and targeted conflict reruns |
+| Independent code and security review, fixes and refactoring | PASS | [Review log](refactoring_log.md), five corrected findings and regression checks |
+| Independent review of the final amendment | NOT VERIFIED | Reused the earlier review. The final guard was checked through tests and a focused diff |
+| README, AGENTS where necessary, security, testing, traceability, AI, plan and refactoring | PASS | Updated records. Existing AGENTS guidance applies |
+| CONTRIBUTING, setup, branching, modules, migrations, testing, AI, documentation, PRs, releases and shared conventions | PASS | [Team guide](../CONTRIBUTING.md) |
+| Task preservation | PASS | Both prompts saved |
+| Final results, skills, requirements, design, limits, findings, tests, documentation, blockers and proposed commit | PASS | Student handoff and linked records |
+| Efficiency, correctness and maintainability | PASS | Focused changes and reuse of reviewed evidence |
+| Git and release restrictions, student approval | PASS | Working tree only. Student approval pending |
+
+The correction checks cover application-managed accounts. Direct SQLite changes bypass the service. Sessions and limits remain local to one API process. The concurrency tests exercise competing requests without forcing an exact interleaving.
+
+The final inspection covered 42 changed and untracked files. The only password-literal match was the deliberately invalid short test input. Both CD02 files parsed as XML. The temporary browser script, database, certificate, private key and isolated dependencies were removed. The existing ignored localhost PEM contains only a public certificate. Git diff whitespace checks passed.
+
+### v0.2.0 student manual smoke test
+
+The student reported overall success and manually confirmed these scenarios.
+
+- The backend and frontend started successfully.
+- HTTP sign-in was restricted and HTTPS was configured.
+- The database migration succeeded.
+- Invalid administrator bootstrap was rejected.
+- Administrator bootstrap and login succeeded with valid configuration.
+- The current account information and user list were displayed.
+- Supervisor and Technician accounts were created.
+- The system rejected both demotion and deactivation of the last active Administrator.
+- Validation feedback was clear.
+
+These are the only scenarios confirmed in the student’s manual report.

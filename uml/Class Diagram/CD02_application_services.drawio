@@ -191,7 +191,7 @@
         <mxCell id="v51" value="Service layer responsibilities" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="64" y="922" width="1522" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="v52" value="All protected operations authorize the authenticated user and enforce resource ownership. Service methods coordinate domain operations and atomic persistence." style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="1">
+        <mxCell id="v52" value="All protected operations authorize the authenticated user and enforce resource ownership. BR-02 requires at least one active Administrator after initialization. AdministrationService checks this within the account write transaction." style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="1">
           <mxGeometry x="64" y="943" width="1522" height="20" as="geometry" />
         </mxCell>
         <mxCell id="v53" value="Session is transient, and the internal scheduler triggers only sensor simulation. Input/result DTOs are intentionally omitted." style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;text;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="1">

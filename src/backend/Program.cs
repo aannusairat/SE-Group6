@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -8,6 +9,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Mms.Api.Data;
 using Mms.Api.Domain;
+using Mms.Api.Dtos;
 using Mms.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,10 +20,18 @@ builder.Services.AddHttpsRedirection(options =>
         ?? (builder.Environment.IsDevelopment() ? 7180 : 443));
 
 builder.Services.AddControllersWithViews(options =>
-    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
+    .ConfigureApiBehaviorOptions(options =>
+        options.InvalidModelStateResponseFactory = _ => new BadRequestObjectResult(
+            new ProblemDetails { Status = 400, Title = "Check the submitted fields." }));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<HealthService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<SessionStore>();
+builder.Services.AddSingleton<LoginAttempts>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AdministrationService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddDbContext<MmsDbContext>((services, options) =>
 {
@@ -50,7 +60,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+        options.ExpireTimeSpan = AuthService.Lifetime;
         options.SlidingExpiration = false;
         options.Events.OnRedirectToLogin = context =>
         {
@@ -62,11 +72,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return Task.CompletedTask;
         };
-        // Fail closed until AuthService can validate a live session and active account.
-        options.Events.OnValidatePrincipal = context =>
+        options.Events.OnValidatePrincipal = async context =>
         {
-            context.RejectPrincipal();
-            return Task.CompletedTask;
+            var auth = context.HttpContext.RequestServices.GetRequiredService<AuthService>();
+            if (context.Principal is null ||
+                await auth.AuthorizeAsync(context.Principal, context.HttpContext.RequestAborted) is null)
+                context.RejectPrincipal();
         };
     });
 builder.Services.AddAuthorizationBuilder().SetFallbackPolicy(
@@ -83,6 +94,13 @@ builder.Services.AddAntiforgery(options =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 20,
+            Window = TimeSpan.FromMinutes(1)
+        }));
     options.AddPolicy("health", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions
@@ -93,6 +111,25 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+if (args is ["--bootstrap-admin"])
+{
+    var initial = new AccountRequest
+    {
+        FullName = app.Configuration["Bootstrap:FullName"] ?? "",
+        Email = app.Configuration["Bootstrap:Email"] ?? "",
+        Password = app.Configuration["Bootstrap:Password"],
+        Role = nameof(UserRole.Administrator)
+    };
+    await using var scope = app.Services.CreateAsyncScope();
+    var administration = scope.ServiceProvider.GetRequiredService<AdministrationService>();
+    var created = !string.IsNullOrWhiteSpace(initial.Password)
+        && Validator.TryValidateObject(initial, new ValidationContext(initial), null, true)
+        && await administration.BootstrapAsync(initial.Changes(), CancellationToken.None);
+    Console.WriteLine(created ? "Administrator created." : "Check bootstrap settings and ensure USERS is empty.");
+    Environment.ExitCode = created ? 0 : 1;
+    return;
+}
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())

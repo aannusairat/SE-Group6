@@ -118,7 +118,7 @@ The repository is organized to separate application source code, documentation, 
 
 ---
 
-### 4.3 Run the foundation locally
+### 4.3 Run MMS locally
 
 Use Windows PowerShell from the repository root. Install the .NET 10 SDK and Node.js 24 with npm 11. Verified with SDK 10.0.405, Node.js 24.19.0 and npm 11.17.0. Restore from NuGet and npm, build, test and apply the migration.
 
@@ -130,27 +130,59 @@ dotnet test MMS.slnx --no-build
 dotnet ef database update --project src/backend --no-build
 npm.cmd --prefix src/frontend ci
 npm.cmd --prefix src/frontend run build
-dotnet dev-certs https --export-path src/frontend/localhost.pem --format PEM
 ```
 
-The EF migration creates the database directory and one sample facility in `%LOCALAPPDATA%\MMS\mms.db`. For a custom database, set `$env:Database__Path` to an absolute file path in both the migration and API shells. The API opens an existing database. A missing file returns 503 without creating it. The certificate command exports only the public certificate. Keep the file local.
+The migrations create or upgrade `%LOCALAPPDATA%\MMS\mms.db` with one sample facility and an empty `USERS` table on a fresh install. To override the path, set `$env:Database__Path` to an absolute file path in the migration, bootstrap and API shells. Back up existing data before upgrading. The API opens an existing database. Health returns 503 for a missing file.
 
-Start the API in one terminal.
+#### Create the first administrator
+
+Run once after migration, with the API stopped. The command accepts process-local configuration and exits. It requires an empty `USERS` table. Choose a unique email and a password of 12–128 characters. Use a private terminal and keep the password out of command history.
+
+```powershell
+$env:Bootstrap__FullName = Read-Host "Administrator name"
+$env:Bootstrap__Email = Read-Host "Administrator email"
+$mmsSecret = Read-Host "Administrator password" -AsSecureString
+try {
+    $env:Bootstrap__Password = [Net.NetworkCredential]::new("", $mmsSecret).Password
+    dotnet run --project src/backend --no-build --no-launch-profile -- --bootstrap-admin
+} finally {
+    Remove-Item Env:Bootstrap__FullName, Env:Bootstrap__Email, Env:Bootstrap__Password -ErrorAction SilentlyContinue
+    $mmsSecret.Dispose()
+}
+```
+
+A successful command prints `Administrator created.` and exits with code 0. A repeat or invalid configuration exits with code 1. The API rejects a demotion or deactivation that would leave no active Administrator. Assign another active Administrator first.
+
+#### Start the HTTPS application
+
+Use a private local directory outside the repository. The following exports the development certificate and an unencrypted private key for Vite. Protect the directory with user-only permissions and remove the export after use. Trust only your own local development certificate.
+
+```powershell
+dotnet dev-certs https --trust
+$mmsCertDir = Join-Path $env:LOCALAPPDATA "MMS\tls"
+New-Item -ItemType Directory -Force $mmsCertDir
+$env:MMS_DEV_CERT = Join-Path $mmsCertDir "localhost.pem"
+dotnet dev-certs https --export-path $env:MMS_DEV_CERT --format PEM --no-password
+$env:NODE_EXTRA_CA_CERTS = $env:MMS_DEV_CERT
+```
+
+Start the API in a second terminal from the repo root.
 
 ```powershell
 dotnet run --project src/backend --no-build --launch-profile Mms.Api
 ```
 
-Start Vite in another terminal. Node uses the public certificate to validate the local HTTPS API.
+In the terminal with the certificate variables, start Vite.
 
 ```powershell
-$env:NODE_EXTRA_CA_CERTS = (Resolve-Path src/frontend/localhost.pem).Path
 npm.cmd --prefix src/frontend run dev
 ```
 
-Open [the status page](http://localhost:5173/). The browser calls [the proxied health endpoint](http://localhost:5173/api/health). Expect HTTP 200 and `{"status":"healthy"}` when the facility is readable. For HTTP 503, check the database path and migration. For a proxy TLS error, export the current development certificate and restart Vite. Stop each terminal with Ctrl+C.
+Open [MMS](https://localhost:5173/) and sign in. Administrators can create, edit and deactivate accounts under Users. Supervisors and technicians see My account. Sign out ends the current session. Stop both processes with Ctrl+C.
 
-The development API provides [OpenAPI JSON](https://localhost:7180/openapi/v1.json). Direct browser access requires a trusted local development certificate. The Vite HTTP page is for the local health demonstration. Use a single HTTPS origin for authenticated deployment. See [security](docs/security.md) and [test evidence](docs/testing.md).
+[System status](https://localhost:5173/status) checks [health](https://localhost:5173/api/health). Expect HTTP 200 and `{"status":"healthy"}` when the facility is readable. Check the database path and migration for 503. For a TLS error, verify both certificate paths, re-export the current development certificate and restart Vite. Without `MMS_DEV_CERT`, the [HTTP status page](http://localhost:5173/status) supports the Foundation health demonstration only. The development API exposes [OpenAPI JSON](https://localhost:7180/openapi/v1.json).
+
+See [contributing](CONTRIBUTING.md), [security](docs/security.md) and [verification](docs/testing.md).
 
 ## 5. Incremental Development
 
@@ -164,7 +196,7 @@ The MMS will be developed through design checkpoints and functional increments, 
 | `v0.2.1-design`, `v0.3.0-design` | `465ca8b` | Documentation fixes and structural milestone |
 | `v0.4.0-design` | `66baca2` | Complete revised requirements, design and traceability |
 
-The first working release target is `v0.1.0` after student review and merge. The five existing tags mark design checkpoints. `v0.4.0-design` is the baseline for the whole system. The foundation provides the status page, API, database initialization and tests. See the [review and regression evidence](docs/refactoring_log.md) and the [increment plan](docs/incremental_development_plan.md) for the remaining work.
+The released `v0.1.0` Foundation is the base for the `v0.2.0` authentication and user management candidate. The approved `v0.4.0-design` covers the whole system. Student review is pending. See the [increment plan](docs/incremental_development_plan.md) and [traceability](docs/traceability_matrix.md).
 
 ## 6. Contributions
 

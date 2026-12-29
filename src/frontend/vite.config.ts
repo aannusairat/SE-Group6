@@ -1,5 +1,8 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
+
+const certificate = process.env.MMS_DEV_CERT
 
 export default defineConfig({
   plugins: [react()],
@@ -8,8 +11,12 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     cors: false,
+    https: certificate ? {
+      cert: readFileSync(certificate),
+      key: readFileSync(certificate.replace(/\.pem$/, '.key')),
+    } : undefined,
     proxy: {
-      '/api': {
+      [certificate ? '/api' : '^/api/health$']: {
         target: 'https://localhost:7180',
         changeOrigin: true,
         secure: true,

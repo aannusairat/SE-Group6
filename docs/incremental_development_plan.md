@@ -38,7 +38,7 @@ The design checkpoints preceded the working increments. Git records these merged
 - `v0.2.1-design` and `v0.3.0-design` at `465ca8b` cover documentation corrections and structure.
 - `v0.4.0-design` at `66baca2` is the complete requirements and design baseline for all working increments.
 
-The first working target is `v0.1.0`. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. Later design checkpoints are planned reviews of the baseline for each module. Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
+The released `v0.1.0` Foundation is the base for the `v0.2.0` candidate. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. Later design checkpoints are planned reviews of the baseline for each module. Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
 
 ## 3. Increment Overview
 
@@ -47,7 +47,7 @@ The first working target is `v0.1.0`. The `-design` suffix identifies design che
 | v0.1.0-design | Design | System architecture | C4 Context, C4 Container, Component diagrams | `/uml/`; `architecture.md` |
 | v0.1.0 | Working | Application foundation | Runnable application skeleton and initial tests | Partial NFR-01, NFR-03, NFR-05–NFR-09 · [evidence](testing.md) |
 | v0.2.0-design | Design | System interactions | Use Case, Sequence, Activity diagrams and important Use Case Descriptions | Requirements; `/uml/` |
-| v0.2.0 | Working | Authentication and user management | Login, logout, user management, role permissions, and tests | FR-01–FR-02, NFR-01–NFR-03, BR-02 · SD01, CD02 |
+| v0.2.0 | Working | Authentication and user management | Login, logout, user management, shared UI and [verification](testing.md) | FR-01–FR-02, NFR-01–NFR-03, BR-02 · SD01, CD02 |
 | v0.2.1-design | Design | Documentation corrections | Updated use case views | `/uml/` |
 | v0.3.0-design | Design | System structure | Class Diagram and relevant structural/data model updates | `/uml/`; requirements |
 | v0.3.0 | Working | Facility and equipment management | Equipment registration, updates, viewing, and tests | FR-03–FR-05, BR-01 · UC03, UC06, UC07 |
@@ -193,8 +193,10 @@ The first working target is `v0.1.0`. The `-design` suffix identifies design che
 - Registered users can log in and log out.
 - Invalid credentials are rejected.
 - Users cannot access functions outside their permissions.
-- Administrators can create, update, and deactivate accounts.
+- Administrators can create, update, and deactivate accounts. After initialization, competing changes must preserve at least one active Administrator under the student-approved BR-02 amendment.
 - Authentication tests pass.
+
+**Working evidence.** The candidate implements UC01, UC02 and UC05 against the approved baseline. The [migration](../src/backend/Data/Migrations/20261229142830_AddUsers.cs) adds USERS. [Tests](testing.md) cover session revocation, role restrictions, SQLite concurrency and responsive navigation. The [review](refactoring_log.md) records the fixes. Student review, pull request and merge are pending.
 
 **Design correction: v0.2.1-design**
 

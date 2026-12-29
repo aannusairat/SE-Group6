@@ -66,8 +66,8 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 
 | Requirement | Design (UC / SD / AD) | Class model | Version | Implementation | Test evidence | Status |
 |---|---|---|---|---|---|---|
-| FR-01 | UC01, UC02; SD01 | AuthService, User | v0.2.0 | Cookie defaults and password hasher | Cookie, ticket rejection and hashing checks | Foundation only |
-| FR-02 | UC05 | User | v0.2.0 | User model only | Pending | Foundation only |
+| FR-01 | UC01, UC02; SD01 | AuthService, User | v0.2.0 | [AuthService](../src/backend/Services/AuthService.cs), [session store](../src/backend/Services/SessionStore.cs), [sign-in](../src/frontend/src/App.tsx) | [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) login, replay, expiry, CSRF and rate limits | Candidate |
+| FR-02 | UC05 | User, AdministrationService | v0.2.0 | [UsersController](../src/backend/Controllers/UsersController.cs), [AdministrationService](../src/backend/Services/AdministrationService.cs), [Users](../src/frontend/src/Users.tsx) | [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) create, edit, deactivate and role checks | Candidate |
 | FR-03 | UC06 | Facility | v0.3.0 | Facility table and sample row | Single-facility constraint | Foundation only |
 | FR-04 | UC07 | Equipment | v0.3.0 | Pending | Pending | Mapped |
 | FR-05 | UC03 | Equipment | v0.3.0 | Pending | Pending | Mapped |
@@ -105,7 +105,7 @@ Status reflects full acceptance criteria. Partial evidence is recorded below.
 
 ## Foundation evidence
 
-The [test results](testing.md) cover supporting infrastructure. The following checks establish partial evidence only. NFR-02 and NFR-04 remain pending.
+The [Foundation tests](testing.md) established partial evidence for the first working release.
 
 | Requirement | Foundation evidence | Remaining verification |
 |---|---|---|
@@ -117,6 +117,20 @@ The [test results](testing.md) cover supporting infrastructure. The following ch
 | NFR-08 | Controller, service, database and UI responsibilities separated | Principal business rule coverage |
 | NFR-09 | Setup commands and repeat migration on a fresh path verified locally | Independent clean setup |
 
-The [Foundation review](refactoring_log.md) and [test results](testing.md) document these checks. Full acceptance remains pending for all nine NFRs.
+The [Foundation review](refactoring_log.md) and [test results](testing.md) document these checks. Full acceptance across every business workflow remains pending.
 
 All 20 FRs map to the 19 main use cases. The nine detailed use cases have mappings as well.
+
+## v0.2.0 account evidence
+
+The [test results](testing.md) cover the account increment. The table above tracks acceptance across the full project.
+
+| Requirement | Design and implementation | Verification |
+|---|---|---|
+| BR-02 | UC05, CD01, [ERD](../uml/ERD/erd_diagram.drawio), [User](../src/backend/Domain/User.cs), [mapping](../src/backend/Data/MmsDbContext.cs) | Normalized duplicates, inactive denial, retained ID and [transactional protection](../src/backend/Services/AdministrationService.cs) of the last active Administrator. [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) covers both operations and three races. |
+| NFR-01 | SD01, CD02, [cookie pipeline](../src/backend/Program.cs) | Anonymous, inactive, expired, revoked and stale tickets rejected |
+| NFR-02 | UC05, C4 components, [UsersController](../src/backend/Controllers/UsersController.cs) | Administrator allowed, Supervisor and Technician denied reads and writes |
+| NFR-03 | CD01, [AuthService](../src/backend/Services/AuthService.cs) and [AdministrationService](../src/backend/Services/AdministrationService.cs) | Salted hashes, stored value inspection and verification |
+| NFR-05 | CD02, [account transactions](../src/backend/Services/AdministrationService.cs) | Competing creates, password reset during login and rollback |
+| NFR-06, NFR-07 | UC01, UC02, UC05, [forms](../src/frontend/src/Users.tsx), [DTOs](../src/backend/Dtos/AccountRequests.cs) | Browser widths, Tab and Enter, role navigation, malformed input and duplicate feedback |
+| NFR-08, NFR-09 | [Architecture](architecture.md), [setup](../README.md), [conventions](../CONTRIBUTING.md) | Independent review, builds, CLI migration, bootstrap and integration suite |

@@ -44,7 +44,7 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers a
 - **Requirements:** FR-02
 - **Precondition:** Administrator authenticated.
 - **Main success scenario:** Create, edit, assign one role or deactivate an account.
-- **Alternative flow:** Duplicate email or invalid role: reject; do not remove historical records.
+- **Alternative flow:** Reject a duplicate email, invalid role or change that would leave no active Administrator. Keep the account and session intact on rejection. An Administrator may deactivate or demote themselves when another active Administrator remains.
 - **Postcondition:** Account changes saved.
 
 ## UC06 — Update Facility Information
