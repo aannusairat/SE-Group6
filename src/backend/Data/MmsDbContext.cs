@@ -6,6 +6,7 @@ namespace Mms.Api.Data;
 public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbContext(options)
 {
     public DbSet<Facility> Facilities => Set<Facility>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -17,5 +18,23 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         facility.Property(f => f.Name).HasColumnName("name");
         facility.Property(f => f.Location).HasColumnName("location");
         facility.HasData(new Facility { FacilityId = 1, Name = "Sample Facility", Location = "Amman" });
+
+        var user = modelBuilder.Entity<User>();
+        user.ToTable("USERS", table =>
+        {
+            table.HasCheckConstraint("CK_USERS_Role", "role IN ('Administrator', 'Supervisor', 'Technician')");
+            table.HasCheckConstraint("CK_USERS_Active", "is_active IN (0, 1)");
+            table.HasCheckConstraint("CK_USERS_Name", "length(trim(full_name)) BETWEEN 1 AND 100");
+            table.HasCheckConstraint("CK_USERS_Email", "length(email) BETWEEN 3 AND 254 AND email = lower(trim(email))");
+            table.HasCheckConstraint("CK_USERS_Hash", "length(password_hash) > 0");
+        });
+        user.HasKey(u => u.UserId);
+        user.Property(u => u.UserId).HasColumnName("user_id");
+        user.Property(u => u.FullName).HasColumnName("full_name").HasMaxLength(100);
+        user.Property(u => u.Email).HasColumnName("email").HasMaxLength(254);
+        user.HasIndex(u => u.Email).IsUnique();
+        user.Property(u => u.PasswordHash).HasColumnName("password_hash");
+        user.Property(u => u.Role).HasColumnName("role").HasConversion<string>();
+        user.Property(u => u.IsActive).HasColumnName("is_active");
     }
 }

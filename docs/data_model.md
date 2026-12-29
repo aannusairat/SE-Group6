@@ -8,6 +8,7 @@ The [ERD](../uml/ERD/erd_diagram.drawio) is derived from the [domain class diagr
 - Total cost, response time, downtime and equipment maintenance history are derived, not stored redundantly. A maintenance record is created on completion, with work_order_id as its primary and foreign key and both downtime timestamps null for zero downtime.
 
 ## Main constraints
+- After initialization the account service enforces at least one active Administrator across USERS rows in a single write transaction. BR-02 requires no additional columns or tables.
 - Unique user email, equipment asset tag, corrective request per order, preventive (schedule_id, scheduled_due_date), used-part pair, sensor (sensor_id, recorded_at), alert per reading and maintenance record per work order. Apply source uniqueness only to non-null source keys (filtered/partial unique indexes if needed).
 - Exactly one work order source; scheduled_due_date is present only for preventive orders. Create the order and advance the schedule in a single transaction.
 - Use positive part quantities and interval days, nonnegative stock and costs, and valid paired downtime timestamps. Completion, usage records, stock changes and maintenance record creation are atomic.

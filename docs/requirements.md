@@ -108,7 +108,7 @@ The following are acceptance targets, not claims of completed tests. Performance
 | ID | Rule |
 |---|---|
 | BR-01 | Every equipment item belongs to the single registered facility and has a unique asset tag. Equipment status is Operational, UnderMaintenance or OutOfService. |
-| BR-02 | Each account has one of the three roles and a unique email. Inactive accounts cannot access protected operations. Historical references must not be lost when an account is deactivated. |
+| BR-02 | Each account has one of the three roles and a unique email. Inactive accounts cannot access protected operations. Historical references must not be lost when an account is deactivated. After initialization, at least one active Administrator must remain. Reject deactivation or demotion of the last active Administrator, including concurrent changes. |
 | BR-03 | A request starts as Pending. Only a supervisor can respond once, changing it to Approved or Rejected. Rejection requires a reason. Record submission and response timestamps; technicians can access only their own requests. |
 | BR-04 | Each work order originates from exactly one source: an approved request or an active preventive schedule, never both. The equipment must match its source. An approved request may generate at most one order. |
 | BR-05 | A supervisor creates a work order with priority Low, Medium or High and assigns it to an active technician. Only the assigned technician may start it or complete it and record its maintenance details, parts and costs. |

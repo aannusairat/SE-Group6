@@ -27,7 +27,7 @@ The application API dispatches requests to the following service components, def
 | Component | Responsibility |
 |---|---|
 | AuthService | Login, logout, active sessions and authorization. |
-| AdministrationService | User accounts, roles, facility, equipment and spare part inventory. |
+| AdministrationService | User accounts, roles, facility, equipment and spare part inventory. Account writes check BR-02 inside the SQLite transaction before deactivation or demotion. |
 | MaintenanceService | Request submission and review, preventive schedules, and manual corrective/preventive work order creation and assignment. |
 | WorkOrderService | Assigned work execution and review, downtime, part usage, costs and atomic completion. |
 | ReportingService | Equipment maintenance history, dashboard and operational reports. |
