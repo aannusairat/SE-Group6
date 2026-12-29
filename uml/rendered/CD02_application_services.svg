@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1650" height="1030" viewBox="0 0 1650 1030"><rect width="100%" height="100%" fill="white"/>
+<text x="825.0" y="32.480000000000004" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#24364A">Maintenance Management System — Application Service Classes</text>
+<text x="825.0" y="61.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#24364A">Application-level operations from the sequence diagrams</text>
+<polyline points="540,170 640,170" fill="none" stroke="#46566B" stroke-width="1.35" stroke-dasharray="6 4"/>
+<path d="M631.8959760788259 173.91468980700108 L640 170 L631.8959760788259 166.08531019299892" fill="none" stroke="#46566B"/>
+<text x="590" y="159.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">uses</text>
+<polyline points="415,805 560,805" fill="none" stroke="#46566B" stroke-width="1.35" stroke-dasharray="6 4"/>
+<path d="M551.8959760788259 808.9146898070011 L560 805 L551.8959760788259 801.0853101929989" fill="none" stroke="#46566B"/>
+<text x="487" y="795.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">triggers</text>
+<rect x="55" y="100" width="485" height="110" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="55" y="100" width="485" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="297.5" y="114" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«service»</text>
+<text x="297.5" y="133" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">AuthService</text>
+<text x="63" y="159" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ login(email, password) : Session</text>
+<text x="63" y="181" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ logout(session) : void</text>
+<text x="63" y="203" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ authorize(session, roles) : User</text>
+<rect x="640" y="100" width="350" height="133" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="640" y="100" width="350" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="815.0" y="114" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«transient»</text>
+<text x="815.0" y="133" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">Session</text>
+<text x="648" y="159" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- sessionId : string</text>
+<text x="648" y="181" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- userId : int</text>
+<text x="648" y="203" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- expiresAt : DateTime</text>
+<line x1="640" y1="210" x2="990" y2="210" stroke="#46566B"/>
+<text x="648" y="226" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ invalidate() : void</text>
+<rect x="1085" y="100" width="510" height="176" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="1085" y="100" width="510" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1340.0" y="114" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«service»</text>
+<text x="1340.0" y="133" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">AdministrationService</text>
+<text x="1093" y="159" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ saveUser(account) : User</text>
+<text x="1093" y="181" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ deactivateUser(userId) : void</text>
+<text x="1093" y="203" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ updateFacility(details) : Facility</text>
+<text x="1093" y="225" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ saveEquipment(details) : Equipment</text>
+<text x="1093" y="247" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ saveSparePart(details) : SparePart</text>
+<text x="1093" y="269" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ listEquipment() : Equipment[]</text>
+<rect x="55" y="385" width="620" height="220" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="55" y="385" width="620" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="365.0" y="399" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«service»</text>
+<text x="365.0" y="418" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">MaintenanceService</text>
+<text x="63" y="444" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ submitRequest(equipment, description) : MaintenanceRequest</text>
+<text x="63" y="466" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ listOwnRequests() : MaintenanceRequest[]</text>
+<text x="63" y="488" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ listRequests() : MaintenanceRequest[]</text>
+<text x="63" y="510" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ respond(request, decision, reason) : void</text>
+<text x="63" y="532" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ saveSchedule(eq, task, days, due, active, id?) : PreventiveMaintenanceSchedule</text>
+<text x="63" y="554" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ listPreventiveActivities() : PreventiveMaintenanceSchedule[]</text>
+<text x="63" y="576" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ createCorrectiveOrder(request, technician, priority) : WorkOrder</text>
+<text x="63" y="598" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ createPreventiveOrder(schedule, expectedDueDate, technician, priority) : WorkOrder</text>
+<rect x="730" y="385" width="415" height="154" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="730" y="385" width="415" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="937.5" y="399" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«service»</text>
+<text x="937.5" y="418" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">WorkOrderService</text>
+<text x="738" y="444" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ listAssignedOrders() : WorkOrder[]</text>
+<text x="738" y="466" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ startOrder(order) : void</text>
+<text x="738" y="488" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ completeOrder(order, details, parts, downtime, cost) : void</text>
+<text x="738" y="510" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ listWorkOrders() : WorkOrder[]</text>
+<text x="738" y="532" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ reviewOrder(order) : void</text>
+<rect x="1200" y="385" width="395" height="110" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="1200" y="385" width="395" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1397.5" y="399" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«service»</text>
+<text x="1397.5" y="418" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">ReportingService</text>
+<text x="1208" y="444" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ getMaintenanceHistory(id) : MaintenanceSummary[]</text>
+<text x="1208" y="466" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ getDashboard() : DashboardSummary</text>
+<text x="1208" y="488" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ getOperationalReports() : OperationalReport</text>
+<rect x="55" y="750" width="360" height="66" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="55" y="750" width="360" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="235.0" y="764" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«internal»</text>
+<text x="235.0" y="783" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">InternalScheduler</text>
+<text x="63" y="809" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ triggerSimulationCycle() : void</text>
+<rect x="560" y="750" width="470" height="88" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="560" y="750" width="470" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="795.0" y="764" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«internal»</text>
+<text x="795.0" y="783" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">SensorWorker</text>
+<text x="568" y="809" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ runCycle() : void</text>
+<text x="568" y="831" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- generateValue(sensor : Sensor) : decimal</text>
+<rect x="1175" y="750" width="420" height="66" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="1175" y="750" width="420" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1385.0" y="764" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«service»</text>
+<text x="1385.0" y="783" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">MonitoringService</text>
+<text x="1183" y="809" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ getReadingsAndAlerts() : MonitoringResult</text>
+<path d="M55 915 H1581 L1595 929 V998 H55 Z M1581 915 V929 H1595" fill="#F8FAFC" stroke="#46566B"/>
+<text x="67" y="936" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#24364A">Service layer responsibilities</text>
+<text x="67" y="957" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">All protected operations authorize the authenticated user and enforce resource ownership. Service methods coordinate domain operations and atomic persistence.</text>
+<text x="67" y="978" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Session is transient, and the internal scheduler triggers only sensor simulation. Input/result DTOs are intentionally omitted.</text>
+</svg>

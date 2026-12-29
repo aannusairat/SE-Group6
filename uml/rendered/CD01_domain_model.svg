@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1910" height="1725" viewBox="0 0 1910 1725"><rect width="100%" height="100%" fill="white"/>
+<text x="955.0" y="32.480000000000004" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#24364A">Maintenance Management System — Domain Class Diagram</text>
+<text x="955.0" y="61.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#24364A">Domain entities, associations and lifecycle operations</text>
+<polyline points="217.5,221 217.5,415" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<polygon points="217.5,221 211.5,231.0 217.5,241.0 223.5,231.0" fill="white" stroke="#46566B"/>
+<text x="241.5" y="248.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="241.5" y="396.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="275" y="319.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">contains</text>
+<polyline points="375,470 404,470 404,480 440,480" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="392" y="459.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="425" y="499.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<polyline points="375,440 399,440 399,382 1270,382 1270,415" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="393" y="430.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="1297" y="404.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="1160" y="373.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">schedules</text>
+<polyline points="217.5,602 217.5,730" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="241.5" y="629.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="241.5" y="711.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="290" y="664.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">monitored by</text>
+<polyline points="217.5,917 217.5,1055" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<polygon points="217.5,917 211.5,927.0 217.5,937.0 223.5,927.0" fill="#46566B" stroke="#46566B"/>
+<text x="241.5" y="944.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="241.5" y="1036.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="270" y="994.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">records</text>
+<polyline points="217.5,1153 217.5,1300" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="241.5" y="1180.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="241.5" y="1281.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="270" y="1234.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">triggers</text>
+<polyline points="680,155 520,155 520,415" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="661" y="174.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="494" y="402.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="580" y="145.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">submittedBy</text>
+<polyline points="680,205 610,205 610,415" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="659" y="225.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="635" y="402.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="640" y="195.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">reviewedBy</text>
+<polyline points="850,331 850,800" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="870" y="353.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="870" y="785.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="850" y="757.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">createdBy</text>
+<polyline points="920,331 920,800" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="940" y="353.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="940" y="785.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="920" y="757.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">assignedTo</text>
+<polyline points="990,331 990,800" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="1010" y="353.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="1010" y="785.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="990" y="757.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">reviewedBy</text>
+<polyline points="735,646 735,800" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="711" y="669.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="709" y="786.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="675" y="723.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">source</text>
+<polyline points="1090,520 1060,520 1060,800" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="1072" y="509.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="1085" y="786.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="1090" y="708.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">source</text>
+<polyline points="1677.5,624 1677.5,820" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="1701.5" y="651.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="1701.5" y="801.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="1750" y="718.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">used in</text>
+<polyline points="1120,870 1510,870" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<polygon points="1120,870 1130.0,876.0 1140.0,870.0 1130.0,864.0" fill="#46566B" stroke="#46566B"/>
+<text x="1143.0" y="861.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="1487.0" y="861.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="1317" y="860.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">uses</text>
+<polyline points="900.0,1185 900.0,1300" fill="none" stroke="#46566B" stroke-width="1.35"/>
+<text x="924.0" y="1212.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="924.0" y="1281.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="985" y="1248.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">produces</text>
+<rect x="60" y="100" width="315" height="121" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="60" y="100" width="315" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="217.5" y="121" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">Facility</text>
+<text x="68" y="147" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- facilityId : int</text>
+<text x="68" y="169" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- name : string</text>
+<text x="68" y="191" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- location : string</text>
+<line x1="60" y1="198" x2="375" y2="198" stroke="#46566B"/>
+<text x="68" y="214" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ updateDetails(name, location) : void</text>
+<rect x="60" y="415" width="315" height="187" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="60" y="415" width="315" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="217.5" y="436" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">Equipment</text>
+<text x="68" y="462" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- equipmentId : int</text>
+<text x="68" y="484" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- name : string</text>
+<text x="68" y="506" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- assetTag : string {readOnly, unique}</text>
+<text x="68" y="528" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- description : string?</text>
+<text x="68" y="550" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- status : EquipmentStatus</text>
+<line x1="60" y1="557" x2="375" y2="557" stroke="#46566B"/>
+<text x="68" y="573" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ updateDetails(name, description) : void</text>
+<text x="68" y="595" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ updateStatus(status) : void</text>
+<rect x="680" y="100" width="350" height="231" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="680" y="100" width="350" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="855.0" y="121" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">User</text>
+<text x="688" y="147" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- userId : int</text>
+<text x="688" y="169" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- fullName : string</text>
+<text x="688" y="191" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- email : string {unique}</text>
+<text x="688" y="213" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- passwordHash : string</text>
+<text x="688" y="235" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- role : UserRole</text>
+<text x="688" y="257" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- isActive : bool</text>
+<line x1="680" y1="264" x2="1030" y2="264" stroke="#46566B"/>
+<text x="688" y="280" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ updateAccount(name, email, role) : void</text>
+<text x="688" y="302" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ setPasswordHash(hash) : void</text>
+<text x="688" y="324" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ deactivate() : void</text>
+<rect x="440" y="415" width="350" height="231" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="440" y="415" width="350" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="615.0" y="436" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">MaintenanceRequest</text>
+<text x="448" y="462" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- requestId : int</text>
+<text x="448" y="484" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- description : string</text>
+<text x="448" y="506" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- submittedAt : DateTime</text>
+<text x="448" y="528" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- respondedAt : DateTime?</text>
+<text x="448" y="550" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- status : RequestStatus</text>
+<text x="448" y="572" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- rejectionReason : string?</text>
+<text x="448" y="594" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">/ responseTime : TimeSpan?</text>
+<line x1="440" y1="601" x2="790" y2="601" stroke="#46566B"/>
+<text x="448" y="617" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ approve(supervisor : User) : void</text>
+<text x="448" y="639" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ reject(supervisor : User, reason) : void</text>
+<rect x="1090" y="415" width="370" height="209" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="1090" y="415" width="370" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1275.0" y="436" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">PreventiveMaintenanceSchedule</text>
+<text x="1098" y="462" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- scheduleId : int</text>
+<text x="1098" y="484" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- task : string</text>
+<text x="1098" y="506" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- intervalDays : int {&gt; 0}</text>
+<text x="1098" y="528" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- nextDueDate : Date</text>
+<text x="1098" y="550" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- isActive : bool</text>
+<line x1="1090" y1="557" x2="1460" y2="557" stroke="#46566B"/>
+<text x="1098" y="573" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ updateSchedule(task, interval, dueDate) : void</text>
+<text x="1098" y="595" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ deactivate() : void</text>
+<text x="1098" y="617" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ advanceDueDate() : void</text>
+<rect x="680" y="800" width="440" height="385" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="680" y="800" width="440" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="900.0" y="821" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">WorkOrder</text>
+<text x="688" y="847" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- workOrderId : int</text>
+<text x="688" y="869" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- priority : Priority</text>
+<text x="688" y="891" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- status : WorkOrderStatus</text>
+<text x="688" y="913" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- createdAt : DateTime</text>
+<text x="688" y="935" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- scheduledDueDate : Date?</text>
+<text x="688" y="957" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- maintenanceDescription : string?</text>
+<text x="688" y="979" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- startedAt : DateTime?</text>
+<text x="688" y="1001" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- completedAt : DateTime?</text>
+<text x="688" y="1023" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- reviewedAt : DateTime?</text>
+<text x="688" y="1045" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- otherCost : decimal {&gt;= 0}</text>
+<text x="688" y="1067" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">/ totalCost : decimal</text>
+<line x1="680" y1="1074" x2="1120" y2="1074" stroke="#46566B"/>
+<text x="688" y="1090" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ assignTechnician(tech : User) : void</text>
+<text x="688" y="1112" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ start(tech : User) : void</text>
+<text x="688" y="1134" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ complete(tech : User, details, otherCost) : void</text>
+<text x="688" y="1156" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ review(supervisor : User) : void</text>
+<text x="688" y="1178" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ calculateTotalCost() : decimal</text>
+<rect x="1510" y="415" width="335" height="209" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="1510" y="415" width="335" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1677.5" y="436" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">SparePart</text>
+<text x="1518" y="462" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- sparePartId : int</text>
+<text x="1518" y="484" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- name : string</text>
+<text x="1518" y="506" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- description : string?</text>
+<text x="1518" y="528" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- unitPrice : decimal {&gt;= 0}</text>
+<text x="1518" y="550" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- quantityInStock : int {&gt;= 0}</text>
+<line x1="1510" y1="557" x2="1845" y2="557" stroke="#46566B"/>
+<text x="1518" y="573" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ updateDetails(name, description, price) : void</text>
+<text x="1518" y="595" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ updateStock(qty) : void</text>
+<text x="1518" y="617" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ deductStock(qty) : void</text>
+<rect x="1510" y="820" width="335" height="99" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="1510" y="820" width="335" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1677.5" y="841" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">WorkOrderSparePart</text>
+<text x="1518" y="867" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- quantityUsed : int {&gt; 0}</text>
+<text x="1518" y="889" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- unitPriceAtUsage : decimal {&gt;= 0}</text>
+<line x1="1510" y1="896" x2="1845" y2="896" stroke="#46566B"/>
+<text x="1518" y="912" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ calculateCost() : decimal</text>
+<rect x="680" y="1300" width="440" height="143" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="680" y="1300" width="440" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="900.0" y="1321" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">MaintenanceRecord</text>
+<text x="688" y="1347" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- downtimeStart : DateTime?</text>
+<text x="688" y="1369" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- downtimeEnd : DateTime?</text>
+<text x="688" y="1391" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">/ downtime : TimeSpan</text>
+<line x1="680" y1="1398" x2="1120" y2="1398" stroke="#46566B"/>
+<text x="688" y="1414" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ recordDowntime(start, end) : void</text>
+<text x="688" y="1436" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ calculateDowntime() : TimeSpan</text>
+<rect x="60" y="730" width="315" height="187" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="60" y="730" width="315" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="217.5" y="751" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">Sensor</text>
+<text x="68" y="777" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- sensorId : int</text>
+<text x="68" y="799" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- sensorType : string</text>
+<text x="68" y="821" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- unit : string</text>
+<text x="68" y="843" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- thresholdValue : decimal</text>
+<text x="68" y="865" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- isActive : bool</text>
+<line x1="60" y1="872" x2="375" y2="872" stroke="#46566B"/>
+<text x="68" y="888" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ recordReading(value, time) : SensorReading</text>
+<text x="68" y="910" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">+ checkThreshold(value) : bool</text>
+<rect x="60" y="1055" width="315" height="98" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="60" y="1055" width="315" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="217.5" y="1076" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">SensorReading</text>
+<text x="68" y="1102" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- readingId : int</text>
+<text x="68" y="1124" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- value : decimal</text>
+<text x="68" y="1146" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- recordedAt : DateTime</text>
+<rect x="60" y="1300" width="315" height="98" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="60" y="1300" width="315" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="217.5" y="1321" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">Alert</text>
+<text x="68" y="1347" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- alertId : int</text>
+<text x="68" y="1369" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- message : string</text>
+<text x="68" y="1391" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">- generatedAt : DateTime</text>
+<path d="M1230 1035 H1831 L1845 1049 V1160 H1230 Z M1831 1035 V1049 H1845" fill="#F8FAFC" stroke="#46566B"/>
+<text x="1242" y="1056" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#24364A">Work order constraints</text>
+<text x="1242" y="1077" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Exactly one source (request XOR schedule).</text>
+<text x="1242" y="1098" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Equipment is derived from its source.</text>
+<text x="1242" y="1119" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">One order per approved request / scheduled occurrence.</text>
+<text x="1242" y="1140" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Completion records parts, costs and downtime atomically.</text>
+<path d="M1230 1220 H1831 L1845 1234 V1324 H1230 Z M1831 1220 V1234 H1845" fill="#F8FAFC" stroke="#46566B"/>
+<text x="1242" y="1241" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#24364A">History and monitoring</text>
+<text x="1242" y="1262" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">A maintenance record exists after completion.</text>
+<text x="1242" y="1283" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">No downtime: both endpoints absent, duration = 0.</text>
+<text x="1242" y="1304" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Each reading can produce at most one alert.</text>
+<rect x="60" y="1510" width="320" height="110" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="60" y="1510" width="320" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="220.0" y="1524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«enumeration»</text>
+<text x="220.0" y="1543" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">UserRole</text>
+<text x="68" y="1569" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Administrator</text>
+<text x="68" y="1591" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Supervisor</text>
+<text x="68" y="1613" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Technician</text>
+<rect x="420" y="1510" width="320" height="110" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="420" y="1510" width="320" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="580.0" y="1524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«enumeration»</text>
+<text x="580.0" y="1543" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">EquipmentStatus</text>
+<text x="428" y="1569" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Operational</text>
+<text x="428" y="1591" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">UnderMaintenance</text>
+<text x="428" y="1613" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">OutOfService</text>
+<rect x="780" y="1510" width="320" height="110" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="780" y="1510" width="320" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="940.0" y="1524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«enumeration»</text>
+<text x="940.0" y="1543" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">RequestStatus</text>
+<text x="788" y="1569" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Pending</text>
+<text x="788" y="1591" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Approved</text>
+<text x="788" y="1613" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Rejected</text>
+<rect x="1140" y="1510" width="320" height="132" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="1140" y="1510" width="320" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1300.0" y="1524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«enumeration»</text>
+<text x="1300.0" y="1543" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">WorkOrderStatus</text>
+<text x="1148" y="1569" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Assigned</text>
+<text x="1148" y="1591" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">InProgress</text>
+<text x="1148" y="1613" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Completed</text>
+<text x="1148" y="1635" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Reviewed</text>
+<rect x="1500" y="1510" width="320" height="110" fill="white" stroke="#46566B" stroke-width="1.3"/><rect x="1500" y="1510" width="320" height="44" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1660.0" y="1524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">«enumeration»</text>
+<text x="1660.0" y="1543" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">Priority</text>
+<text x="1508" y="1569" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Low</text>
+<text x="1508" y="1591" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Medium</text>
+<text x="1508" y="1613" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">High</text>
+</svg>

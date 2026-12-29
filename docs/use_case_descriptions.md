@@ -199,4 +199,4 @@ Approval/rejection, starting versus viewing, administrative CRUD operations and 
 | Execute and review orders | UC17, UC18, UC13 | [SD04](../uml/Sequence%20Diagram/SD04_work_order_execution.drawio) | [AD03](../uml/Activity%20Diagram/AD03_work_order_execution.drawio) |
 | Internal IoT monitoring | UC19, UC15 | [SD05](../uml/Sequence%20Diagram/SD05_internal_iot_monitoring.drawio) | [AD04](../uml/Activity%20Diagram/AD04_internal_iot_monitoring.drawio) |
 
-These diagrams model the core behavior; CRUD and reporting remain covered by their existing use cases. Service and operation names are design-level and will be reconciled with the class diagram and implementation.
+These diagrams model the core behavior; CRUD and reporting remain covered by their existing use cases. Service operations are represented in the [application service class diagram](../uml/Class%20Diagram/CD02_application_services.drawio), while persistent domain entities and invariants are represented in the [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio) and [ERD](../uml/ERD/erd_diagram.drawio). Implementation remains pending.
