@@ -5,6 +5,7 @@ import { EmailField, Notice, PasswordField } from './Shared'
 import { Users } from './Users'
 import { Facility } from './Facility'
 import { Equipment } from './Equipment'
+import { Requests } from './Requests'
 
 function Login() {
   const { signIn, notice } = useAuth()
@@ -76,6 +77,7 @@ function Layout() {
   const admin = user.role === 'Administrator'
   const activePage = page || (admin ? '#users' : '#account')
   const restricted = activePage === '#users' || activePage === '#facility'
+  const denied = restricted ? !admin : activePage === '#requests' && admin
 
   return <div className="workspace">
     <aside>
@@ -85,6 +87,7 @@ function Layout() {
         {admin && <a href="#users" aria-current={activePage === '#users' ? 'page' : undefined}>Users</a>}
         {admin && <a href="#facility" aria-current={activePage === '#facility' ? 'page' : undefined}>Facility</a>}
         <a href="#equipment" aria-current={activePage === '#equipment' ? 'page' : undefined}>Equipment</a>
+        {!admin && <a href="#requests" aria-current={activePage === '#requests' ? 'page' : undefined}>Requests</a>}
       </nav>
       <button type="button" className="btn sign-out" onClick={logout} disabled={busy}>
         {busy ? 'Signing out…' : 'Sign out'}
@@ -92,7 +95,8 @@ function Layout() {
     </aside>
     <main>
       <Notice message={error} />
-      {restricted && !admin ? <Notice message="You do not have access to this page." /> :
+      {denied ? <Notice message="You do not have access to this page." /> :
+        activePage === '#requests' ? <Requests technician={user.role === 'Technician'} /> :
         activePage === '#users' ? <Users /> :
         activePage === '#facility' ? <Facility /> :
         activePage === '#equipment' ? <Equipment /> :

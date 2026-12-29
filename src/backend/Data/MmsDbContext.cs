@@ -8,6 +8,7 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Equipment> Equipment => Set<Equipment>();
+    public DbSet<MaintenanceRequest> MaintenanceRequests => Set<MaintenanceRequest>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +38,37 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         equipment.Property(e => e.Name).HasColumnName("name").HasMaxLength(100);
         equipment.Property(e => e.Description).HasColumnName("description").HasMaxLength(2000);
         equipment.Property(e => e.Status).HasColumnName("status").HasConversion<string>();
+
+        var request = modelBuilder.Entity<MaintenanceRequest>();
+        request.ToTable("MAINTENANCE_REQUEST", table =>
+        {
+            table.HasCheckConstraint("CK_REQUEST_Description", "length(trim(description)) BETWEEN 1 AND 2000");
+            table.HasCheckConstraint("CK_REQUEST_State", """
+                (status = 'Pending' AND reviewed_by IS NULL AND responded_at IS NULL AND rejection_reason IS NULL)
+                OR (status IN ('Approved', 'Rejected') AND reviewed_by IS NOT NULL
+                    AND responded_at IS NOT NULL AND responded_at >= submitted_at
+                    AND ((status = 'Approved' AND rejection_reason IS NULL)
+                        OR (status = 'Rejected' AND rejection_reason IS NOT NULL
+                            AND length(trim(rejection_reason)) BETWEEN 1 AND 2000)))
+                """);
+        });
+        request.HasKey(r => r.RequestId);
+        request.Property(r => r.RequestId).HasColumnName("request_id");
+        request.Property(r => r.EquipmentId).HasColumnName("equipment_id");
+        request.Property(r => r.SubmittedBy).HasColumnName("submitted_by");
+        request.Property(r => r.ReviewedBy).HasColumnName("reviewed_by");
+        request.HasOne<Equipment>().WithMany().HasForeignKey(r => r.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        request.HasOne<User>().WithMany().HasForeignKey(r => r.SubmittedBy).OnDelete(DeleteBehavior.Restrict);
+        request.HasOne<User>().WithMany().HasForeignKey(r => r.ReviewedBy).OnDelete(DeleteBehavior.Restrict);
+        request.Property(r => r.Description).HasColumnName("description").HasMaxLength(2000);
+        request.Property(r => r.RejectionReason).HasColumnName("rejection_reason").HasMaxLength(2000);
+        request.Property(r => r.Status).HasColumnName("status").HasConversion<string>().IsConcurrencyToken();
+        request.Property(r => r.SubmittedAt).HasColumnName("submitted_at")
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        request.Property(r => r.RespondedAt).HasColumnName("responded_at")
+            .HasConversion<DateTime>(value => value!.Value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        request.Ignore(r => r.ResponseTime);
+        request.HasIndex(r => new { r.SubmittedBy, r.RequestId });
 
         var user = modelBuilder.Entity<User>();
         user.ToTable("USERS", table =>

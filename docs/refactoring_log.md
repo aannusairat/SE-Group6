@@ -44,3 +44,15 @@ The account suite owned the isolated SQLite host, test clock, bootstrap and auth
 ### v0.3.0 independent review corrections
 
 The review found one Medium validation issue and two Low issues. The [registration DTO](../src/backend/Dtos/FacilityEquipment.cs) now checks Unicode scalar values instead of excluding only control characters. Eight previously accepted invisible inputs now return 400. The [equipment page](../src/frontend/src/Equipment.tsx) gives specific guidance and includes the visible word Details in the accessible name. The [testing record](testing.md#v030-facility-and-equipment) now closes the baseline commit’s code span. Verified all three changes against the working files. The migration and unique index remain intact.
+
+## v0.4.0 request reads and equipment display
+
+The [request service](../src/backend/Services/MaintenanceService.cs) initially sorted and filtered a constructed record. EF Core rejected the expression and nine of ten request cases failed with HTTP 500. Moved ordering and ID filtering before projection, sharing the ownership query across both paths. All ten cases passed after the change.
+
+The [equipment page](../src/frontend/src/Equipment.tsx) kept its item type and status badge private. Exported both so [request details](../src/frontend/src/Requests.tsx) use the same labels and colors. Both builds and all 65 tests passed. Chrome displayed equipment status in review and tracking at both widths. [Evidence](testing.md#v040-maintenance-requests)
+
+### v0.4.0 independent review corrections
+
+A lost review response left Pending controls active after a committed approval. The [Requests page](../src/frontend/src/Requests.tsx) now shares one authoritative refresh across successful, conflicting and uncertain decisions. Failed reads keep controls disabled and focus Retry refresh. Both browser widths passed.
+
+The [domain validator](../src/backend/Domain/MaintenanceRequest.cs) measured raw length. Measuring trimmed text and replacing raw textarea limits with submit-time checks resolved two failing boundary cases. The [regression run](testing.md#v040-independent-review-corrections) passed all 68 tests.

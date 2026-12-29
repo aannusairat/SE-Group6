@@ -43,3 +43,17 @@ Codex applied the [correction prompt](../prompts/v0.3.0-facility-equipment-revie
 ### v0.3.0 student manual smoke test
 
 The student confirmed Administrator login, viewing facility information, equipment registration and viewing equipment details. The student deferred the remaining manual checks to v1.0.0 final system testing. Codex recorded the [confirmed and deferred scenarios](testing.md#v030-student-manual-smoke-test) for final verification. The 55 automated passes and independent review findings and corrections remain documented above. Final student approval is pending.
+
+## v0.4.0 maintenance requests candidate
+
+Codex implemented the [prompt](../prompts/v0.4.0-maintenance-requests.md) on `feature/maintenance-requests` from `v0.3.0` at `ba3782e`. Checked FR-06, FR-07, BR-03, BR-12, UC16, UC09, D09, SD02, AD01, CD01, CD02, C4 and the ERD against `66baca2`. Added the [domain](../src/backend/Domain/MaintenanceRequest.cs), [service](../src/backend/Services/MaintenanceService.cs), [API](../src/backend/Controllers/MaintenanceRequestsController.cs), [migration](../src/backend/Data/Migrations/20261229155937_AddMaintenanceRequests.cs), [React page](../src/frontend/src/Requests.tsx) and [tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs).
+
+Skills used were `pdf:pdf`, `react-best-practices`, `frontend-testing-debugging` and `systematic-debugging`. Corrected the EF read projection and JSX fragment. Used the explicit build for migration generation and an isolated HTTPS test host for Windows certificate access. [Verification](testing.md#v040-maintenance-requests) records 55 baseline and 65 final passes, both builds, role checks and NFR-04. [Refactoring](refactoring_log.md) records the query correction and shared status component. Student review, manual testing, approval and pull request remain pending.
+
+### v0.4.0 independent review and corrections
+
+An independent read-only reviewer used `requesting-code-review` on the complete diff and untracked files. The review identified stale controls after a lost decision response and inconsistent text length semantics. Codex applied the [correction prompt](../prompts/v0.4.0-maintenance-requests-review.md) using `systematic-debugging`, `react-best-practices` and `frontend-testing-debugging`. Updated the request page, domain validator and integration tests. [Evidence](testing.md#v040-independent-review-corrections) records both reproductions, keyboard focus correction, 68 passes, builds and browser checks. [Security](security.md) documents direct-write limitations. Student review, manual testing and approval remain pending.
+
+### v0.4.0 student-requested UI refinement
+
+After manual smoke testing, Codex applied the [refinement prompt](../prompts/v0.4.0-maintenance-requests-ui-refinement.md) using `react-best-practices`, `frontend-testing-debugging` and `systematic-debugging`. Updated [Requests](../src/frontend/src/Requests.tsx) and [dialog styling](../src/frontend/src/app.css) for supervisor cards, shared confirmations and badges. Corrected Escape focus restoration and stale rejection feedback. The [test record](testing.md#v040-maintenance-request-ui-refinement) distinguishes the student's seven manual passes from Codex's 68 regression passes, frontend build and browser checks at both widths. Final student approval and pull request remain pending.

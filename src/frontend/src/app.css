@@ -116,6 +116,17 @@
   margin-bottom: 1.2rem;
 }
 
+.request-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.request-dialog::backdrop {
+  background: rgb(16 38 60 / 55%);
+}
+
 .table {
   table-layout: fixed;
 }

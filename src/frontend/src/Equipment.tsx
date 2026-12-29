@@ -9,7 +9,7 @@ const statuses = {
   OutOfService: 'Out of service',
 }
 
-interface Item {
+export interface Item {
   equipmentId: number
   name: string
   assetTag: string
@@ -17,7 +17,7 @@ interface Item {
   status: keyof typeof statuses
 }
 
-function Status({ status }: { status: Item['status'] }) {
+export function Status({ status }: { status: Item['status'] }) {
   const color = status === 'Operational' ? 'success' : status === 'UnderMaintenance' ? 'warning' : 'danger'
   return <span className={'badge text-bg-' + color}>{statuses[status]}</span>
 }

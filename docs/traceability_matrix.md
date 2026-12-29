@@ -71,8 +71,8 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 | FR-03 | UC06 | Facility | v0.3.0 | [Facility API](../src/backend/Controllers/FacilityController.cs), [page](../src/frontend/src/Facility.tsx) | [FacilityEquipmentTests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) update and creation denial | Candidate |
 | FR-04 | UC07 | Equipment | v0.3.0 | [AdministrationService](../src/backend/Services/AdministrationService.Equipment.cs), [forms](../src/frontend/src/Equipment.tsx) | Registration, edits, immutable tags and status checks | Candidate |
 | FR-05 | UC03 | Equipment | v0.3.0 | [Equipment API](../src/backend/Controllers/EquipmentController.cs), [list and details](../src/frontend/src/Equipment.tsx) | All roles, empty list and missing ID | Candidate |
-| FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | v0.4.0 | Pending | Pending | Mapped |
-| FR-07 | UC09; SD02 / AD01 | MaintenanceRequest | v0.4.0 | Pending | Pending | Mapped |
+| FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [Service](../src/backend/Services/MaintenanceService.cs), [Requests](../src/frontend/src/Requests.tsx) | [Submission, ownership and tracking](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) | Candidate |
+| FR-07 | UC09, D09; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [API](../src/backend/Controllers/MaintenanceRequestsController.cs), [domain](../src/backend/Domain/MaintenanceRequest.cs), [Requests](../src/frontend/src/Requests.tsx) | [Decisions, conflicts and validation](testing.md#v040-maintenance-requests) | Candidate |
 | FR-08 | UC12; SD02–03 / AD01–02 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | Pending | Pending | Mapped |
 | FR-09 | UC17, UC18; SD04 / AD03 | WorkOrder, MaintenanceRecord | v0.5.0 | Pending | Pending | Mapped |
 | FR-10 | UC13; SD04 / AD03 | WorkOrder | v0.5.0 | Pending | Pending | Mapped |
@@ -96,7 +96,7 @@ Status reflects full acceptance criteria. Partial evidence is recorded below.
 | NFR-01 | Authentication tests | Pending |
 | NFR-02 | Positive/negative role and resource authorization tests | Pending |
 | NFR-03 | Password hashing code and database review | Pending |
-| NFR-04 | Defined local API workload and measured latency | Pending |
+| NFR-04 | Defined local API workload and measured latency | [PASS, v0.4.0](testing.md#nfr-04-local-workload) |
 | NFR-05 | Transaction and concurrency integration tests | Pending |
 | NFR-06 | Responsive browser and role-navigation checks | Pending |
 | NFR-07 | Validation and feedback scenario tests | Pending |
@@ -144,3 +144,16 @@ The [test results](testing.md) cover the account increment. The table above trac
 | NFR-04 | UC03, equipment list | [Partial measurement](testing.md#v030-facility-and-equipment) for equipment only |
 | NFR-05, NFR-07 | [DTOs](../src/backend/Dtos/FacilityEquipment.cs), [domain](../src/backend/Domain/Equipment.cs) | Invalid and extra fields, database constraints and duplicate feedback |
 | NFR-06, NFR-08, NFR-09 | [UI](../src/frontend/src/Equipment.tsx), [setup](../README.md), [tests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) | Two browser widths, three roles, builds and repeat upgrade |
+
+## v0.4.0 maintenance requests evidence
+
+| Requirement | Design and implementation | Verification |
+|---|---|---|
+| BR-03, BR-10 request timestamps | CD01, [ERD](../uml/ERD/erd_diagram.drawio), [domain](../src/backend/Domain/MaintenanceRequest.cs), [migration](../src/backend/Data/Migrations/20261229155937_AddMaintenanceRequests.cs) | Pending, terminal outcomes, UTC persistence, derived duration and restricted links |
+| BR-12, NFR-01, NFR-02 | UC16, UC09, [API](../src/backend/Controllers/MaintenanceRequestsController.cs), [service](../src/backend/Services/MaintenanceService.cs) | [Integration tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) cover active sessions, role denial, direct IDs and CSRF |
+| NFR-04 | UC03, UC16, UC09 list calls | [Five concurrent users](testing.md#nfr-04-local-workload), 50 equipment, 200 requests |
+| NFR-05 | SD02, AD01, [mapping](../src/backend/Data/MmsDbContext.cs), [service](../src/backend/Services/MaintenanceService.cs) | Three competing decision pairs, each with one winner. Later order and stock rules remain pending. |
+| NFR-06, NFR-07 | [Requests](../src/frontend/src/Requests.tsx), [DTOs](../src/backend/Dtos/MaintenanceRequests.cs) | [Role and keyboard checks](testing.md#v040-maintenance-requests), 360 and 1280 px, invalid input and conflict recovery |
+| NFR-08, NFR-09 | CD02, [setup](../README.md), [tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) | Builds, isolated migration, upgrade and regression. Clean dependency restore pending. |
+
+[Independent review corrections](testing.md#v040-independent-review-corrections) link FR-06, FR-07, BR-03 and NFR-07 to [trimmed UTF-16 validation](../src/backend/Domain/MaintenanceRequest.cs), [boundary cases](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) and [review recovery](../src/frontend/src/Requests.tsx). UC09 and NFR-06 keyboard checks covered failed refresh and retry at both widths.
