@@ -519,7 +519,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 
 **Scope:**
 
-- Generate or receive simulated sensor readings.
+- Generate simulated sensor readings internally in the backend.
 - Compare readings against predefined thresholds.
 - Generate alerts when thresholds are exceeded, including the affected equipment and sensor reading.
 - Display alerts to authorized users.
