@@ -7,6 +7,7 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
 {
     public DbSet<Facility> Facilities => Set<Facility>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<Equipment> Equipment => Set<Equipment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,6 +19,24 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         facility.Property(f => f.Name).HasColumnName("name");
         facility.Property(f => f.Location).HasColumnName("location");
         facility.HasData(new Facility { FacilityId = 1, Name = "Sample Facility", Location = "Amman" });
+
+        var equipment = modelBuilder.Entity<Equipment>();
+        equipment.ToTable("EQUIPMENT", table =>
+        {
+            table.HasCheckConstraint("CK_EQUIPMENT_Tag", "length(trim(asset_tag)) BETWEEN 1 AND 64 AND asset_tag = trim(asset_tag)");
+            table.HasCheckConstraint("CK_EQUIPMENT_Name", "length(trim(name)) BETWEEN 1 AND 100");
+            table.HasCheckConstraint("CK_EQUIPMENT_Description", "length(description) <= 2000");
+            table.HasCheckConstraint("CK_EQUIPMENT_Status", "status IN ('Operational', 'UnderMaintenance', 'OutOfService')");
+        });
+        equipment.HasKey(e => e.EquipmentId);
+        equipment.Property(e => e.EquipmentId).HasColumnName("equipment_id");
+        equipment.Property(e => e.FacilityId).HasColumnName("facility_id");
+        equipment.HasOne<Facility>().WithMany().HasForeignKey(e => e.FacilityId).OnDelete(DeleteBehavior.Restrict);
+        equipment.Property(e => e.AssetTag).HasColumnName("asset_tag").HasMaxLength(64).UseCollation("NOCASE");
+        equipment.HasIndex(e => e.AssetTag).IsUnique();
+        equipment.Property(e => e.Name).HasColumnName("name").HasMaxLength(100);
+        equipment.Property(e => e.Description).HasColumnName("description").HasMaxLength(2000);
+        equipment.Property(e => e.Status).HasColumnName("status").HasConversion<string>();
 
         var user = modelBuilder.Entity<User>();
         user.ToTable("USERS", table =>

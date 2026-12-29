@@ -18,7 +18,7 @@ const messages: Record<number, string> = {
   400: 'Check the fields and try again.',
   401: 'Your session has ended. Sign in again.',
   403: 'You do not have access to this page.',
-  404: 'Account not found. Refresh the list.',
+  404: 'Record not found. Refresh the page.',
   409: 'Email already in use.',
   429: 'Too many attempts. Try again in a minute.',
 }
@@ -36,6 +36,8 @@ async function send(path: string, options: RequestInit) {
     const status = response.status
     if (status === 409) {
       const problem = await response.json()
+      if (problem.type === 'urn:mms:duplicate-tag')
+        throw new ApiError(status, 'Asset tag already in use. Enter a different tag.')
       if (problem.type === 'urn:mms:last-administrator')
         throw new ApiError(status, 'Keep at least one active administrator. Assign another administrator first.')
     }

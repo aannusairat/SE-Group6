@@ -38,7 +38,7 @@ The design checkpoints preceded the working increments. Git records these merged
 - `v0.2.1-design` and `v0.3.0-design` at `465ca8b` cover documentation corrections and structure.
 - `v0.4.0-design` at `66baca2` is the complete requirements and design baseline for all working increments.
 
-The released `v0.1.0` Foundation is the base for the `v0.2.0` candidate. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. Later design checkpoints are planned reviews of the baseline for each module. Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
+The released `v0.2.0` checkpoint at `f391a2b` is the base for the `v0.3.0` candidate. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. Later design checkpoints are planned reviews of the baseline for each module. Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
 
 ## 3. Increment Overview
 
@@ -50,7 +50,7 @@ The released `v0.1.0` Foundation is the base for the `v0.2.0` candidate. The `-d
 | v0.2.0 | Working | Authentication and user management | Login, logout, user management, shared UI and [verification](testing.md) | FR-01–FR-02, NFR-01–NFR-03, BR-02 · SD01, CD02 |
 | v0.2.1-design | Design | Documentation corrections | Updated use case views | `/uml/` |
 | v0.3.0-design | Design | System structure | Class Diagram and relevant structural/data model updates | `/uml/`; requirements |
-| v0.3.0 | Working | Facility and equipment management | Equipment registration, updates, viewing, and tests | FR-03–FR-05, BR-01 · UC03, UC06, UC07 |
+| v0.3.0 | Working | Facility and equipment management | Facility updates, equipment registration, updates, viewing and [verification](testing.md#v030-facility-and-equipment) | FR-03–FR-05, BR-01 · UC03, UC06, UC07 |
 | v0.4.0-design | Design | Complete MMS design | Revised requirements, UML, C4, ERD and traceability | FR-01–FR-20, NFR-01–NFR-09, BR-01–BR-12 |
 | v0.4.0 | Working | Maintenance request management | Request submission, review, approval, and rejection | FR-06–FR-07, BR-03, BR-12 · SD02, AD01 |
 | v0.5.0-design | Design | Work order management | Work order lifecycle and assignment design | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
@@ -265,6 +265,8 @@ Do the updated views clarify the use cases? Review the Draw.io sources and SVG e
 - Authorized users can view equipment details.
 - Equipment maintenance status is displayed.
 - Equipment management tests pass.
+
+The [candidate](../prompts/v0.3.0-facility-equipment-management.md) implements UC03, UC06 and UC07. [Evidence](testing.md#v030-facility-and-equipment) covers upgrade, competing registrations and role navigation. Student manual testing and approval are pending.
 
 ### Increment 4 — Maintenance Request Management
 

@@ -29,3 +29,17 @@ Codex applied the [student-approved task](../prompts/v0.2.0-authentication-revie
 The student reported overall success. Manual checks covered backend and frontend startup, HTTP sign-in restrictions, HTTPS configuration, migration, invalid and successful administrator bootstrap, login, current account information, user listing, Supervisor and Technician creation, rejection of the last active Administrator’s demotion and deactivation, and clear validation feedback.
 
 Codex recorded the [student’s confirmed scenarios](testing.md#v020-student-manual-smoke-test) in the documentation. Final student approval remains pending.
+
+## v0.3.0 working candidate
+
+Codex implemented the [facility and equipment task](../prompts/v0.3.0-facility-equipment-management.md) on `feature/facility-equipment-management` from `v0.2.0` at `f391a2b`. Compared UC03, UC06, UC07, CD01, CD02 and the ERD with FR-03–FR-05 and BR-01. Added [domain and mapping](../src/backend/Data/MmsDbContext.cs), [administration operations](../src/backend/Services/AdministrationService.Equipment.cs), [controllers](../src/backend/Controllers/), [React pages](../src/frontend/src/) and [integration tests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs). The [test fixture extraction](refactoring_log.md) reused the authenticated setup.
+
+Skills used were `react-best-practices` and `frontend-testing-debugging`. The first fixture extraction command had a JavaScript quoting error before writing files. The corrected extraction built successfully. Both builds passed, tests increased from 33 to 43, and live Chrome checks passed for all three roles at both widths. [Verification and compliance](testing.md#v030-facility-and-equipment) records the partial performance result. Student manual testing and final approval remain pending.
+
+### v0.3.0 review follow-up
+
+Codex applied the [correction prompt](../prompts/v0.3.0-facility-equipment-review.md) after an independent read-only review using `requesting-code-review`. The correction used `systematic-debugging` and `frontend-testing-debugging`. Eight failing cases reproduced invisible-tag acceptance. Registration validation, UI guidance, the Details accessible name and a Markdown typo were corrected. Both builds passed, the focused suite passed 22 cases and the full suite passed 55. [Targeted browser evidence](testing.md#v030-review-corrections) covers both widths. NFR-04 remains partial. Student manual testing and approval are pending.
+
+### v0.3.0 student manual smoke test
+
+The student confirmed Administrator login, viewing facility information, equipment registration and viewing equipment details. The student deferred the remaining manual checks to v1.0.0 final system testing. Codex recorded the [confirmed and deferred scenarios](testing.md#v030-student-manual-smoke-test) for final verification. The 55 automated passes and independent review findings and corrections remain documented above. Final student approval is pending.

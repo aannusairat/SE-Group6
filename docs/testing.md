@@ -163,3 +163,75 @@ The student reported overall success and manually confirmed these scenarios.
 - Validation feedback was clear.
 
 These are the only scenarios confirmed in the student’s manual report.
+
+## v0.3.0 facility and equipment
+
+The [task](../prompts/v0.3.0-facility-equipment-management.md) started from clean `feature/facility-equipment-management` at `v0.2.0` (`f391a2b`). Windows PowerShell, .NET SDK 10.0.405, EF Core 10.0.16 and Node 24.19.0.
+
+| Check | Baseline | Candidate |
+|---|---|---|
+| `dotnet test MMS.slnx --no-build` | 33 passed | 43 passed, 0 failed, 0 skipped |
+| `dotnet build MMS.slnx --no-restore` | Passed | Passed, zero warnings and errors |
+| `npm.cmd --prefix src/frontend run build` | Passed | Passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | — | No pending changes |
+
+The [10 new cases](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) verify facility retrieval and updates, rejected creation, equipment registration, listing, details, updates, all three statuses, invalid input, overposting, immutable tags, rejected deletion, missing records, anonymous and inactive denial, staff access, CSRF and database constraints. Competing registrations of trimmed case variants returned one 204 and one 409 and stored one row. The upgrade retained an existing user and edited facility name. EF CLI applied AddUsers to a fresh isolated database, bootstrap created an administrator, and two updates to the latest migration preserved login.
+
+### Live browser checks
+
+The Browser plugin was unavailable. Playwright 1.64.1 used local Chrome with an isolated HTTPS certificate and the live Vite proxy at `https://localhost:5173/`. All checks below passed at **360 × 850 and 1280 × 850**.
+
+- Administrator used keyboard navigation to edit the facility, register equipment, view details and change status from Operational to Under maintenance. The initial empty list, blank-name validation, duplicate-tag feedback and read-only tag were checked.
+- Supervisor and Technician opened the list and details, saw the updated status and description, and returned to the list. Facility navigation and edit controls were absent. Direct facility navigation displayed access denial.
+- No page-level horizontal overflow or unexpected console errors appeared. The temporary database, browser script, certificate, key and dependencies were removed.
+
+For the equipment portion of NFR-04, five concurrent authenticated browser sessions each made 20 list requests with 50 stored records. All 100 responses contained 50 items. The 95th percentile including JSON parsing was **20.9 ms**. Full acceptance requires the later 200-request dataset and request list endpoint.
+
+### Prompt compliance
+
+| Scope | Result | Evidence |
+|---|---|---|
+| 1. Baseline and preparation | PASS | Branch, release, design, skills and 33 baseline tests |
+| 2. FR-03–05 and BR-01 | PASS | UC03, UC06, UC07 and [traceability](traceability_matrix.md) |
+| 3. Backend and migration | PASS | Six approved columns, single facility, unique tags, status checks and repeat upgrade |
+| 4. Security | PASS | Existing protected pipeline, administrator writes, live account checks and rejected extra fields |
+| 5. Shared UI | PASS | Responsive pages, role navigation, forms, status labels and feedback |
+| 6. Engineering | PASS | Existing tiers, DI, transactions, shared fixture and unchanged dependency set |
+| 7. Automated and browser acceptance | PASS | 43 cases and six role/viewport combinations |
+| NFR-04 full workload | PARTIAL | Equipment measured. Request workload deferred |
+| 8. Documentation | PASS | Prompt, setup, plan, matrix, security, testing and logs updated |
+| 9. Handoff | PASS | Working tree for student review. No Git writes or publication |
+| Student manual testing | PARTIAL | Four checks confirmed. Remaining scenarios deferred to v1.0.0. |
+| Final student approval | NOT VERIFIED | Pending student confirmation |
+
+### v0.3.0 review corrections
+
+The [review task](../prompts/v0.3.0-facility-equipment-review.md) added 12 registration cases. Before the correction, all eight invisible-tag cases returned 204 instead of 400. Afterward, all eight returned 400 and the list stayed empty. Four valid tags preserved Arabic letters, Arabic diacritics, Chinese characters and a decomposed accent after trimming. The [tests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) retain the duplicate and immutable-tag checks.
+
+| Check | Result |
+|---|---|
+| FacilityEquipmentTests | 10 baseline, 22 passed after correction |
+| Full suite | 43 previous, 55 passed, 0 failed, 0 skipped |
+| Backend and frontend builds | Passed, zero backend warnings and errors |
+| Chrome via Playwright at 360 × 850 and 1280 × 850 | Both U+200B inputs returned 400 and displayed guidance. Arabic registration succeeded. The visible Details button had the exact accessible name `Details for <asset tag>` and Enter opened the matching item. |
+
+The targeted browser checks used the live HTTPS API and an isolated database. The earlier role, migration and performance evidence remains applicable. NFR-04 stays **PARTIAL**.
+
+### v0.3.0 student manual smoke test
+
+The student confirmed four checks and deferred all remaining manual scenarios to **v1.0.0 final system testing**. Final student approval remains pending.
+
+| Scenario | Student manual result |
+|---|---|
+| Administrator login | PASS |
+| View facility information | PASS |
+| Register equipment | PASS |
+| View equipment details | PASS |
+| Edit the facility name and location, verify persistence and prevent additional facility creation | Deferred |
+| View the equipment list and empty state, edit equipment details, change each operational status and verify persistence | Deferred |
+| Verify immutable tags, duplicate and concurrent registration, required fields, invalid statuses, invisible characters, multilingual tags and validation feedback | Deferred |
+| Verify Supervisor and Technician viewing, administrator-only controls, direct access restrictions, anonymous and inactive denial, antiforgery and rejected extra fields | Deferred |
+| Verify responsive layouts at 360 and 1280 px, keyboard navigation, the Details accessible name, loading and error recovery | Deferred |
+| Verify migration and preservation of existing data, and complete the NFR-04 equipment and request workload | Deferred |
+
+Record the deferred outcomes during v1.0.0 verification. The 55 automated passes and independent review corrections above remain separate evidence.
