@@ -66,11 +66,11 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 
 | Requirement | Design (UC / SD / AD) | Class model | Version | Implementation | Test evidence | Status |
 |---|---|---|---|---|---|---|
-| FR-01 | UC01, UC02; SD01 | AuthService, User | v0.2.0 | [AuthService](../src/backend/Services/AuthService.cs), [session store](../src/backend/Services/SessionStore.cs), [sign-in](../src/frontend/src/App.tsx) | [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) login, replay, expiry, CSRF and rate limits | Candidate |
-| FR-02 | UC05 | User, AdministrationService | v0.2.0 | [UsersController](../src/backend/Controllers/UsersController.cs), [AdministrationService](../src/backend/Services/AdministrationService.cs), [Users](../src/frontend/src/Users.tsx) | [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) create, edit, deactivate and role checks | Candidate |
-| FR-03 | UC06 | Facility | v0.3.0 | Facility table and sample row | Single-facility constraint | Foundation only |
-| FR-04 | UC07 | Equipment | v0.3.0 | Pending | Pending | Mapped |
-| FR-05 | UC03 | Equipment | v0.3.0 | Pending | Pending | Mapped |
+| FR-01 | UC01, UC02; SD01 | AuthService, User | v0.2.0 | [AuthService](../src/backend/Services/AuthService.cs), [session store](../src/backend/Services/SessionStore.cs), [sign-in](../src/frontend/src/App.tsx) | [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) login, replay, expiry, CSRF and rate limits | Released |
+| FR-02 | UC05 | User, AdministrationService | v0.2.0 | [UsersController](../src/backend/Controllers/UsersController.cs), [AdministrationService](../src/backend/Services/AdministrationService.cs), [Users](../src/frontend/src/Users.tsx) | [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) create, edit, deactivate and role checks | Released |
+| FR-03 | UC06 | Facility | v0.3.0 | [Facility API](../src/backend/Controllers/FacilityController.cs), [page](../src/frontend/src/Facility.tsx) | [FacilityEquipmentTests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) update and creation denial | Candidate |
+| FR-04 | UC07 | Equipment | v0.3.0 | [AdministrationService](../src/backend/Services/AdministrationService.Equipment.cs), [forms](../src/frontend/src/Equipment.tsx) | Registration, edits, immutable tags and status checks | Candidate |
+| FR-05 | UC03 | Equipment | v0.3.0 | [Equipment API](../src/backend/Controllers/EquipmentController.cs), [list and details](../src/frontend/src/Equipment.tsx) | All roles, empty list and missing ID | Candidate |
 | FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | v0.4.0 | Pending | Pending | Mapped |
 | FR-07 | UC09; SD02 / AD01 | MaintenanceRequest | v0.4.0 | Pending | Pending | Mapped |
 | FR-08 | UC12; SD02–03 / AD01–02 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | Pending | Pending | Mapped |
@@ -134,3 +134,13 @@ The [test results](testing.md) cover the account increment. The table above trac
 | NFR-05 | CD02, [account transactions](../src/backend/Services/AdministrationService.cs) | Competing creates, password reset during login and rollback |
 | NFR-06, NFR-07 | UC01, UC02, UC05, [forms](../src/frontend/src/Users.tsx), [DTOs](../src/backend/Dtos/AccountRequests.cs) | Browser widths, Tab and Enter, role navigation, malformed input and duplicate feedback |
 | NFR-08, NFR-09 | [Architecture](architecture.md), [setup](../README.md), [conventions](../CONTRIBUTING.md) | Independent review, builds, CLI migration, bootstrap and integration suite |
+
+## v0.3.0 facility and equipment evidence
+
+| Requirement | Design and implementation | Verification |
+|---|---|---|
+| BR-01 | CD01, CD02, [ERD](../uml/ERD/erd_diagram.drawio), [mapping](../src/backend/Data/MmsDbContext.cs), [migration](../src/backend/Data/Migrations/20261229152243_AddEquipment.cs) | Facility ID 1, restricted foreign key, unique tag, three statuses and competing inserts |
+| NFR-01, NFR-02 | [Controllers](../src/backend/Controllers/), [service](../src/backend/Services/AdministrationService.Equipment.cs) | Live account and role checks, CSRF and inactive denial |
+| NFR-04 | UC03, equipment list | [Partial measurement](testing.md#v030-facility-and-equipment) for equipment only |
+| NFR-05, NFR-07 | [DTOs](../src/backend/Dtos/FacilityEquipment.cs), [domain](../src/backend/Domain/Equipment.cs) | Invalid and extra fields, database constraints and duplicate feedback |
+| NFR-06, NFR-08, NFR-09 | [UI](../src/frontend/src/Equipment.tsx), [setup](../README.md), [tests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) | Two browser widths, three roles, builds and repeat upgrade |

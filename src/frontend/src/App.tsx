@@ -3,6 +3,8 @@ import { ApiError, errorMessage } from './api'
 import { AuthProvider, useAuth } from './Auth'
 import { EmailField, Notice, PasswordField } from './Shared'
 import { Users } from './Users'
+import { Facility } from './Facility'
+import { Equipment } from './Equipment'
 
 function Login() {
   const { signIn, notice } = useAuth()
@@ -72,14 +74,17 @@ function Layout() {
 
   if (!user) return <Login />
   const admin = user.role === 'Administrator'
-  const users = page === '#users' || (!page && admin)
+  const activePage = page || (admin ? '#users' : '#account')
+  const restricted = activePage === '#users' || activePage === '#facility'
 
   return <div className="workspace">
     <aside>
       <div className="brand">MMS</div>
       <nav aria-label="Main">
-        <a href="#account" aria-current={!users ? 'page' : undefined}>My account</a>
-        {admin && <a href="#users" aria-current={users ? 'page' : undefined}>Users</a>}
+        <a href="#account" aria-current={activePage === '#account' ? 'page' : undefined}>My account</a>
+        {admin && <a href="#users" aria-current={activePage === '#users' ? 'page' : undefined}>Users</a>}
+        {admin && <a href="#facility" aria-current={activePage === '#facility' ? 'page' : undefined}>Facility</a>}
+        <a href="#equipment" aria-current={activePage === '#equipment' ? 'page' : undefined}>Equipment</a>
       </nav>
       <button type="button" className="btn sign-out" onClick={logout} disabled={busy}>
         {busy ? 'Signing out…' : 'Sign out'}
@@ -87,7 +92,10 @@ function Layout() {
     </aside>
     <main>
       <Notice message={error} />
-      {users ? (admin ? <Users /> : <Notice message="You do not have access to this page." />) :
+      {restricted && !admin ? <Notice message="You do not have access to this page." /> :
+        activePage === '#users' ? <Users /> :
+        activePage === '#facility' ? <Facility /> :
+        activePage === '#equipment' ? <Equipment /> :
         <>
           <h1>My account</h1>
           <dl className="account border rounded-3 p-4">

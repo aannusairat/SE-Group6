@@ -1,14 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Mms.Api.Data;
 using Mms.Api.Domain;
 using Mms.Api.Dtos;
@@ -17,114 +13,8 @@ using Xunit;
 
 namespace Mms.Api.Tests;
 
-public sealed class AccountTests : IAsyncLifetime
+public sealed class AccountTests : MmsApiTest
 {
-    private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("mms-");
-    private readonly string password = Guid.NewGuid().ToString();
-    private readonly TestClock clock = new();
-    private readonly WebApplicationFactory<Program> host;
-    private readonly HttpClient admin;
-    private const string AdminEmail = "admin@example.invalid";
-    private const string StaffEmail = "staff@example.invalid";
-
-    public AccountTests()
-    {
-        host = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseSetting("Database:Path", Path.Combine(directory.FullName, "test.db"))
-                .ConfigureLogging(logging => logging.ClearProviders().AddConsole())
-                .ConfigureServices(services =>
-                {
-                    services.AddDataProtection().PersistKeysToFileSystem(directory);
-                    services.AddSingleton<TimeProvider>(clock);
-                }));
-        admin = Client();
-    }
-
-    private HttpClient Client(bool cookies = true) => host.CreateClient(new WebApplicationFactoryClientOptions
-    {
-        BaseAddress = new Uri("https://localhost"),
-        AllowAutoRedirect = false,
-        HandleCookies = cookies
-    });
-
-    public async Task InitializeAsync()
-    {
-        var options = new DbContextOptionsBuilder<MmsDbContext>()
-            .UseSqlite(new SqliteConnectionStringBuilder
-            {
-                DataSource = Path.Combine(directory.FullName, "test.db"),
-                Pooling = false
-            }.ToString()).Options;
-        await using var db = new MmsDbContext(options);
-        await db.Database.MigrateAsync("InitialFacility");
-        await db.Database.MigrateAsync();
-        await db.Database.MigrateAsync();
-        await using var scope = host.Services.CreateAsyncScope();
-        var service = scope.ServiceProvider.GetRequiredService<AdministrationService>();
-        var initial = new AccountChanges("Admin", AdminEmail, UserRole.Administrator, password);
-        Assert.True(await service.BootstrapAsync(initial, default));
-        Assert.False(await service.BootstrapAsync(initial, default));
-    }
-
-    public async Task DisposeAsync()
-    {
-        admin.Dispose();
-        await using (var scope = host.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<MmsDbContext>();
-            SqliteConnection.ClearPool((SqliteConnection)db.Database.GetDbConnection());
-        }
-        await host.DisposeAsync();
-        directory.Delete(true);
-    }
-
-    private static async Task<string> Token(HttpClient client)
-    {
-        using var response = await client.GetAsync("/api/auth/csrf");
-        Assert.True(response.Headers.CacheControl?.NoStore);
-        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
-    }
-
-    private static async Task<HttpResponseMessage> Write(HttpClient client, string path, object? body = null,
-        HttpMethod? method = null, string? token = null)
-    {
-        using var request = new HttpRequestMessage(method ?? HttpMethod.Post, "/api/" + path);
-        request.Headers.Add("X-CSRF-TOKEN", token ?? await Token(client));
-        if (body != null)
-            request.Content = JsonContent.Create(body);
-        return await client.SendAsync(request);
-    }
-
-    private async Task<string> Login(HttpClient client, string email = AdminEmail, string? secret = null)
-    {
-        using var response = await Write(client, "auth/login", new { email, password = secret ?? password });
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var cookie = response.Headers.GetValues("Set-Cookie").Single(s => s.StartsWith("__Host-MMS="));
-        Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
-        return cookie.Split(';')[0];
-    }
-
-    private async Task RejectReplay(string cookie)
-    {
-        using var replay = Client(false);
-        replay.DefaultRequestHeaders.Add("Cookie", cookie);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await replay.GetAsync("/api/auth/me")).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await replay.GetAsync("/api/users")).StatusCode);
-    }
-
-    private object Account(string email = StaffEmail, string role = "Technician") =>
-        new { fullName = "Staff", email, role, password };
-
-    private async Task<int> AddStaff(string role = "Technician")
-    {
-        using var response = await Write(admin, "users", Account(role: role));
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var users = await admin.GetFromJsonAsync<UserResponse[]>("/api/users");
-        return users!.Single(u => u.Email == StaffEmail).UserId;
-    }
-
     [Fact]
     public async Task LoginNormalizesEmailAndReturnsOnlyPublicAccountData()
     {
@@ -415,11 +305,5 @@ public sealed class AccountTests : IAsyncLifetime
         Assert.Equal(new[] { HttpStatusCode.NoContent, HttpStatusCode.Conflict }, results.Select(r => r.StatusCode).Order());
         foreach (var result in results)
             result.Dispose();
-    }
-
-    private sealed class TestClock : TimeProvider
-    {
-        public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
-        public override DateTimeOffset GetUtcNow() => Now;
     }
 }

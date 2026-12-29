@@ -36,3 +36,11 @@ The [test record](testing.md) covers the final 27 cases and both browser widths.
 ### Student-approved BR-02 correction
 
 The earlier review correctly identified a missing approval. The [student amendment](../prompts/v0.2.0-authentication-review.md) now authorizes the guard. Both last-administrator operations initially returned 204. The [service](../src/backend/Services/AdministrationService.cs) now checks for a different active Administrator inside the existing writer transaction before mutating the target. Blocked operations return 409 before session revocation. The UI distinguishes this conflict from a duplicate email. The [regression record](testing.md) covers success, denial and competing writes.
+
+## v0.3.0 — Shared integration test setup
+
+The account suite owned the isolated SQLite host, test clock, bootstrap and authenticated requests. Repeating that setup for the new endpoints would duplicate security and cleanup logic. Extracted [MmsApiTest](../tests/Mms.Api.Tests/MmsApiTest.cs) for the [account](../tests/Mms.Api.Tests/AccountTests.cs) and [facility and equipment](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) suites. Each test still receives its own database. The original 33 tests passed before the extraction and again in the 43-test run.
+
+### v0.3.0 independent review corrections
+
+The review found one Medium validation issue and two Low issues. The [registration DTO](../src/backend/Dtos/FacilityEquipment.cs) now checks Unicode scalar values instead of excluding only control characters. Eight previously accepted invisible inputs now return 400. The [equipment page](../src/frontend/src/Equipment.tsx) gives specific guidance and includes the visible word Details in the accessible name. The [testing record](testing.md#v030-facility-and-equipment) now closes the baseline commit’s code span. Verified all three changes against the working files. The migration and unique index remain intact.

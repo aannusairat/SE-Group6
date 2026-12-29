@@ -16,7 +16,7 @@ public sealed class AccountChanges(string fullName, string email, UserRole role,
 
 public enum AccountResult { Saved, Missing, DuplicateEmail, Unauthorized, LastAdministrator }
 
-public sealed class AdministrationService(MmsDbContext db, IPasswordHasher<User> hasher,
+public sealed partial class AdministrationService(MmsDbContext db, IPasswordHasher<User> hasher,
     AuthService auth, SessionStore sessions)
 {
     public Task<List<User>> ListAsync(CancellationToken cancellationToken) =>

@@ -24,8 +24,20 @@ The [test evidence](testing.md) includes HTTP replay, negative authorization, mi
 - Use the [local bootstrap](../README.md) only on an empty user table. Protect the database, backups and service account. Use a deployment secret store for production. UC05 permits self-deactivation or demotion only when another active Administrator remains. The service checks this inside the SQLite write transaction. Rejection returns 409 and preserves the existing session. This protects changes through the application. Restrict direct database writes.
 - For future resources, scope technician requests by submitter and work orders by assignee using the authenticated ID. Test access to another user's record and apply BR-03, BR-05, BR-06 and BR-12.
 
+## v0.3.0 facility and equipment
+
+The [facility controller](../src/backend/Controllers/FacilityController.cs) restricts GET and PUT to Administrators under UC06. The [equipment controller](../src/backend/Controllers/EquipmentController.cs) permits all authenticated roles to list and read details under UC03. Registration and updates require Administrator access. The [service](../src/backend/Services/AdministrationService.Equipment.cs) rechecks the active actor inside each SQLite write transaction.
+
+The existing HTTPS, cookie, antiforgery and no-store controls cover these routes. [Requests](../src/backend/Dtos/FacilityEquipment.cs) reject extra fields, including a client-supplied facility ID or a replacement asset tag. The service trims tags and checks uniqueness before insertion. SQLite serializes writers and enforces a unique index with ASCII case-insensitive comparison. A duplicate returns 409. [Tests](testing.md#v030-facility-and-equipment) cover anonymous and inactive denial, forbidden writes, missing tokens and concurrent duplicates.
+
 ## Planned business writes and browser output
 
 Use typed DTOs with explicit writable fields, length, range and enum validation, and business checks for state, ownership and references. Render untrusted text through React's escaping and avoid raw HTML. Use parameterized EF Core LINQ queries and allowlisted sorting. Never concatenate user input into SQL.
 
 Enforce foreign keys, unique keys, source exclusivity and valid quantities, costs and timestamps as tables are introduced. Use atomic transactions for order creation and schedule advancement, completion and stock deductions, and sensor readings with alerts. Check expected status and stock on update, handle conflicts and roll back failed writes. Verify duplicate submissions and concurrent operations with SQLite integration tests.
+
+### v0.3.0 asset-tag validation
+
+The [registration validator](../src/backend/Dtos/FacilityEquipment.cs) accepts multilingual tags with a visible base character. Combining marks may accompany a base, including Arabic diacritics. It rejects whitespace-only and combining-only input, control and format characters such as U+200B and bidirectional overrides, unassigned code points, and selected invisible fillers, joiners and variation selectors. The 64 UTF-16 code unit limit applies before trimming. The service trims surrounding whitespace and keeps the stored tag immutable.
+
+SQLite `NOCASE` folds ASCII letters only. The application lookup and unique index use that comparison. Non-ASCII case variants, composed and decomposed spellings, and visually similar characters from different scripts can remain distinct. Validation does not guarantee visual uniqueness or rewrite existing records.
