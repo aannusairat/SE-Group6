@@ -29,7 +29,7 @@
 
 ### 2.1 System Description
 
-The **Maintenance Management System (MMS)** is a database-driven web application designed to manage equipment and maintenance operations within a single company.
+The **Maintenance Management System (MMS)** is a database-driven web application designed to manage equipment and maintenance operations within a single facility.
 
 The system supports preventive and corrective maintenance through maintenance requests, work orders, spare parts management, maintenance history, operational reports, and internally simulated IoT sensor alerts.
 
@@ -51,9 +51,10 @@ The final system is expected to provide:
 
 | Category | Technology / Tool |
 |---|---|
-| Programming Language | To be determined |
-| Database | To be determined |
-| Web Framework | To be determined |
+| Programming Language | C# (.NET 10), TypeScript |
+| Database | SQLite, EF Core 10 |
+| Web Framework | ASP.NET Core Web API, React 19, Vite, Bootstrap 5 |
+| Security and tests | Cookie authentication, Identity password hashing, xUnit, OpenAPI |
 | Version Control | Git and GitHub |
 | Diagram Modeling | Draw.io |
 | Implementation Workflow | Agentic AI |
@@ -95,7 +96,7 @@ The repository is organized to separate application source code, documentation, 
 | `README.md` | Project overview and repository documentation. |
 | `docs/` | Project documentation and engineering records. |
 | `uml/` | Editable UML and architecture diagram source files. |
-| `rendered/` | Exported diagrams in PNG, SVG, or PDF formats. |
+| `uml/rendered/` | Exported diagrams in PNG, SVG, or PDF formats. |
 | `src/` | Application source code. |
 | `tests/` | Unit, integration, and system tests. |
 | `data/` | Sample datasets and appropriate project data. |
@@ -117,24 +118,54 @@ The repository is organized to separate application source code, documentation, 
 
 ---
 
+### 4.3 Run the foundation locally
+
+Use Windows PowerShell from the repository root. Install the .NET 10 SDK and Node.js 24 with npm 11. Verified with SDK 10.0.405, Node.js 24.19.0 and npm 11.17.0. Restore from NuGet and npm, build, test and apply the migration.
+
+```powershell
+dotnet tool restore
+dotnet restore MMS.slnx
+dotnet build MMS.slnx --no-restore
+dotnet test MMS.slnx --no-build
+dotnet ef database update --project src/backend --no-build
+npm.cmd --prefix src/frontend ci
+npm.cmd --prefix src/frontend run build
+dotnet dev-certs https --export-path src/frontend/localhost.pem --format PEM
+```
+
+The EF migration creates the database directory and one sample facility in `%LOCALAPPDATA%\MMS\mms.db`. For a custom database, set `$env:Database__Path` to an absolute file path in both the migration and API shells. The API opens an existing database. A missing file returns 503 without creating it. The certificate command exports only the public certificate. Keep the file local.
+
+Start the API in one terminal.
+
+```powershell
+dotnet run --project src/backend --no-build --launch-profile Mms.Api
+```
+
+Start Vite in another terminal. Node uses the public certificate to validate the local HTTPS API.
+
+```powershell
+$env:NODE_EXTRA_CA_CERTS = (Resolve-Path src/frontend/localhost.pem).Path
+npm.cmd --prefix src/frontend run dev
+```
+
+Open [the status page](http://localhost:5173/). The browser calls [the proxied health endpoint](http://localhost:5173/api/health). Expect HTTP 200 and `{"status":"healthy"}` when the facility is readable. For HTTP 503, check the database path and migration. For a proxy TLS error, export the current development certificate and restart Vite. Stop each terminal with Ctrl+C.
+
+The development API provides [OpenAPI JSON](https://localhost:7180/openapi/v1.json). Direct browser access requires a trusted local development certificate. The Vite HTTP page is for the local health demonstration. Use a single HTTPS origin for authenticated deployment. See [security](docs/security.md) and [test evidence](docs/testing.md).
+
 ## 5. Incremental Development
 
 The MMS will be developed through design checkpoints and functional increments, following **Semantic Versioning (MAJOR.MINOR.PATCH)**.
 
-### 5.1 Planned Development Versions
+### 5.1 Design history
 
-| Version | Type | Capability / Scope |
+| Tags | Commit | Scope |
 |---|---|---|
-| `v0.1.0-design` | Design | System context, container, and component architecture. |
-| `v0.1.0` | Working | Application foundation and project setup. |
-| `v0.2.0-design` | Design | Use cases, use case descriptions, and sequence/activity workflows. |
-| `v0.2.0` | Working | Authentication and user management. |
-| `v0.3.0-design` | Design | Class diagram and structural design. |
-| `v0.3.0` | Working | Equipment management. |
-| `v0.4.0` | Working | Maintenance request management. |
-| `v0.5.0` | Working | Work order creation and assignment. |
-| `v0.6.0` | Working | Preventive maintenance management. |
-| `v0.7.0` | Working | Spare parts and repair cost management. |
-| `v0.8.0` | Working | Maintenance history, reports, and dashboard. |
-| `v0.9.0` | Working | Simulated IoT monitoring and alerts. |
-| `v1.0.0` | Final Release | Integrated and tested Maintenance Management System. |
+| `v0.1.0-design`, `v0.2.0-design` | `4abb786` | Initial architecture and interaction design |
+| `v0.2.1-design`, `v0.3.0-design` | `465ca8b` | Documentation fixes and structural milestone |
+| `v0.4.0-design` | `66baca2` | Complete revised requirements, design and traceability |
+
+The first working release target is `v0.1.0` after student review and merge. The five existing tags mark design checkpoints. `v0.4.0-design` is the baseline for the whole system. The foundation provides the status page, API, database initialization and tests. See the [review and regression evidence](docs/refactoring_log.md) and the [increment plan](docs/incremental_development_plan.md) for the remaining work.
+
+## 6. Contributions
+
+The team will confirm responsibilities and reconcile author aliases during student review. Run `git shortlog -sn HEAD` for commit counts by Git author. See the [AI development log](docs/ai_development_log.md) for task and review records.

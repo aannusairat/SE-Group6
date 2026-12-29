@@ -26,3 +26,40 @@ htmlcov/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# .NET and test output
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+TestResults/
+*.trx
+*.coverage*
+artifacts/
+publish/
+
+# Local configuration, keys and databases
+appsettings.*.local.json
+appsettings.Development.json
+secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+*.cer
+*.db*
+*.sqlite*
+*.s3db*
+*.log
+**/App_Data/
+
+# Frontend
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
