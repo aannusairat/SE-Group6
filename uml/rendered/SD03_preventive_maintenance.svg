@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1015" height="1420" viewBox="0 0 1015 1420"><rect width="100%" height="100%" fill="white"/>
+<text x="507.5" y="34.8" font-family="Arial,sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">SD03 – Preventive Maintenance</text>
+<text x="507.5" y="66.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Schedule frequency is a positive number of days. Orders are created manually, never by a timer.</text>
+<g stroke="#343434" stroke-width="1.5" fill="none"><circle cx="110.0" cy="96" r="8"/><path d="M110.0 104V130 M90.0 112H130.0 M110.0 130L93.0 149 M110.0 130L127.0 149"/></g>
+<text x="110.0" y="167.92" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Supervisor</text>
+<polyline points="110,177 110,1395" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="283" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="375.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Web Application</text>
+<polyline points="375,177 375,1395" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="548" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="640.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Maintenance Service</text>
+<polyline points="640,177 640,1395" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="813" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="905.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Database</text>
+<polyline points="905,177 905,1395" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<polyline points="110,240 375,240" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M366.819308252926 243.7518372218629 L375 240 L366.819308252926 236.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="211.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Create, edit or deactivate</text>
+<text x="242.5" y="225.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">schedule</text>
+<polyline points="375,301 640,301" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 304.7518372218629 L640 301 L631.819308252926 297.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="272.14000000000004" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">saveSchedule(equipment, task,</text>
+<text x="507.5" y="286.70000000000005" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">interval, dueDate, active)</text>
+<polyline points="640,362 905,362" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 365.7518372218629 L905 362 L896.819308252926 358.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="333.14000000000004" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Validate equipment and schedule;</text>
+<text x="772.5" y="347.70000000000005" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">save changes</text>
+<polyline points="905,407 640,407" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 403.2481627781371 L640 407 L648.180691747074 410.7518372218629" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="393.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Saved or invalid</text>
+<polyline points="640,452 375,452" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 448.2481627781371 L375 452 L383.180691747074 455.7518372218629" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="438.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Show schedule result</text>
+<polyline points="110,513 375,513" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M366.819308252926 516.7518372218628 L375 513 L366.819308252926 509.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="484.14000000000004" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">View upcoming and overdue</text>
+<text x="242.5" y="498.70000000000005" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">activities</text>
+<polyline points="375,558 640,558" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 561.7518372218628 L640 558 L631.819308252926 554.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="544.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">listPreventiveActivities()</text>
+<polyline points="640,603 905,603" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 606.7518372218628 L905 603 L896.819308252926 599.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="589.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Read active schedules</text>
+<polyline points="905,648 640,648" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 644.2481627781372 L640 648 L648.180691747074 651.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="634.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Schedules</text>
+<polyline points="640,693 375,693" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 689.2481627781372 L375 693 L383.180691747074 696.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="679.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Upcoming and overdue activities</text>
+<polyline points="375,738 110,738" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M118.18069174707396 734.2481627781372 L110 738 L118.18069174707396 741.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="724.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Display due dates</text>
+<rect x="22" y="748" width="971" height="617" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="22" y="748" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="59.0" y="764.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">opt</text>
+<text x="33" y="793.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Supervisor selects an active occurrence]</text>
+<polyline points="110,855 375,855" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M366.819308252926 858.7518372218628 L375 855 L366.819308252926 851.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="826.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Choose schedule, technician and</text>
+<text x="242.5" y="840.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">priority</text>
+<polyline points="375,932 640,932" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 935.7518372218628 L640 932 L631.819308252926 928.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="887.86" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">createPreventiveOrder(schedule,</text>
+<text x="507.5" y="902.4200000000001" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">expectedDueDate, technician,</text>
+<text x="507.5" y="916.98" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">priority)</text>
+<polyline points="640,1025 905,1025" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 1028.7518372218628 L905 1025 L896.819308252926 1021.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="965.5799999999999" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Atomically validate unique</text>
+<text x="772.5" y="980.1399999999999" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">occurrence and active</text>
+<text x="772.5" y="994.6999999999999" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">technician; insert Assigned</text>
+<text x="772.5" y="1009.26" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">order; advance due date</text>
+<rect x="34" y="1035" width="947" height="318" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="34" y="1035" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="71.0" y="1051.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">alt</text>
+<text x="45" y="1080.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Valid scheduled occurrence]</text>
+<polyline points="905,1142 640,1142" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 1138.2481627781372 L640 1142 L648.180691747074 1145.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1113.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Order created and next due date</text>
+<text x="772.5" y="1127.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">saved</text>
+<polyline points="640,1203 375,1203" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 1199.2481627781372 L375 1203 L383.180691747074 1206.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="1174.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Show assigned order and new due</text>
+<text x="507.5" y="1188.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">date</text>
+<polyline points="34,1225 981,1225" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="45" y="1244.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Invalid or duplicate occurrence]</text>
+<polyline points="905,1290 640,1290" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 1286.2481627781372 L640 1290 L648.180691747074 1293.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1276.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Rollback / no changes</text>
+<polyline points="640,1335 375,1335" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 1331.2481627781372 L375 1335 L383.180691747074 1338.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="1321.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Show error</text>
+</svg>

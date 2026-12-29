@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="2176" viewBox="0 0 1280 2176"><rect width="100%" height="100%" fill="white"/>
+<text x="640.0" y="34.8" font-family="Arial,sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">SD02 – Corrective Maintenance</text>
+<text x="640.0" y="66.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Authenticated Technician and Supervisor; decisions and assignments are supervisor-only.</text>
+<g stroke="#343434" stroke-width="1.5" fill="none"><circle cx="110.0" cy="96" r="8"/><path d="M110.0 104V130 M90.0 112H130.0 M110.0 130L93.0 149 M110.0 130L127.0 149"/></g>
+<text x="110.0" y="167.92" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Technician</text>
+<polyline points="110,177 110,2151" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<g stroke="#343434" stroke-width="1.5" fill="none"><circle cx="375.0" cy="96" r="8"/><path d="M375.0 104V130 M355.0 112H395.0 M375.0 130L358.0 149 M375.0 130L392.0 149"/></g>
+<text x="375.0" y="167.92" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Supervisor</text>
+<polyline points="375,177 375,2151" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="548" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="640.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Web Application</text>
+<polyline points="640,177 640,2151" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="813" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="905.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Maintenance Service</text>
+<polyline points="905,177 905,2151" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="1078" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="1170.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Database</text>
+<polyline points="1170,177 1170,2151" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<polyline points="110,224 640,224" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 227.7518372218629 L640 224 L631.819308252926 220.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="375.0" y="210.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Submit request for registered equipment</text>
+<polyline points="640,285 905,285" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 288.7518372218629 L905 285 L896.819308252926 281.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="256.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">submitRequest(equipment,</text>
+<text x="772.5" y="270.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">description)</text>
+<polyline points="905,346 1170,346" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M1161.819308252926 349.7518372218629 L1170 346 L1161.819308252926 342.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="317.14000000000004" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Validate equipment and insert</text>
+<text x="1037.5" y="331.70000000000005" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Pending request</text>
+<rect x="22" y="356" width="1236" height="1765" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="22" y="356" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="59.0" y="372.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">alt</text>
+<text x="33" y="401.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Valid submission]</text>
+<polyline points="1170,447 905,447" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M913.180691747074 443.2481627781371 L905 447 L913.180691747074 450.7518372218629" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="433.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Request saved</text>
+<polyline points="905,492 640,492" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 488.2481627781371 L640 492 L648.180691747074 495.7518372218629" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="478.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Pending request</text>
+<polyline points="640,537 110,537" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M118.18069174707396 533.2481627781372 L110 537 L118.18069174707396 540.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="375.0" y="523.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Show submitted request</text>
+<polyline points="375,582 640,582" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 585.7518372218628 L640 582 L631.819308252926 578.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="568.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">View submitted requests</text>
+<polyline points="640,627 905,627" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 630.7518372218628 L905 627 L896.819308252926 623.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="613.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">listRequests()</text>
+<polyline points="905,672 1170,672" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M1161.819308252926 675.7518372218628 L1170 672 L1161.819308252926 668.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="658.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Read requests</text>
+<polyline points="1170,717 905,717" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M913.180691747074 713.2481627781372 L905 717 L913.180691747074 720.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="703.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Requests</text>
+<polyline points="905,762 640,762" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 758.2481627781372 L640 762 L648.180691747074 765.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="748.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Request list</text>
+<polyline points="375,807 640,807" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 810.7518372218628 L640 807 L631.819308252926 803.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="793.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Select request and decision</text>
+<polyline points="640,868 905,868" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 871.7518372218628 L905 868 L896.819308252926 864.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="839.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">respond(request, decision,</text>
+<text x="772.5" y="853.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">reason)</text>
+<polyline points="905,929 1170,929" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M1161.819308252926 932.7518372218628 L1170 929 L1161.819308252926 925.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="900.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Update only Pending request;</text>
+<text x="1037.5" y="914.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">record response time</text>
+<rect x="34" y="939" width="1212" height="707" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="34" y="939" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="71.0" y="955.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">alt</text>
+<text x="45" y="984.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Rejected; reason required]</text>
+<polyline points="1170,1030 905,1030" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M913.180691747074 1026.2481627781372 L905 1030 L913.180691747074 1033.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1016.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Rejected</text>
+<polyline points="905,1075 640,1075" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 1071.2481627781372 L640 1075 L648.180691747074 1078.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1061.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Show rejected status</text>
+<polyline points="34,1097 1246,1097" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="45" y="1116.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Approved]</text>
+<polyline points="1170,1162 905,1162" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M913.180691747074 1158.2481627781372 L905 1162 L913.180691747074 1165.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1148.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Approved</text>
+<polyline points="905,1207 640,1207" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 1203.2481627781372 L640 1207 L648.180691747074 1210.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1193.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Show approved status</text>
+<polyline points="375,1252 640,1252" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 1255.7518372218628 L640 1252 L631.819308252926 1248.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="1238.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Choose technician and priority</text>
+<polyline points="640,1313 905,1313" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 1316.7518372218628 L905 1313 L896.819308252926 1309.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1284.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">createCorrectiveOrder(request,</text>
+<text x="772.5" y="1298.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">technician, priority)</text>
+<polyline points="905,1406 1170,1406" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M1161.819308252926 1409.7518372218628 L1170 1406 L1161.819308252926 1402.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1346.5800000000002" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Atomically validate approved</text>
+<text x="1037.5" y="1361.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">unique source and active</text>
+<text x="1037.5" y="1375.7000000000003" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">technician; insert Assigned</text>
+<text x="1037.5" y="1390.2600000000002" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">order</text>
+<polyline points="1170,1451 905,1451" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M913.180691747074 1447.2481627781372 L905 1451 L913.180691747074 1454.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1437.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Created or rejected</text>
+<polyline points="905,1496 640,1496" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 1492.2481627781372 L640 1496 L648.180691747074 1499.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1482.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Order result</text>
+<polyline points="34,1518 1246,1518" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="45" y="1537.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Already responded or invalid reason]</text>
+<polyline points="1170,1583 905,1583" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M913.180691747074 1579.2481627781372 L905 1583 L913.180691747074 1586.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1569.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">No update</text>
+<polyline points="905,1628 640,1628" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 1624.2481627781372 L640 1628 L648.180691747074 1631.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1614.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Display error</text>
+<polyline points="110,1685 640,1685" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 1688.7518372218628 L640 1685 L631.819308252926 1681.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="375.0" y="1671.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Track own request</text>
+<polyline points="640,1730 905,1730" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 1733.7518372218628 L905 1730 L896.819308252926 1726.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1716.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">listOwnRequests()</text>
+<polyline points="905,1791 1170,1791" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M1161.819308252926 1794.7518372218628 L1170 1791 L1161.819308252926 1787.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1762.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Read requests scoped to</text>
+<text x="1037.5" y="1776.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">technician</text>
+<polyline points="1170,1836 905,1836" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M913.180691747074 1832.2481627781372 L905 1836 L913.180691747074 1839.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1822.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Own requests</text>
+<polyline points="905,1881 640,1881" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 1877.2481627781372 L640 1881 L648.180691747074 1884.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1867.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Request statuses</text>
+<polyline points="640,1926 110,1926" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M118.18069174707396 1922.2481627781372 L110 1926 L118.18069174707396 1929.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="375.0" y="1912.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Display own requests</text>
+<polyline points="22,1948 1258,1948" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="33" y="1967.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Invalid submission]</text>
+<polyline points="1170,2013 905,2013" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M913.180691747074 2009.2481627781372 L905 2013 L913.180691747074 2016.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1999.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">No write</text>
+<polyline points="905,2058 640,2058" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 2054.248162778137 L640 2058 L648.180691747074 2061.751837221863" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="2044.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Validation error</text>
+<polyline points="640,2103 110,2103" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M118.18069174707396 2099.248162778137 L110 2103 L118.18069174707396 2106.751837221863" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="375.0" y="2089.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Display error</text>
+</svg>

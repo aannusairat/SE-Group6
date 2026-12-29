@@ -31,7 +31,7 @@
 
 The **Maintenance Management System (MMS)** is a database-driven web application designed to manage equipment and maintenance operations within a single company.
 
-The system supports preventive and corrective maintenance through maintenance requests, work orders, spare parts management, maintenance history, operational reports, and simulated IoT sensor alerts.
+The system supports preventive and corrective maintenance through maintenance requests, work orders, spare parts management, maintenance history, operational reports, and internally simulated IoT sensor alerts.
 
 ### 2.2 Expected Final Outcome
 
@@ -55,7 +55,7 @@ The final system is expected to provide:
 | Database | To be determined |
 | Web Framework | To be determined |
 | Version Control | Git and GitHub |
-| Diagram Modeling | PlantUML |
+| Diagram Modeling | Draw.io |
 | Implementation Workflow | Agentic AI |
 
 ---
@@ -68,9 +68,9 @@ The project uses architecture and UML diagrams to represent the system structure
 
 | Diagram | Description |
 |---|---|
-| **C4 Context Diagram** | Shows the MMS and its interactions with external actors and systems. |
-| **C4 Container Diagram** | Illustrates the main application containers and their relationships. |
-| **Component Diagram** | Describes the main software components and their dependencies. |
+| **[C4 Context Diagram](uml/Context%20Diagram/C4L1_context.drawio)** | Shows the three user roles and the MMS system boundary. |
+| **[C4 Container Diagram](uml/Container%20Diagram/C4L2_container.drawio)** | Illustrates the main application containers and their relationships. |
+| **[Component Diagram](uml/Component%20Diagram/C4L3_component.drawio)** | Describes the main software components and their dependencies. |
 
 ### 3.2 UML Diagrams
 
@@ -79,7 +79,8 @@ The project uses architecture and UML diagrams to represent the system structure
 | **Use Case Diagram** | Represents the system functionalities available to each actor. |
 | **Sequence Diagrams** | Illustrate interactions between actors and system components in important scenarios. |
 | **Activity Diagram** | Represents the maintenance workflow, including activities and decisions. |
-| **Class Diagram** | Describes the main application classes and their relationships. |
+| **Class Diagrams** | Describe the domain classes and application service operations. |
+| **[ERD](uml/ERD/erd_diagram.drawio)** | Defines the normalized relational data model. |
 
 ---
 

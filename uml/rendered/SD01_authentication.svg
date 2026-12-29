@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1015" height="1052" viewBox="0 0 1015 1052"><rect width="100%" height="100%" fill="white"/>
+<text x="507.5" y="34.8" font-family="Arial,sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">SD01 – Authentication</text>
+<text x="507.5" y="66.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Any registered role; protected requests require an active session and server-side authorization.</text>
+<g stroke="#343434" stroke-width="1.5" fill="none"><circle cx="110.0" cy="96" r="8"/><path d="M110.0 104V130 M90.0 112H130.0 M110.0 130L93.0 149 M110.0 130L127.0 149"/></g>
+<text x="110.0" y="160.64" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Administrator /</text>
+<text x="110.0" y="175.2" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Supervisor / Technician</text>
+<polyline points="110,177 110,1027" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="283" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="375.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Web Application</text>
+<polyline points="375,177 375,1027" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="548" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="640.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Auth Service</text>
+<polyline points="640,177 640,1027" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="813" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="905.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Database</text>
+<polyline points="905,177 905,1027" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<polyline points="110,224 375,224" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M366.819308252926 227.7518372218629 L375 224 L366.819308252926 220.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="210.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Enter email and password</text>
+<polyline points="375,269 640,269" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 272.7518372218629 L640 269 L631.819308252926 265.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="255.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">login(email, password)</text>
+<polyline points="640,314 905,314" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M896.819308252926 317.7518372218629 L905 314 L896.819308252926 310.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="300.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Find account by email</text>
+<polyline points="905,359 640,359" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M648.180691747074 355.2481627781371 L640 359 L648.180691747074 362.7518372218629" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="345.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Account or not found</text>
+<polyline points="640,418 715,418 715,437 640,437" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M648.180691747074 433.2481627781371 L640 437 L648.180691747074 440.7518372218629 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="750.0" y="390.14000000000004" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Verify active state and</text>
+<text x="750.0" y="404.70000000000005" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">password hash</text>
+<rect x="22" y="447" width="971" height="550" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="22" y="447" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="59.0" y="463.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">alt</text>
+<text x="33" y="492.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Active account and valid password]</text>
+<polyline points="640,554 375,554" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 550.2481627781372 L375 554 L383.180691747074 557.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="525.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Establish session and return</text>
+<text x="507.5" y="539.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">role</text>
+<polyline points="375,599 110,599" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M118.18069174707396 595.2481627781372 L110 599 L118.18069174707396 602.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="585.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Display authorized home screen</text>
+<rect x="34" y="609" width="947" height="244" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="34" y="609" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="71.0" y="625.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">opt</text>
+<text x="45" y="654.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[User logs out]</text>
+<polyline points="110,700 375,700" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M366.819308252926 703.7518372218628 L375 700 L366.819308252926 696.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="686.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Select Log Out</text>
+<polyline points="375,745 640,745" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 748.7518372218628 L640 745 L631.819308252926 741.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="731.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">logout(session)</text>
+<polyline points="640,790 375,790" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 786.2481627781372 L375 790 L383.180691747074 793.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="776.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Invalidate session</text>
+<polyline points="375,835 110,835" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M118.18069174707396 831.2481627781372 L110 835 L118.18069174707396 838.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="821.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Return to login</text>
+<polyline points="22,869 993,869" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="33" y="888.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Invalid credentials or inactive account]</text>
+<polyline points="640,934 375,934" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 930.2481627781372 L375 934 L383.180691747074 937.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="920.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Deny authentication</text>
+<polyline points="375,979 110,979" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M118.18069174707396 975.2481627781372 L110 979 L118.18069174707396 982.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="965.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Display login error</text>
+</svg>

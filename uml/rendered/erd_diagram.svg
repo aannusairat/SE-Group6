@@ -1,0 +1,311 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1730" height="1510" viewBox="0 0 1730 1510"><rect width="100%" height="100%" fill="white"/>
+<text x="865.0" y="35.480000000000004" font-family="Arial,sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#24364A">Maintenance Management System — ERD (3NF)</text>
+<text x="865.0" y="63.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#24364A">PK: Primary Key    FK: Foreign Key    UQ: Unique    ?: Nullable    |    1 / 0..1 / 0..* = cardinality</text>
+<polyline points="210,194 210,380" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="236.0" y="217.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="236.0" y="365.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<polyline points="210,556 210,735" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="236.0" y="579.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="236.0" y="720.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<polyline points="210,911 210,1025" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="236.0" y="934.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="236.0" y="1010.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<polyline points="210,1153 210,1270" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="236.0" y="1176.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="236.0" y="1255.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<polyline points="350,443 389,443 389,453 425,453" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="366" y="432.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="410" y="472.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<polyline points="350,403 370,403 370,349 1170,349 1170,380" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="367" y="394.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="1197" y="368.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="1100" y="340.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">equipment_id</text>
+<polyline points="665,145 490,145 490,380" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="640" y="162.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="463" y="366.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="550" y="136.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">submitted_by</text>
+<polyline points="665,192 570,192 570,380" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="647" y="208.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="597" y="366.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="612" y="183.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">reviewed_by</text>
+<polyline points="755,266 755,790" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="775" y="291.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="775" y="774.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="755" y="751.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">created_by</text>
+<polyline points="825,266 825,790" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="845" y="291.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="845" y="774.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="825" y="751.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">assigned_to</text>
+<polyline points="900,266 900,790" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="920" y="291.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="920" y="774.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="900" y="751.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">reviewed_by</text>
+<polyline points="690,628 690,790" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="661" y="652.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="645" y="780.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="629" y="703.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">request_id</text>
+<polyline points="1015,506 973,506 973,790" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="999" y="495.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<text x="995" y="774.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="1020" y="711.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">schedule_id</text>
+<polyline points="1005,859 1380,859" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="1025" y="849.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="1355" y="849.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<text x="1193" y="848.74" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#24364A">work_order_id</text>
+<polyline points="1520,532 1520,790" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="1546.0" y="555.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="1546.0" y="775.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..*</text>
+<polyline points="835,1182 835,1270" fill="none" stroke="#46566B" stroke-width="1.4"/>
+<text x="861.0" y="1205.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">1</text>
+<text x="861.0" y="1255.08" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#24364A">0..1</text>
+<rect x="70" y="90" width="280" height="104" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="70" y="90" width="280" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="210.0" y="111" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">FACILITY</text>
+<text x="78" y="138" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="138" y="138" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">facility_id</text>
+<text x="343" y="138" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="162" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="162" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">name</text>
+<text x="343" y="162" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="78" y="186" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="186" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">location</text>
+<text x="343" y="186" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<rect x="70" y="380" width="280" height="176" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="70" y="380" width="280" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="210.0" y="401" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">EQUIPMENT</text>
+<text x="78" y="428" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="138" y="428" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">equipment_id</text>
+<text x="343" y="428" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="452" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="138" y="452" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">facility_id</text>
+<text x="343" y="452" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="476" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">UQ</text>
+<text x="138" y="476" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">asset_tag</text>
+<text x="343" y="476" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="78" y="500" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="500" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">name</text>
+<text x="343" y="500" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="78" y="524" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="524" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">description</text>
+<text x="343" y="524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">TEXT?</text>
+<text x="78" y="548" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="548" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">status</text>
+<text x="343" y="548" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">ENUM</text>
+<rect x="665" y="90" width="310" height="176" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="665" y="90" width="310" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="820.0" y="111" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">USERS</text>
+<text x="673" y="138" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="733" y="138" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">user_id</text>
+<text x="968" y="138" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="673" y="162" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="162" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">full_name</text>
+<text x="968" y="162" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="673" y="186" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">UQ</text>
+<text x="733" y="186" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">email</text>
+<text x="968" y="186" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="673" y="210" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="210" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">password_hash</text>
+<text x="968" y="210" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="673" y="234" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="234" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">role</text>
+<text x="968" y="234" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">ENUM</text>
+<text x="673" y="258" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="258" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">is_active</text>
+<text x="968" y="258" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">BOOLEAN</text>
+<rect x="425" y="380" width="310" height="248" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="425" y="380" width="310" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="580.0" y="401" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">MAINTENANCE_REQUEST</text>
+<text x="433" y="428" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="493" y="428" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">request_id</text>
+<text x="728" y="428" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="433" y="452" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="493" y="452" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">equipment_id</text>
+<text x="728" y="452" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="433" y="476" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="493" y="476" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">submitted_by</text>
+<text x="728" y="476" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="433" y="500" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="493" y="500" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">reviewed_by</text>
+<text x="728" y="500" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT?</text>
+<text x="433" y="524" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="493" y="524" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">description</text>
+<text x="728" y="524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">TEXT</text>
+<text x="433" y="548" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="493" y="548" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">submitted_at</text>
+<text x="728" y="548" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME</text>
+<text x="433" y="572" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="493" y="572" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">responded_at</text>
+<text x="728" y="572" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME?</text>
+<text x="433" y="596" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="493" y="596" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">status</text>
+<text x="728" y="596" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">ENUM</text>
+<text x="433" y="620" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="493" y="620" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">rejection_reason</text>
+<text x="728" y="620" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">TEXT?</text>
+<rect x="1015" y="380" width="310" height="176" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="1015" y="380" width="310" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1170.0" y="401" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">PREVENTIVE_SCHEDULE</text>
+<text x="1023" y="428" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="1083" y="428" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">schedule_id</text>
+<text x="1318" y="428" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="1023" y="452" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="1083" y="452" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">equipment_id</text>
+<text x="1318" y="452" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="1023" y="476" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1083" y="476" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">task</text>
+<text x="1318" y="476" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">TEXT</text>
+<text x="1023" y="500" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1083" y="500" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">interval_days</text>
+<text x="1318" y="500" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="1023" y="524" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1083" y="524" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">next_due_date</text>
+<text x="1318" y="524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATE</text>
+<text x="1023" y="548" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1083" y="548" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">is_active</text>
+<text x="1318" y="548" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">BOOLEAN</text>
+<rect x="665" y="790" width="340" height="392" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="665" y="790" width="340" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="835.0" y="811" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">WORK_ORDER</text>
+<text x="673" y="838" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="733" y="838" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">work_order_id</text>
+<text x="998" y="838" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="673" y="862" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK,UQ</text>
+<text x="733" y="862" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">request_id</text>
+<text x="998" y="862" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT?</text>
+<text x="673" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="733" y="886" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">schedule_id</text>
+<text x="998" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT?</text>
+<text x="673" y="910" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="733" y="910" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">created_by</text>
+<text x="998" y="910" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="673" y="934" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="733" y="934" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">assigned_to</text>
+<text x="998" y="934" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="673" y="958" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="733" y="958" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">reviewed_by</text>
+<text x="998" y="958" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT?</text>
+<text x="673" y="982" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="982" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">scheduled_due_date</text>
+<text x="998" y="982" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATE?</text>
+<text x="673" y="1006" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1006" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">priority</text>
+<text x="998" y="1006" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">ENUM</text>
+<text x="673" y="1030" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1030" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">status</text>
+<text x="998" y="1030" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">ENUM</text>
+<text x="673" y="1054" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1054" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">created_at</text>
+<text x="998" y="1054" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME</text>
+<text x="673" y="1078" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1078" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">started_at</text>
+<text x="998" y="1078" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME?</text>
+<text x="673" y="1102" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1102" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">completed_at</text>
+<text x="998" y="1102" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME?</text>
+<text x="673" y="1126" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1126" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">reviewed_at</text>
+<text x="998" y="1126" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME?</text>
+<text x="673" y="1150" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1150" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">maintenance_description</text>
+<text x="998" y="1150" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">TEXT?</text>
+<text x="673" y="1174" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1174" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">other_cost</text>
+<text x="998" y="1174" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DECIMAL</text>
+<rect x="1380" y="380" width="280" height="152" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="1380" y="380" width="280" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1520.0" y="401" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">SPARE_PART</text>
+<text x="1388" y="428" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="1448" y="428" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">spare_part_id</text>
+<text x="1653" y="428" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="1388" y="452" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1448" y="452" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">name</text>
+<text x="1653" y="452" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="1388" y="476" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1448" y="476" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">description</text>
+<text x="1653" y="476" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">TEXT?</text>
+<text x="1388" y="500" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1448" y="500" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">unit_price</text>
+<text x="1653" y="500" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DECIMAL</text>
+<text x="1388" y="524" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1448" y="524" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">quantity_in_stock</text>
+<text x="1653" y="524" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<rect x="1380" y="790" width="280" height="128" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="1380" y="790" width="280" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="1520.0" y="811" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">WORK_ORDER_SPARE_PART</text>
+<text x="1388" y="838" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK,FK</text>
+<text x="1448" y="838" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">work_order_id</text>
+<text x="1653" y="838" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="1388" y="862" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK,FK</text>
+<text x="1448" y="862" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">spare_part_id</text>
+<text x="1653" y="862" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="1388" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1448" y="886" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">quantity_used</text>
+<text x="1653" y="886" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="1388" y="910" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="1448" y="910" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">unit_price_at_usage</text>
+<text x="1653" y="910" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DECIMAL</text>
+<rect x="665" y="1270" width="340" height="104" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="665" y="1270" width="340" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="835.0" y="1291" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">MAINTENANCE_RECORD</text>
+<text x="673" y="1318" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK,FK</text>
+<text x="733" y="1318" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">work_order_id</text>
+<text x="998" y="1318" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="673" y="1342" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1342" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">downtime_start</text>
+<text x="998" y="1342" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME?</text>
+<text x="673" y="1366" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="733" y="1366" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">downtime_end</text>
+<text x="998" y="1366" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME?</text>
+<rect x="70" y="735" width="280" height="176" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="70" y="735" width="280" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="210.0" y="756" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">SENSOR</text>
+<text x="78" y="783" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="138" y="783" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">sensor_id</text>
+<text x="343" y="783" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="807" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="138" y="807" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">equipment_id</text>
+<text x="343" y="807" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="831" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="831" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">sensor_type</text>
+<text x="343" y="831" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="78" y="855" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="855" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">unit</text>
+<text x="343" y="855" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">VARCHAR</text>
+<text x="78" y="879" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="879" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">threshold_value</text>
+<text x="343" y="879" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DECIMAL</text>
+<text x="78" y="903" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="903" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">is_active</text>
+<text x="343" y="903" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">BOOLEAN</text>
+<rect x="70" y="1025" width="280" height="128" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="70" y="1025" width="280" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="210.0" y="1046" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">SENSOR_READING</text>
+<text x="78" y="1073" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="138" y="1073" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">reading_id</text>
+<text x="343" y="1073" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="1097" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK</text>
+<text x="138" y="1097" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">sensor_id</text>
+<text x="343" y="1097" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="1121" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="1121" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">value</text>
+<text x="343" y="1121" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DECIMAL</text>
+<text x="78" y="1145" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="1145" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">recorded_at</text>
+<text x="343" y="1145" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME</text>
+<rect x="70" y="1270" width="280" height="128" fill="white" stroke="#46566B" stroke-width="1.4"/><rect x="70" y="1270" width="280" height="32" fill="#E8EFF6" stroke="#46566B" stroke-width="1.2"/>
+<text x="210.0" y="1291" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#24364A">ALERT</text>
+<text x="78" y="1318" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">PK</text>
+<text x="138" y="1318" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">alert_id</text>
+<text x="343" y="1318" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="1342" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A">FK,UQ</text>
+<text x="138" y="1342" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">reading_id</text>
+<text x="343" y="1342" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">INT</text>
+<text x="78" y="1366" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="1366" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">message</text>
+<text x="343" y="1366" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">TEXT</text>
+<text x="78" y="1390" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#24364A"></text>
+<text x="138" y="1390" font-family="Arial,sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#24364A">generated_at</text>
+<text x="343" y="1390" font-family="Arial,sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#24364A">DATETIME</text>
+<rect x="1100" y="1020" width="560" height="330" fill="#F8FAFC" stroke="#46566B"/>
+<text x="1116" y="1045" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#24364A">WORK ORDER SOURCE</text>
+<text x="1116" y="1069" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Exactly one of request_id or schedule_id.</text>
+<text x="1116" y="1093" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">schedule_id requires scheduled_due_date.</text>
+<text x="1116" y="1117" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">UNIQUE (schedule_id, scheduled_due_date).</text>
+<text x="1116" y="1141" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Equipment is derived through its source.</text>
+<text x="1116" y="1189" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#24364A">INTEGRITY</text>
+<text x="1116" y="1213" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">UNIQUE (sensor_id, recorded_at).</text>
+<text x="1116" y="1237" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Used parts: composite primary key.</text>
+<text x="1116" y="1261" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Maintenance record uses work_order_id as its PK.</text>
+<text x="1116" y="1285" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Nonnegative stock and costs; positive quantities.</text>
+<text x="1116" y="1309" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="start" fill="#24364A">Downtime endpoints both present or both null.</text>
+<text x="865.0" y="1459.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#24364A">Calculated, not stored: total maintenance cost, request response time, downtime, and equipment maintenance history.</text>
+</svg>

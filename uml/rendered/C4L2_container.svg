@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1080" viewBox="0 0 1240 1080"><rect width="100%" height="100%" fill="white"/>
+<text x="620.0" y="34.480000000000004" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="#24364A">Maintenance Management System (MMS) — Container Diagram (C4 Level 2)</text>
+<rect x="75" y="90" width="300" height="166" rx="8" fill="#08427B" stroke="#08427B" stroke-width="1.3"/>
+<circle cx="225.0" cy="109" r="7" fill="white"/><rect x="211.0" y="116" width="28" height="12" rx="5" fill="white"/>
+<text x="225.0" y="152.44" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="white">Administrator</text>
+<text x="225.0" y="173.08" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="white">[Person]</text>
+<text x="225.0" y="198.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">Manages accounts, facility, assets,</text>
+<text x="225.0" y="215.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">spare parts and reports.</text>
+<rect x="470" y="90" width="300" height="166" rx="8" fill="#08427B" stroke="#08427B" stroke-width="1.3"/>
+<circle cx="620.0" cy="109" r="7" fill="white"/><rect x="606.0" y="116" width="28" height="12" rx="5" fill="white"/>
+<text x="620.0" y="152.44" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="white">Supervisor</text>
+<text x="620.0" y="173.08" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="white">[Person]</text>
+<text x="620.0" y="198.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">Reviews requests, manages schedules,</text>
+<text x="620.0" y="215.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">assigns and reviews work orders.</text>
+<rect x="865" y="90" width="300" height="166" rx="8" fill="#08427B" stroke="#08427B" stroke-width="1.3"/>
+<circle cx="1015.0" cy="109" r="7" fill="white"/><rect x="1001.0" y="116" width="28" height="12" rx="5" fill="white"/>
+<text x="1015.0" y="152.44" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="white">Technician</text>
+<text x="1015.0" y="173.08" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="white">[Person]</text>
+<text x="1015.0" y="198.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">Submits requests and executes</text>
+<text x="1015.0" y="215.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">assigned maintenance work.</text>
+<rect x="290" y="355" width="660" height="690" fill="none" stroke="#526A7B" stroke-width="1.35" stroke-dasharray="7 5"/>
+<text x="305" y="1032.1" text-anchor="start" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#315B7D">Maintenance Management System (MMS)</text>
+<rect x="405" y="400" width="430" height="133" rx="8" fill="#438DD5" stroke="#438DD5" stroke-width="1.3"/>
+<text x="620.0" y="428.78" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="white">Web Application</text>
+<text x="620.0" y="449.08" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="white">[Container: Web UI]</text>
+<text x="620.0" y="474.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">Role-based screens and dashboards.</text>
+<text x="620.0" y="491.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">Runs in the user’s browser.</text>
+<rect x="405" y="620" width="430" height="140" rx="8" fill="#438DD5" stroke="#438DD5" stroke-width="1.3"/>
+<text x="620.0" y="648.78" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="white">Backend System</text>
+<text x="620.0" y="669.08" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="white">[Container: Application API]</text>
+<text x="620.0" y="694.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">Business logic, authorization and internal</text>
+<text x="620.0" y="711.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">scheduled sensor simulation.</text>
+<path d="M405 881 V994 A215.0 16 0 0 0 835 994 V881 Z" fill="#438DD5" stroke="#438DD5" stroke-width="1.3"/><ellipse cx="620.0" cy="881" rx="215.0" ry="16" fill="#438DD5" stroke="#438DD5" stroke-width="1.3"/>
+<text x="620.0" y="916.78" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="bold" fill="white">Centralized Database</text>
+<text x="620.0" y="937.08" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="normal" fill="white">[Container: Relational Database]</text>
+<text x="620.0" y="962.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="white">Stores the 12 domain tables and links.</text>
+<polyline points="225,256 500,400" fill="none" stroke="#46566B" stroke-width="1.5"/>
+<polygon points="500,400 490.0137138281861,399.4764653835336 493.88132954920735,392.09039369408333" fill="#46566B"/>
+<rect x="322.5" y="307.0" width="80" height="24" fill="white"/>
+<text x="362.5" y="323.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="#24364A">Uses</text>
+<polyline points="620,256 620,400" fill="none" stroke="#46566B" stroke-width="1.5"/>
+<polygon points="620,400 615.8312919757079,390.9103425032512 624.1687080242921,390.9103425032512" fill="#46566B"/>
+<rect x="580.0" y="307.0" width="80" height="24" fill="white"/>
+<text x="620.0" y="323.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="#24364A">Uses</text>
+<polyline points="1015,256 740,400" fill="none" stroke="#46566B" stroke-width="1.5"/>
+<polygon points="740,400 746.1186704507927,392.09039369408333 749.9862861718138,399.4764653835336" fill="#46566B"/>
+<rect x="837.5" y="307.0" width="80" height="24" fill="white"/>
+<text x="877.5" y="323.42" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="#24364A">Uses</text>
+<polyline points="620,533 620,620" fill="none" stroke="#46566B" stroke-width="1.5"/>
+<polygon points="620,620 615.8312919757079,610.9103425032512 624.1687080242921,610.9103425032512" fill="#46566B"/>
+<rect x="497.5" y="556.0" width="245" height="42" fill="white"/>
+<text x="620" y="573.425" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="#24364A">Sends application requests</text>
+<text x="620" y="589.415" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="#24364A">[HTTP(S) / JSON]</text>
+<polyline points="620,760 620,865" fill="none" stroke="#46566B" stroke-width="1.5"/>
+<polygon points="620,865 615.8312919757079,855.9103425032512 624.1687080242921,855.9103425032512" fill="#46566B"/>
+<rect x="501.0" y="791.0" width="238" height="42" fill="white"/>
+<text x="620" y="808.425" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="#24364A">Reads and writes data</text>
+<text x="620" y="824.415" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="normal" fill="#24364A">[Relational data access]</text>
+</svg>

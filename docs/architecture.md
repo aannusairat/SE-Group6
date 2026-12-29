@@ -2,140 +2,67 @@
 
 ## 1. Architecture Overview
 
-The Maintenance Management System (MMS) will be developed as a web-based application.
+MMS is a database-driven web application for one facility. It follows a three-tier architecture:
 
-The system will follow a Three-Tier Architecture, consisting of three main layers:
+- **Presentation Layer:** Browser-based, role-specific web screens and dashboards.
+- **Application Layer:** Backend API, application services, business rules and the internal sensor simulation worker.
+- **Data Layer:** Relational data access and one centralized MMS database.
 
-- **Presentation Layer:** Provides the user interface through which technicians, supervisors, and administrators interact with the system.
-- **Application Layer:** Handles the system's business logic, processes user requests, and manages system operations. It contains the main system modules.
-- **Data Layer:** Handles data access and stores and retrieves the system's information from the database.
+The IoT simulator is entirely internal to the backend. An internal scheduler periodically triggers the sensor worker, which generates and stores readings for active equipment sensors and creates a linked alert only when a configured threshold is exceeded. No external IoT system, physical device, MQTT broker or separate simulator process is required.
 
-This architecture separates the user interface, application logic, and data management, making the system easier to maintain and develop.
+## 2. Architecture Views
 
-The system will initially support a single facility.
+| View | Diagram |
+|---|---|
+| C4 Level 1 – System Context | [Editable](../uml/Context%20Diagram/C4L1_context.drawio) · [SVG](../uml/rendered/C4L1_context.svg) |
+| C4 Level 2 – Container | [Editable](../uml/Container%20Diagram/C4L2_container.drawio) · [SVG](../uml/rendered/C4L2_container.svg) |
+| C4 Level 3 – Backend Components | [Editable](../uml/Component%20Diagram/C4L3_component.drawio) · [SVG](../uml/rendered/C4L3_component.svg) |
 
-An external IoT Simulator will generate simulated
-sensor readings and send them to the MMS Application
-Layer. The MMS will process these readings, evaluate
-predefined thresholds, and generate alerts when
-necessary.
+The context contains the three user roles. The container view contains the web application, backend API and database. The component view expands the backend while retaining the presentation and data layers for context.
 
-## 2. Main System Components
+## 3. Application Components
 
-The system consists of the following main components, which are implemented as modules within the Application Layer:
+The application API dispatches requests to the following service components, defined in the [application service class diagram](../uml/Class%20Diagram/CD02_application_services.drawio).
 
-1. **User Management:** Handles user accounts, authentication, and user roles.
-2. **Facility and Equipment Management:** Manages the information of the supported facility and its equipment.
-3. **Maintenance Request Management:** Allows technicians to submit maintenance requests and supervisors to review them.
-4. **Work Order Management:** Allows supervisors to assign maintenance tasks and track their progress.
-5. **Preventive Maintenance:** Manages scheduled maintenance activities and related work orders.
-6. **Spare Parts and Maintenance Cost Management:** Records spare parts and costs associated with maintenance activities.
-7. **Maintenance History:** Maintains records of completed maintenance activities for each piece of equipment.
-8. **Reports and Dashboard:** Displays equipment status, maintenance history, costs, downtime, response time, and maintenance activities.
-9. **Sensor Reading and Alert Processing:** Receives simulated sensor readings from the external IoT Simulator, evaluates them against configured thresholds, and generates alerts when thresholds are exceeded.
+| Component | Responsibility |
+|---|---|
+| AuthService | Login, logout, active sessions and authorization. |
+| AdministrationService | User accounts, roles, facility, equipment and spare part inventory. |
+| MaintenanceService | Request submission and review, preventive schedules, and manual corrective/preventive work order creation and assignment. |
+| WorkOrderService | Assigned work execution and review, downtime, part usage, costs and atomic completion. |
+| ReportingService | Equipment maintenance history, dashboard and operational reports. |
+| MonitoringService | Presents sensor readings and alerts to authorized users. |
+| InternalScheduler | Periodically invokes the internal sensor worker, independently of user requests. |
+| SensorWorker | Generates readings, evaluates thresholds and stores readings and any associated alert. |
 
-## 3. System Users and Their Responsibilities
+The API coordinates user-facing operations; the scheduler invokes the worker internally. Services coordinate domain behavior and persistence, rather than communicating through external network calls between modules. All persistent reads/writes pass through the backend data access layer.
 
-The system supports three main user roles:
+## 4. System Users
 
-- **Technician:** Submits maintenance requests, views assigned work orders, updates maintenance progress, and records spare parts and maintenance details.
-- **Supervisor:** Reviews maintenance requests, approves or rejects them, assigns work orders, and monitors maintenance activities.
-- **Administrator:** Manages users, facility and equipment information, and monitors system reports and dashboards.
+- **Administrator:** Manages accounts, facility, equipment and inventory; views history, reports and monitoring.
+- **Supervisor:** Reviews requests, manages preventive schedules, creates and assigns orders, monitors work, reviews completed orders and views reports and monitoring.
+- **Technician:** Submits and tracks own requests, executes assigned work, records details, parts and costs, and views equipment and completed maintenance summaries.
 
-## 4. Data Management
+The [requirements](requirements.md) and [use cases](use_case_descriptions.md) define the exact access rules.
 
-The system will use a centralized database to store and manage its information.
+## 5. Data Management and Workflows
 
-The main data entities include:
+The [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio), [ERD](../uml/ERD/erd_diagram.drawio) and [data model](data_model.md) define 12 persistent domain tables: users, facility, equipment, maintenance requests, preventive schedules, work orders, spare parts, work order spare parts, maintenance records, sensors, sensor readings and alerts. Session state is transient and is not a separate domain table.
 
-- User
-- Facility
-- Equipment
-- Maintenance Request
-- Work Order
-- Preventive Maintenance Schedule
-- Spare Part
-- Maintenance Record
-- Sensor Reading
-- Alert
+- Corrective work orders originate from an approved request and are assigned by a supervisor.
+- Preventive work orders are created manually by a supervisor, with the schedule's next due date advanced in the same transaction. The internal scheduler does not create work orders.
+- The assigned technician starts and completes work. Completion records usage, costs and downtime consistently; the supervisor reviews completed orders.
+- The maintenance history is derived from completed/reviewed orders. Costs, downtime and response time are calculated without redundant storage.
+- Internal monitoring processes active sensors independently of maintenance requests. No automatic request is created from an alert.
 
-Each equipment item belongs to the registered facility. Maintenance requests are associated with equipment and store information such as the request description, submission date, and status.
+See the [sequence diagrams](../uml/Sequence%20Diagram/) and [activity diagrams](../uml/Activity%20Diagram/) for the main workflows.
 
-Approved maintenance requests can lead to work orders. Work orders are assigned to technicians and record maintenance activities, including the spare parts used and associated costs.
+## 6. Security and Reliability
 
-Maintenance records are linked to the relevant equipment and work orders to maintain the equipment's maintenance history.
+Use salted adaptive password hashing, server-side authentication and role/resource authorization, backend input validation and atomic transactions for related writes. Enforce the business rules and unique source/occurrence constraints in the application and database. Test the agreed NFRs, including response time and concurrent data integrity.
 
-Preventive maintenance schedules are associated with equipment and contain information such as maintenance frequency and the next scheduled maintenance date.
+## 7. Communication and Deployment
 
-Sensor readings are associated with equipment. The system uses predefined thresholds to evaluate simulated readings and generates alerts when those thresholds are exceeded.
+The browser communicates with the backend through application API calls using HTTP and JSON (HTTPS for deployed use). Only the backend accesses the database. The internal sensor worker runs within the backend and needs no external IoT protocol.
 
-The relationships between these entities will be represented using an Entity Relationship Diagram (ERD).
-
-## 5. System Interactions and Workflows
-
-The main corrective maintenance workflow is as follows:
-
-1. A technician submits a maintenance request for equipment.
-2. A supervisor reviews the request and approves or rejects it.
-3. If approved, a work order is created and assigned to a technician.
-4. The technician performs the maintenance task and updates its progress.
-5. The technician records the maintenance details and completion time.
-6. The supervisor reviews the completed work.
-7. The system stores the maintenance details in the equipment's maintenance history.
-
-Additionally, the system supports preventive maintenance scheduling, where work orders can be created based on scheduled maintenance activities.
-
-The external IoT Simulator generates and sends simulated sensor readings to the MMS independently of the maintenance request workflow. The MMS receives and processes these readings, evaluates them against predefined thresholds, and generates alerts when the configured thresholds are exceeded.
-
-## 6. Security Considerations
-
-The system will include the following basic security measures:
-
-- User authentication.
-- Role-based access control.
-- Secure password hashing.
-- Input validation.
-- Restricting unauthorized access to system operations.
-
-## 7. Deployment Overview
-
-The system will be developed as a web-based application accessed through a web browser.
-
-The application will communicate with the database to store and retrieve information.
-
-The final deployment structure will be documented after selecting the technology stack.
-
-## 8. Architecture and UML Diagrams
-
-The system design will be represented using the following diagrams:
-
-### 8.1 System Context and Architecture
-
-- C4 Level 1 – System Context Diagram.
-- C4 Level 2 – Container Diagram.
-- High-Level Component Diagram.
-- Deployment Diagram, where applicable.
-
-### 8.2 Interaction Modeling
-
-- Use Case Diagram.
-- Use Case Descriptions for important use cases.
-- Sequence Diagrams for important system interactions.
-
-### 8.3 Structural Modeling
-
-- Class Diagram showing the main system classes, attributes, operations, and relationships.
-
-### 8.4 Behavioral and Data Modeling
-
-- Activity Diagram for the maintenance request and work order workflow.
-- State Diagram for the work order lifecycle.
-- Entity Relationship Diagram (ERD) for database relationships.
-
-The editable diagram source files will be stored in the `/uml/` directory, and their rendered versions will be stored in the `/uml/rendered/` directory.
-
-## 9. Technology Decisions
-
-The programming languages, frameworks, database management system, and deployment tools have not yet been finalized.
-
-Technology selection will be based on project requirements, implementation complexity, and the team's capabilities.
+The technology stack and deployment configuration will be finalized for implementation. The design assumes one backend deployment with an internal simulation task and a centralized relational database.
