@@ -235,3 +235,82 @@ The student confirmed four checks and deferred all remaining manual scenarios to
 | Verify migration and preservation of existing data, and complete the NFR-04 equipment and request workload | Deferred |
 
 Record the deferred outcomes during v1.0.0 verification. The 55 automated passes and independent review corrections above remain separate evidence.
+
+## v0.4.0 maintenance requests
+
+[Prompt](../prompts/v0.4.0-maintenance-requests.md) · [Traceability](traceability_matrix.md#v040-maintenance-requests-evidence) · [Integration tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs)
+
+Windows build 10.0.26300, Intel Core i7-13700H, 20 logical processors, 31.6 GiB RAM. PowerShell, .NET SDK 10.0.405, runtime and EF Core 10.0.16, Node 24.19.0, npm 11.17.0, Vite 8.4.6. Started on `feature/maintenance-requests` at `v0.3.0` (`ba3782e`).
+
+| Check | Baseline | Candidate |
+|---|---|---|
+| `dotnet build MMS.slnx --no-restore` | PASS | PASS, zero warnings and errors |
+| `npm.cmd --prefix src/frontend run build` | PASS | PASS |
+| `dotnet test MMS.slnx --no-build` | 55 passed | 65 passed, zero failed or skipped |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | — | No pending changes |
+
+The ten xUnit cases use the shared fixture and isolated SQLite files. They cover submission for registered equipment, invalid references, strict payloads, UTC timestamps, ownership, supervisor reads, both decisions, repeat rejection, unsupported mutations, inactive and anonymous denial, CSRF and role restrictions. Approval against approval, rejection against rejection and approval against rejection each returned one 204 and one 409. The saved reviewer, reason and status matched the winner.
+
+EF applied all four migrations to fresh databases. The upgrade test migrated from AddEquipment twice and retained the edited facility, two users and equipment. Invalid states, missing foreign keys and deletion of referenced records failed with SQLite constraint error 19. Reviewed the forward and rollback scripts. Rollback drops the request table and its history.
+
+The initial EF implicit build failed. Explicit build and migration generation with `--no-build` succeeded. Nine request tests initially returned 500 on reads. EF could not translate filtering or ordering after the record projection. Applying both to the entity query first gave ten passes. TypeScript caught an unclosed JSX fragment. Closing it restored the frontend build. VSTest used its private temporary artifact directory.
+
+### Browser checks
+
+Browser plugin unavailable. Playwright 1.64.1 ran Chrome 159.0.8154.113 against `https://localhost:5173/#requests` at 360 × 850 and 1280 × 850. The sandbox blocked Windows key access and Schannel rejected ephemeral keys. A temporary WebApplicationFactory host started the application on Kestrel with an isolated key directory and a one-day PFX using Windows certificate access. Vite verified the API certificate. Chrome accepted the isolated test certificate. Each run used synthetic accounts and a separate database.
+
+- Technician used Tab and Enter to navigate, selected equipment, saw blank-description feedback, submitted three requests and opened details. Reload showed the rejection reason and both timestamps. A second technician saw an empty list and received 404 for a foreign ID.
+- Supervisor approved, rejected after blank-reason validation and opened a stale review. The competing supervisor approved first. The stale screen showed 409 feedback and refreshed to Approved without review controls.
+- Administrator had no Requests link. Direct navigation showed access denial and the API returned 403.
+
+Checked page identity, rendered content, screenshots, console, error overlays and page width. Both sizes passed with no horizontal overflow or unexpected errors. Expected console responses were 401 before login, 403, 404 and 409.
+
+### NFR-04 local workload
+
+**PASS** for the approved local workload. A separate SQLite database held exactly 50 equipment records and 200 pending requests. One technician submitted all 200. Four supervisors and that technician used five independent authenticated browser contexts. The administrator seeded data and signed out of the test workload by closing its context.
+
+Each user made 20 calls per endpoint. Each batch started five calls together and all five overlapped in all 40 batches. Browser `performance.now()` measured from fetch start through JSON parsing over the HTTPS proxy. Every response returned 200 with the expected unique record count. The 95th percentile uses nearest rank. Setup and login were outside the measurement.
+
+| GET | Samples | Within 3 s | p95 | Maximum |
+|---|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 66.7 ms | 71.7 ms |
+| /api/requests | 100 | 100% | 80.7 ms | 101.5 ms |
+| Combined | 200 | 100% | 74.6 ms | 101.5 ms |
+
+The target was at least 95% within three seconds. This is local list latency for one dataset. Student manual testing and approval remain pending. All earlier deferred scenarios remain scheduled for v1.0.0, including the final workload repeat.
+
+### v0.4.0 independent review corrections
+
+[Correction prompt](../prompts/v0.4.0-maintenance-requests-review.md) · [Regression cases](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs)
+
+The baseline passed both builds and 65 tests. The API returned 400 for 1,000 emoji padded with spaces. Two of three new cases failed before correction on padded 2,000-unit ASCII and emoji inputs. After trimming before checking length, all 13 request tests passed. Both fields accepted padded boundaries and mixed Arabic, English and emoji. Whitespace-only text, 2,001 ASCII characters and 1,001 emoji returned 400. Each invalid attempt preserved the sole pending record.
+
+The final solution and frontend builds passed with zero backend warnings or errors. `dotnet test MMS.slnx --no-build` passed 68, failed zero and skipped zero. EF reported no pending model changes. The earlier NFR-04 measurements remain applicable because list endpoints and queries were unchanged.
+
+Chrome 159 through Playwright 1.64.1 used the isolated HTTPS setup above at 360 × 850 and 1280 × 850. Before correction, dropping the response after a live 204 left Approve enabled while a technician read Approved. After correction, both widths passed these checks.
+
+- Dropped committed approval and rejection responses. The refreshed status and rejection reason matched persistence and decision controls disappeared.
+- Failed the first rejection refresh. The unconfirmed notice remained visible and both decisions stayed disabled. The first keyboard check exposed lost focus. After correction, Retry refresh received focus and Enter fetched the saved rejection without another POST.
+- Aborted a write before delivery. The GET returned Pending and allowed a deliberate new decision. A validation 400 kept the form available. A competing 409 displayed the saved approval.
+- Checked padded and excessive emoji, blank input, screenshots and page width. The test script waited for enabled navigation and counted the competing POST. Both widths passed without page overflow.
+
+Student manual testing and approval remain pending.
+
+### v0.4.0 maintenance request UI refinement
+
+The [student-requested refinement](../prompts/v0.4.0-maintenance-requests-ui-refinement.md) followed manual smoke testing. Supervisors can review complete requests from cards or Details. Both views share confirmation dialogs, status badges and authoritative refresh.
+
+**Student-reported manual results** — TC-MR-01 through TC-MR-07 all passed (7/7). The student reported coverage of submission, approval, rejection, mandatory rejection reason, cancellation, tracking, terminal decisions, role permissions and ownership. Final student approval remains pending.
+
+**Codex regression run** — `npm.cmd --prefix src/frontend run build` passed. `dotnet test MMS.slnx --no-build` passed 68, failed zero and skipped zero, matching the baseline. EF reported no pending model changes. The UI refinement changed no backend, API, authorization or schema files. The browser host used the existing API binary, verified by matching SHA-256 hashes.
+
+**Codex browser run** — Playwright 1.64.1 and Chrome 159.0.8154.113 at 360 × 850 and 1280 × 850. The isolated HTTPS Vite proxy used localhost:5197 and Kestrel used localhost:7197 because the standard ports were occupied. Both widths passed.
+
+- Cards displayed full descriptions, equipment, submitter and submission time. Quick approval and rejection updated the badges and removed terminal actions. Details and the list agreed.
+- Approval focused Cancel and rejection focused the reason field. Tab and Enter worked. Escape restored the opening button for both decisions in both views. Cancel and Escape sent no decision writes. The first Escape check lost focus. Waiting for native dialog close before unmounting fixed it.
+- Empty, whitespace-only and oversized reasons were blocked. A stale length warning remained after correction. Clearing it on input restored the valid field state and the corrected reason was saved.
+- A competing decision returned 409 and refreshed the saved status. Dropped responses after committed list approval and detail rejection were followed by failed reads. Decisions stayed disabled. Enter on focused Retry refresh fetched the terminal state without another write.
+- Each width recorded seven decision POSTs, including the competing write and its conflicting attempt. Repeated Enter, cancellation, invalid input and refresh retries added zero writes.
+- Technicians had no decision controls. Administrators had no Requests link and received 403 on direct API access. Screenshots and page width checks showed no horizontal overflow.
+
+Browser verification covered Chrome. The previous NFR-04 list measurements remain applicable. Search, filtering and comprehensive redesign remain deferred to v1.0.0.

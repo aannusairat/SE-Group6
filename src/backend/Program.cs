@@ -32,6 +32,7 @@ builder.Services.AddSingleton<SessionStore>();
 builder.Services.AddSingleton<LoginAttempts>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AdministrationService>();
+builder.Services.AddScoped<MaintenanceService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddDbContext<MmsDbContext>((services, options) =>
 {

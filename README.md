@@ -132,7 +132,7 @@ npm.cmd --prefix src/frontend ci
 npm.cmd --prefix src/frontend run build
 ```
 
-The migrations create or upgrade `%LOCALAPPDATA%\MMS\mms.db` with one sample facility and empty `USERS` and `EQUIPMENT` tables on a fresh install. `AddEquipment` preserves existing facility and user records. To override the path, set `$env:Database__Path` to an absolute file path in the migration, bootstrap and API shells. Back up existing data before upgrading. The API opens an existing database. Health returns 503 for a missing file.
+The migrations create or upgrade `%LOCALAPPDATA%\MMS\mms.db` with one sample facility and empty `USERS`, `EQUIPMENT` and `MAINTENANCE_REQUEST` tables on a fresh install. `AddMaintenanceRequests` upgrades v0.3.0 with request history, retaining the facility, users and equipment. To override the path, set `$env:Database__Path` to an absolute file path in the migration, bootstrap and API shells. Back up existing data before upgrading. The API opens an existing database. Health returns 503 for a missing file.
 
 #### Create the first administrator
 
@@ -178,7 +178,7 @@ In the terminal with the certificate variables, start Vite.
 npm.cmd --prefix src/frontend run dev
 ```
 
-Open [MMS](https://localhost:5173/) and sign in. Administrators can create, edit and deactivate accounts under Users. Administrators can edit the facility name and location under Facility and register or edit equipment under Equipment. All three roles can view equipment details and status. Asset tags are fixed at registration. Sign out ends the current session. Stop both processes with Ctrl+C.
+Open [MMS](https://localhost:5173/) and sign in. Administrators can create, edit and deactivate accounts under Users. Administrators can edit the facility name and location under Facility and register or edit equipment under Equipment. All three roles can view equipment details and status. Asset tags are fixed at registration. Technicians use Requests to select registered equipment, describe a problem and track their own submissions. Supervisors open a pending request to approve it or reject it with a reason. A competing review refreshes the saved decision. Sign out ends the current session. Stop both processes with Ctrl+C.
 
 [System status](https://localhost:5173/status) checks [health](https://localhost:5173/api/health). Expect HTTP 200 and `{"status":"healthy"}` when the facility is readable. Check the database path and migration for 503. For a TLS error, verify both certificate paths, re-export the current development certificate and restart Vite. Without `MMS_DEV_CERT`, the [HTTP status page](http://localhost:5173/status) supports the Foundation health demonstration only. The development API exposes [OpenAPI JSON](https://localhost:7180/openapi/v1.json).
 
@@ -196,7 +196,7 @@ The MMS will be developed through design checkpoints and functional increments, 
 | `v0.2.1-design`, `v0.3.0-design` | `465ca8b` | Documentation fixes and structural milestone |
 | `v0.4.0-design` | `66baca2` | Complete revised requirements, design and traceability |
 
-The released `v0.2.0` authentication and user management increment is the base for the `v0.3.0` facility and equipment candidate. The approved `v0.4.0-design` covers the whole system. Student review is pending. See the [increment plan](docs/incremental_development_plan.md) and [traceability](docs/traceability_matrix.md).
+The released `v0.3.0` facility and equipment increment at `ba3782e` is the base for the `v0.4.0` maintenance requests candidate. The approved `v0.4.0-design` covers the whole system. Student review is pending. See the [increment plan](docs/incremental_development_plan.md) and [traceability](docs/traceability_matrix.md).
 
 ## 6. Contributions
 

@@ -36,6 +36,8 @@ async function send(path: string, options: RequestInit) {
     const status = response.status
     if (status === 409) {
       const problem = await response.json()
+      if (problem.type === 'urn:mms:request-reviewed')
+        throw new ApiError(status, 'Another review already resolved this request. Check the latest decision.')
       if (problem.type === 'urn:mms:duplicate-tag')
         throw new ApiError(status, 'Asset tag already in use. Enter a different tag.')
       if (problem.type === 'urn:mms:last-administrator')

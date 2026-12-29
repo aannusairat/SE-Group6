@@ -22,7 +22,7 @@ The [test evidence](testing.md) includes HTTP replay, negative authorization, mi
 - Run one API instance. Sessions and login counters are process-local. Restarting the process invalidates sessions and resets limits. Coordinate any multi-instance design with the team before deployment.
 - A proxy may share its IP across users. Configure trusted forwarding only for known proxies. Serve the browser and API at one HTTPS origin, restrict allowed hosts and protect the TLS and data-protection keys. The production pipeline uses HSTS.
 - Use the [local bootstrap](../README.md) only on an empty user table. Protect the database, backups and service account. Use a deployment secret store for production. UC05 permits self-deactivation or demotion only when another active Administrator remains. The service checks this inside the SQLite write transaction. Rejection returns 409 and preserves the existing session. This protects changes through the application. Restrict direct database writes.
-- For future resources, scope technician requests by submitter and work orders by assignee using the authenticated ID. Test access to another user's record and apply BR-03, BR-05, BR-06 and BR-12.
+- For future work orders, scope technician access by assignee using the authenticated ID. Test access to another user's record and apply BR-05, BR-06 and BR-12.
 
 ## v0.3.0 facility and equipment
 
@@ -41,3 +41,20 @@ Enforce foreign keys, unique keys, source exclusivity and valid quantities, cost
 The [registration validator](../src/backend/Dtos/FacilityEquipment.cs) accepts multilingual tags with a visible base character. Combining marks may accompany a base, including Arabic diacritics. It rejects whitespace-only and combining-only input, control and format characters such as U+200B and bidirectional overrides, unassigned code points, and selected invisible fillers, joiners and variation selectors. The 64 UTF-16 code unit limit applies before trimming. The service trims surrounding whitespace and keeps the stored tag immutable.
 
 SQLite `NOCASE` folds ASCII letters only. The application lookup and unique index use that comparison. Non-ASCII case variants, composed and decomposed spellings, and visually similar characters from different scripts can remain distinct. Validation does not guarantee visual uniqueness or rewrite existing records.
+
+## v0.4.0 maintenance requests
+
+The [controller](../src/backend/Controllers/MaintenanceRequestsController.cs) applies the existing session, HTTPS, antiforgery and no-store controls. Administrators receive 403. The [service](../src/backend/Services/MaintenanceService.cs) scopes both reads by the authenticated technician ID before projection. A foreign or missing ID returns 404. Supervisors can read all submissions. Writes recheck the live actor inside the SQLite transaction.
+
+| Endpoint | Role | Accepted JSON |
+|---|---|---|
+| GET /api/requests and GET /api/requests/{id} | Technician, Supervisor | None |
+| POST /api/requests | Technician | equipmentId, description |
+| POST /api/requests/{id}/approve | Supervisor | Empty object |
+| POST /api/requests/{id}/reject | Supervisor | reason |
+
+[DTOs](../src/backend/Dtos/MaintenanceRequests.cs) reject unknown fields. Descriptions and reasons require visible text and allow up to 2,000 UTF-16 code units after trimming surrounding whitespace. The server supplies identities and UTC timestamps. Successful writes return 204. A stale review returns 409 with type `urn:mms:request-reviewed`. SQLite serializes writers and EF checks the original status on update. Restricted foreign keys preserve historical identities. The UI displays current equipment details and technician names from those links.
+
+[Verification](testing.md#v040-maintenance-requests) covers overposting, forbidden roles, inactive sessions, direct IDs, invalid tokens and concurrent decisions.
+
+The [domain](../src/backend/Domain/MaintenanceRequest.cs) validates required text for both commands. SQLite `length(trim(...))` counts Unicode code points up to the first NUL, and default `trim` removes ordinary spaces. Direct writes can therefore store tabs alone, invisible text or more than 2,000 UTF-16 units. Restrict database writes to the application. The [review page](../src/frontend/src/Requests.tsx) disables decisions after an uncertain response until an authoritative GET succeeds. Retry refresh issues only a GET.
