@@ -62,32 +62,34 @@ Coverage check (both tables combined): 20/20 requirements and 28/28 use cases ha
 
 ## Overall traceability
 
-Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD and AD IDs refer to the [sequence](../uml/Sequence%20Diagram/) and [activity](../uml/Activity%20Diagram/) diagrams. The behavioral diagrams focus on core workflows; simple CRUD and reporting remain covered by the use cases. Implementation, tests and tags are pending. Domain and service classes are in the [class diagrams](../uml/Class%20Diagram/); persistent entities map to the [ERD](../uml/ERD/erd_diagram.drawio).
+Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD and AD IDs refer to the [sequence](../uml/Sequence%20Diagram/) and [activity](../uml/Activity%20Diagram/) diagrams. The behavioral diagrams focus on core workflows; simple CRUD and reporting remain covered by the use cases. The design baseline is `v0.4.0-design` at `66baca2`. Versions below are working targets. The v0.1.0 foundation has no completed FRs. Domain and service classes are in the [class diagrams](../uml/Class%20Diagram/); persistent entities map to the [ERD](../uml/ERD/erd_diagram.drawio).
 
 | Requirement | Design (UC / SD / AD) | Class model | Version | Implementation | Test evidence | Status |
 |---|---|---|---|---|---|---|
-| FR-01 | UC01, UC02; SD01 | AuthService, User | Pending design tag | Pending | Pending | Mapped |
-| FR-02 | UC05 | User | Pending design tag | Pending | Pending | Mapped |
-| FR-03 | UC06 | Facility | Pending design tag | Pending | Pending | Mapped |
-| FR-04 | UC07 | Equipment | Pending design tag | Pending | Pending | Mapped |
-| FR-05 | UC03 | Equipment | Pending design tag | Pending | Pending | Mapped |
-| FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | Pending design tag | Pending | Pending | Mapped |
-| FR-07 | UC09; SD02 / AD01 | MaintenanceRequest | Pending design tag | Pending | Pending | Mapped |
-| FR-08 | UC12; SD02–03 / AD01–02 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | Pending design tag | Pending | Pending | Mapped |
-| FR-09 | UC17, UC18; SD04 / AD03 | WorkOrder, MaintenanceRecord | Pending design tag | Pending | Pending | Mapped |
-| FR-10 | UC13; SD04 / AD03 | WorkOrder | Pending design tag | Pending | Pending | Mapped |
-| FR-11 | UC10; SD03 / AD02 | PreventiveMaintenanceSchedule | Pending design tag | Pending | Pending | Mapped |
-| FR-12 | UC11; SD03 / AD02 | PreventiveMaintenanceSchedule | Pending design tag | Pending | Pending | Mapped |
-| FR-13 | UC08 | SparePart | Pending design tag | Pending | Pending | Mapped |
-| FR-14 | UC18; SD04 / AD03 | WorkOrderSparePart, SparePart | Pending design tag | Pending | Pending | Mapped |
-| FR-15 | UC18; SD04 / AD03 | WorkOrder, WorkOrderSparePart | Pending design tag | Pending | Pending | Mapped |
-| FR-16 | UC04, UC18; SD04 / AD03 (history creation) | WorkOrder, MaintenanceRecord | Pending design tag | Pending | Pending | Mapped |
-| FR-17 | UC09, UC14, UC18; SD02, SD04 / AD01, AD03 | MaintenanceRequest, MaintenanceRecord, WorkOrder | Pending design tag | Pending | Pending | Mapped |
-| FR-18 | UC14 | ReportingService | Pending design tag | Pending | Pending | Mapped |
-| FR-19 | UC19; SD05 / AD04 | Sensor, SensorReading, Alert, SensorWorker | Pending design tag | Pending | Pending | Mapped |
-| FR-20 | UC15; SD05 | MonitoringService, SensorReading, Alert | Pending design tag | Pending | Pending | Mapped |
+| FR-01 | UC01, UC02; SD01 | AuthService, User | v0.2.0 | Cookie defaults and password hasher | Cookie, ticket rejection and hashing checks | Foundation only |
+| FR-02 | UC05 | User | v0.2.0 | User model only | Pending | Foundation only |
+| FR-03 | UC06 | Facility | v0.3.0 | Facility table and sample row | Single-facility constraint | Foundation only |
+| FR-04 | UC07 | Equipment | v0.3.0 | Pending | Pending | Mapped |
+| FR-05 | UC03 | Equipment | v0.3.0 | Pending | Pending | Mapped |
+| FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | v0.4.0 | Pending | Pending | Mapped |
+| FR-07 | UC09; SD02 / AD01 | MaintenanceRequest | v0.4.0 | Pending | Pending | Mapped |
+| FR-08 | UC12; SD02–03 / AD01–02 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | Pending | Pending | Mapped |
+| FR-09 | UC17, UC18; SD04 / AD03 | WorkOrder, MaintenanceRecord | v0.5.0 | Pending | Pending | Mapped |
+| FR-10 | UC13; SD04 / AD03 | WorkOrder | v0.5.0 | Pending | Pending | Mapped |
+| FR-11 | UC10; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | Pending | Pending | Mapped |
+| FR-12 | UC11; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | Pending | Pending | Mapped |
+| FR-13 | UC08 | SparePart | v0.7.0 | Pending | Pending | Mapped |
+| FR-14 | UC18; SD04 / AD03 | WorkOrderSparePart, SparePart | v0.7.0 | Pending | Pending | Mapped |
+| FR-15 | UC18; SD04 / AD03 | WorkOrder, WorkOrderSparePart | v0.7.0 | Pending | Pending | Mapped |
+| FR-16 | UC04, UC18; SD04 / AD03 (history creation) | WorkOrder, MaintenanceRecord | v0.8.0 | Pending | Pending | Mapped |
+| FR-17 | UC09, UC14, UC18; SD02, SD04 / AD01, AD03 | MaintenanceRequest, MaintenanceRecord, WorkOrder | v0.8.0 | Pending | Pending | Mapped |
+| FR-18 | UC14 | ReportingService | v0.8.0 | Pending | Pending | Mapped |
+| FR-19 | UC19; SD05 / AD04 | Sensor, SensorReading, Alert, SensorWorker | v0.9.0 | Pending | Pending | Mapped |
+| FR-20 | UC15; SD05 | MonitoringService, SensorReading, Alert | v0.9.0 | Pending | Pending | Mapped |
 
 ## Non-functional requirements
+
+Status reflects full acceptance criteria. Partial evidence is recorded below.
 
 | Requirement | Planned verification | Status |
 |---|---|---|
@@ -101,4 +103,20 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 | NFR-08 | Architecture review and automated business rule tests | Pending |
 | NFR-09 | Reproducible clean setup and test run | Pending |
 
-Coverage: 20/20 FRs mapped to 19/19 overall use cases. Implementation and test evidence are pending.
+## Foundation evidence
+
+The [test results](testing.md) cover supporting infrastructure. The following checks establish partial evidence only. NFR-02 and NFR-04 remain pending.
+
+| Requirement | Foundation evidence | Remaining verification |
+|---|---|---|
+| NFR-01 | Protected test controller rejects anonymous and signed test tickets with 401 | Active and inactive accounts, session revocation |
+| NFR-03 | Identity hasher salts and verifies | Account storage and database inspection |
+| NFR-05 | SQLite foreign keys enabled, second facility rejected, health creates no missing database | Atomic business writes and concurrency |
+| NFR-06 | Status screen, keyboard focus, retry and contrast checked at 360 and 1280 px | Core screens and role navigation |
+| NFR-07 | Missing antiforgery token rejected, failure and retry shown | Business validation and feedback |
+| NFR-08 | Controller, service, database and UI responsibilities separated | Principal business rule coverage |
+| NFR-09 | Setup commands and repeat migration on a fresh path verified locally | Independent clean setup |
+
+The [Foundation review](refactoring_log.md) and [test results](testing.md) document these checks. Full acceptance remains pending for all nine NFRs.
+
+All 20 FRs map to the 19 main use cases. The nine detailed use cases have mappings as well.

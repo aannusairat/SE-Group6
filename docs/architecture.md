@@ -65,4 +65,23 @@ Use salted adaptive password hashing, server-side authentication and role/resour
 
 The browser communicates with the backend through application API calls using HTTP and JSON (HTTPS for deployed use). Only the backend accesses the database. The internal sensor worker runs within the backend and needs no external IoT protocol.
 
-The technology stack and deployment configuration will be finalized for implementation. The design assumes one backend deployment with an internal simulation task and a centralized relational database.
+The design assumes one backend deployment with an internal simulation task and a centralized relational database.
+
+## 8. Foundation decisions
+
+| Tier | Technology | Responsibility |
+|---|---|---|
+| Presentation | React 19, TypeScript, Vite and Bootstrap 5 | Render service status and retry a failed request. Use a relative API path. |
+| Application | ASP.NET Core Web API on .NET 10, DI, OpenAPI, cookie authentication and Identity password hashing | Controllers handle HTTP and DTOs. Services coordinate business rules and domain classes. See [security](security.md). |
+| Data | EF Core 10, SQLite, local dotnet-ef | One backend-owned database. Apply migrations explicitly. Start with FACILITY and one sample row. |
+
+Use xUnit for automated tests. The first request path is browser → GET /api/health → health service → EF Core → SQLite. It checks database readiness without returning facility data. Future FR-19 uses an in-process BackgroundService for the internal scheduler and scoped sensor worker. No scheduler runs at this stage.
+
+## 9. Baseline review
+
+Reviewed all documentation, course instructions, 18 Draw.io sources and their SVG exports at v0.4.0-design. The C4 views, CD01, CD02, ERD and core workflows agree on the three tiers, transient sessions, manual preventive orders and internal simulation. No conflicting requirement blocks this increment.
+
+- The plan used superseded IDs and treated v0.4.0-design as request-only. The [plan](incremental_development_plan.md) now records actual tags and current mappings.
+- The README described one company. The approved boundary is one facility. CD01 marks asset tags read-only, so FR-04 updates apply to other equipment details and status.
+- BR-10 refers to corrective downtime. UC18, SD04 and the ERD allow optional downtime on a work order without a source restriction. Confirm preventive downtime reporting before implementing FR-17. No reporting decision is required here.
+- The course limits README sections and also requires reproducible execution. Keep setup under repository structure and link detailed evidence from the README. Student review, pull request and release tagging are separate steps.

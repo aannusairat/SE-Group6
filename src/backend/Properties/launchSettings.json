@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Mms.Api": {
+      "commandName": "Project",
+      "applicationUrl": "https://localhost:7180",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

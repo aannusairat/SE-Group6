@@ -32,36 +32,37 @@ The project will use the following conventions:
 
 Each design and working checkpoint must represent a reviewed and merged repository state before it is tagged.
 
-The initial design milestones will be organized as follows:
+The design checkpoints preceded the working increments. Git records these merged states.
 
-- `v0.1.0-design`: System architecture diagrams.
-- `v0.2.0-design`: System interaction diagrams.
-- `v0.3.0-design`: System structural diagram.
+- `v0.1.0-design` and `v0.2.0-design` at `4abb786` cover initial architecture and interactions.
+- `v0.2.1-design` and `v0.3.0-design` at `465ca8b` cover documentation corrections and structure.
+- `v0.4.0-design` at `66baca2` is the complete requirements and design baseline for all working increments.
 
-Subsequent design and working checkpoints will cover the individual functional capabilities of the MMS.
+The first working target is `v0.1.0`. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. Later design checkpoints are planned reviews of the baseline for each module. Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
 
 ## 3. Increment Overview
 
 | Version | Type | Capability / Scope | Deliverable / Evidence | Requirements / Design Links |
 |---|---|---|---|---|
 | v0.1.0-design | Design | System architecture | C4 Context, C4 Container, Component diagrams | `/uml/`; `architecture.md` |
-| v0.1.0 | Working | Application foundation | Runnable application skeleton and initial tests | `/src/`; `/tests/` |
+| v0.1.0 | Working | Application foundation | Runnable application skeleton and initial tests | Partial NFR-01, NFR-03, NFR-05–NFR-09 · [evidence](testing.md) |
 | v0.2.0-design | Design | System interactions | Use Case, Sequence, Activity diagrams and important Use Case Descriptions | Requirements; `/uml/` |
-| v0.2.0 | Working | Authentication and user management | Login, logout, user management, role permissions, and tests | FR-01–FR-04; NFR-01–NFR-03; BR-02 |
+| v0.2.0 | Working | Authentication and user management | Login, logout, user management, role permissions, and tests | FR-01–FR-02, NFR-01–NFR-03, BR-02 · SD01, CD02 |
+| v0.2.1-design | Design | Documentation corrections | Updated use case views | `/uml/` |
 | v0.3.0-design | Design | System structure | Class Diagram and relevant structural/data model updates | `/uml/`; requirements |
-| v0.3.0 | Working | Equipment management | Equipment registration, updates, viewing, and tests | FR-05–FR-08; BR-01 |
-| v0.4.0-design | Design | Maintenance request management | Request workflow and status design | FR-09–FR-13; BR-03 |
-| v0.4.0 | Working | Maintenance request management | Request submission, review, approval, and rejection | Maintenance request module |
-| v0.5.0-design | Design | Work order management | Work order lifecycle and assignment design | FR-14–FR-20; BR-04–BR-06; BR-08 |
-| v0.5.0 | Working | Work order management | Work order creation, assignment, progress, and completion | Work order module |
-| v0.6.0-design | Design | Preventive maintenance | Maintenance scheduling and workflow design | FR-21–FR-24 |
-| v0.6.0 | Working | Preventive maintenance | Schedule creation, upcoming maintenance display, and related work orders | Preventive maintenance module |
-| v0.7.0-design | Design | Spare parts and maintenance costs | Spare parts and cost data design | FR-25–FR-27 |
-| v0.7.0 | Working | Spare parts and maintenance costs | Spare parts recording and maintenance cost tracking | Spare parts and cost modules |
-| v0.8.0-design | Design | Maintenance history, reports, and dashboard | Reporting and dashboard design | FR-28–FR-33; FR-38–FR-39 |
-| v0.8.0 | Working | Maintenance history, reports, and dashboard | Maintenance history, response time, downtime, reports, and dashboard functionality | History, reporting, and dashboard modules |
-| v0.9.0-design | Design | Simulated IoT monitoring and alerts | Sensor data flow, threshold, and alert design | FR-34–FR-37; BR-07 |
-| v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests | Sensor monitoring and alert modules |
+| v0.3.0 | Working | Facility and equipment management | Equipment registration, updates, viewing, and tests | FR-03–FR-05, BR-01 · UC03, UC06, UC07 |
+| v0.4.0-design | Design | Complete MMS design | Revised requirements, UML, C4, ERD and traceability | FR-01–FR-20, NFR-01–NFR-09, BR-01–BR-12 |
+| v0.4.0 | Working | Maintenance request management | Request submission, review, approval, and rejection | FR-06–FR-07, BR-03, BR-12 · SD02, AD01 |
+| v0.5.0-design | Design | Work order management | Work order lifecycle and assignment design | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
+| v0.5.0 | Working | Work order management | Work order creation, assignment, progress, and completion | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
+| v0.6.0-design | Design | Preventive maintenance | Maintenance scheduling and workflow design | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
+| v0.6.0 | Working | Preventive maintenance | Schedule creation, upcoming maintenance display, and related work orders | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
+| v0.7.0-design | Design | Spare parts and maintenance costs | Spare parts and cost data design | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
+| v0.7.0 | Working | Spare parts and maintenance costs | Spare parts recording and maintenance cost tracking | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
+| v0.8.0-design | Design | Maintenance history, reports, and dashboard | Reporting and dashboard design | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
+| v0.8.0 | Working | Maintenance history, reports, and dashboard | Maintenance history, response time, downtime, reports, and dashboard functionality | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
+| v0.9.0-design | Design | Simulated IoT monitoring and alerts | Sensor data flow, threshold, and alert design | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
+| v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
 | v1.0.0 | Final Release | Complete integrated MMS | Integrated application, final tests, documentation, and demonstration | All approved requirements and final design |
 
 ## 4. Detailed Increment Descriptions
@@ -104,6 +105,8 @@ Subsequent design and working checkpoints will cover the individual functional c
 **Working checkpoint: v0.1.0**
 
 **Main question:** Can the initial application structure run successfully?
+
+**Evidence:** [Foundation review](refactoring_log.md), [Setup](../README.md), [application](../src/), [tests](../tests/Mms.Api.Tests/), [results](testing.md). The foundation checks infrastructure. Business acceptance remains with the corresponding increments.
 
 **Scope:**
 
@@ -176,7 +179,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Implement role-based access control.
 - Store passwords securely.
 
-**Requirements:** FR-01–FR-04, NFR-01–NFR-03, BR-02.
+**Requirements:** FR-01–FR-02, NFR-01–NFR-03, BR-02.
 
 **Tools:**
 
@@ -193,7 +196,11 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Administrators can create, update, and deactivate accounts.
 - Authentication tests pass.
 
-### Increment 3 — Structural Design and Equipment Management
+**Design correction: v0.2.1-design**
+
+Do the updated views clarify the use cases? Review the Draw.io sources and SVG exports against the documented actors and workflows.
+
+### Increment 3 — Structural Design, Facility and Equipment Management
 
 **Design checkpoint: v0.3.0-design**
 
@@ -228,18 +235,19 @@ Subsequent design and working checkpoints will cover the individual functional c
 - The class diagram is consistent with the architecture and use cases.
 - The team reviews and approves the diagram.
 
-**Working checkpoint: v0.3.0 — Equipment Management**
+**Working checkpoint: v0.3.0 — Facility and Equipment Management**
 
-**Main question:** Can authorized users manage the company's equipment?
+**Main question:** Can authorized users manage the facility and its equipment?
 
 **Scope:**
 
-- Register equipment belonging to the company.
+- Update the single facility's name and location.
+- Register equipment belonging to the facility.
 - Update equipment information.
 - Display equipment details.
 - Display equipment maintenance status.
 
-**Requirements:** FR-05–FR-08, BR-01.
+**Requirements:** FR-03–FR-05, BR-01.
 
 **Tools:**
 
@@ -250,7 +258,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 
 **Acceptance criteria:**
 
-- Administrators can register and update equipment.
+- Administrators can update the facility and register and update equipment.
 - Equipment information is stored correctly.
 - Authorized users can view equipment details.
 - Equipment maintenance status is displayed.
@@ -258,7 +266,9 @@ Subsequent design and working checkpoints will cover the individual functional c
 
 ### Increment 4 — Maintenance Request Management
 
-**Design checkpoint: v0.4.0-design**
+**Design checkpoint: v0.4.0-design — Complete MMS baseline**
+
+This checkpoint covers the full revised system. The following questions focus on the request workflow within that design.
 
 **Main question:** How does a maintenance request move from submission to supervisor review?
 
@@ -269,7 +279,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Model request submission and supervisor review.
 - Define approval and rejection workflows.
 
-**Requirements:** FR-09–FR-13, BR-03.
+**Requirements:** FR-06–FR-07, BR-03, BR-12. Capture response timestamps for FR-17.
 
 **Tools:** UML activity and sequence diagrams, data modeling tools, and architecture tools.
 
@@ -315,7 +325,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Model technician progress updates and completion.
 - Design the recording of maintenance details and completion time.
 
-**Requirements:** FR-14–FR-20, BR-04–BR-06, BR-08.
+**Requirements:** FR-08–FR-10, BR-04–BR-06, BR-09–BR-10. Record completion details and downtime for FR-16 and FR-17.
 
 **Tools:** UML activity diagrams, sequence diagrams, data modeling tools, and architecture tools.
 
@@ -338,7 +348,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Set work order priorities.
 - Allow technicians to view assigned work.
 - Update work order progress and status.
-- Record the maintenance description and completion time.
+- Record the maintenance description, completion time, optional downtime and nonnegative additional repair cost.
 - Allow supervisors to review completed work.
 
 **Tools:** Selected coding agent, application framework, database, and testing framework.
@@ -348,7 +358,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Approved requests can generate work orders.
 - Supervisors can assign work to registered technicians.
 - Technicians can update only their assigned work orders.
-- Completed work orders contain the maintenance description and completion time.
+- Completed work orders contain the maintenance description and completion time. Reject negative additional costs and invalid downtime pairs.
 - A work order cannot be marked as completed before the technician records the maintenance details.
 - Work order tests pass.
 
@@ -365,7 +375,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Design upcoming maintenance display.
 - Design the creation of work orders based on scheduled preventive maintenance activities.
 
-**Requirements:** FR-21–FR-24.
+**Requirements:** FR-08, FR-11–FR-12, BR-04, BR-07.
 
 **Tools:** UML, data modeling tools, and architecture tools.
 
@@ -384,8 +394,8 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Create preventive maintenance schedules.
 - Store maintenance frequency.
 - Calculate or maintain the next scheduled date.
-- Display upcoming maintenance activities.
-- Create work orders based on scheduled preventive maintenance activities.
+- Display upcoming and overdue activities.
+- Create preventive orders manually and advance the due date in the same transaction.
 
 **Tools:** Selected coding agent, application framework, database, and testing framework.
 
@@ -393,8 +403,8 @@ Subsequent design and working checkpoints will cover the individual functional c
 
 - Authorized users can create schedules.
 - Schedule information is stored correctly.
-- Upcoming maintenance activities are displayed.
-- Authorized users can create work orders from scheduled preventive maintenance activities.
+- Upcoming and overdue activities are displayed.
+- Supervisors can create one order per scheduled occurrence. A successful creation advances the due date atomically. Failed attempts leave the schedule unchanged.
 - Preventive maintenance tests pass.
 
 ### Increment 7 — Spare Parts and Maintenance Costs
@@ -409,7 +419,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Design spare part registration and updates.
 - Define the relationship between work orders, spare parts, quantities, and costs.
 
-**Requirements:** FR-25–FR-27.
+**Requirements:** FR-13–FR-15, BR-08–BR-09.
 
 **Tools:** Data modeling tools, UML, and architecture tools.
 
@@ -426,7 +436,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 
 - Register and update spare parts.
 - Record spare parts and their quantities used during maintenance.
-- Store maintenance costs associated with completed work orders.
+- Calculate total cost from historical usage prices and additional repair cost. Deduct stock atomically with completion.
 
 **Tools:** Selected coding agent, application framework, database, and testing framework.
 
@@ -451,7 +461,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Define downtime and maintenance cost reporting.
 - Define response time and equipment downtime calculations.
 
-**Requirements:** FR-28–FR-33, FR-38–FR-39.
+**Requirements:** FR-16–FR-18, BR-10, BR-12. Verify NFR-04 with the specified local workload.
 
 **Tools:** UML, data modeling tools, dashboard design tools, and architecture tools.
 
@@ -503,7 +513,7 @@ Subsequent design and working checkpoints will cover the individual functional c
 - Design the threshold-checking workflow.
 - Design alert generation and display.
 
-**Requirements:** FR-34–FR-37, BR-07.
+**Requirements:** FR-19–FR-20, BR-11–BR-12.
 
 **Tools:** UML sequence/activity diagrams, architecture tools, and sensor simulation tools.
 
@@ -609,7 +619,7 @@ The team must retain merged branches as evidence of individual contributions.
 
 ## 7. Tools and Technology Decisions
 
-The final programming language, application framework, database, testing framework, and Agentic AI coding tool will be selected and documented during the project foundation and architecture work.
+See [architecture](architecture.md) for the selected stack and [testing](testing.md) for verification evidence.
 
 The team will use GitHub for version control and collaboration. PlantUML, Mermaid, or Draw.io may be used for editable architecture and UML diagrams.
 
@@ -619,6 +629,6 @@ The selected tools and technology stack must be recorded in the architecture doc
 
 This document will be updated whenever the team approves changes to the project scope, requirements, architecture, or increment sequence.
 
-Each completed increment must be reflected in the version history, traceability matrix, AI development log, and testing documentation.
+Record justified refactoring and regression evidence in [refactoring_log.md](refactoring_log.md). Each completed increment must be reflected in the version history, traceability matrix, AI development log, and testing documentation.
 
 The planned increments represent the intended development roadmap; actual completion will be determined by the acceptance criteria and evidence for each version.
