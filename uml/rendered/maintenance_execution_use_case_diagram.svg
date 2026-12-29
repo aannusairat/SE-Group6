@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="1160" viewBox="0 0 1450 1160"><rect width="100%" height="100%" fill="white"/>
+<rect x="225" y="22" width="1010" height="1116" fill="none" stroke="#343434" stroke-width="1.5"/>
+<text x="730.0" y="51" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="bold">Maintenance Management System (MMS) — Execution and Monitoring</text>
+<polyline points="132,206.98 285,115.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<polyline points="132,206.98 285,330.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<polyline points="132,676.98 285,555.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<polyline points="132,676.98 285,670.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<polyline points="132,676.98 285,785.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<polyline points="1340,727.98 615,670.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<polyline points="1340,727.98 615,785.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<polyline points="615,319.5 930,131.0" fill="none" stroke="#606060" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="923.9865370107062,140.42540518367218 930,131.0 918.851598059486,131.84447271876832" fill="none" stroke="#606060" stroke-width="1.3"/>
+<rect x="734.2" y="195.25" width="76.60000000000001" height="17" fill="white"/>
+<text x="772.5" y="209.25" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">«include»</text>
+<polyline points="615,324.4 930,251.0" fill="none" stroke="#606060" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="921.395586136121,258.1389118259779 930,251.0 919.1262222208902,248.39981600448357" fill="none" stroke="#606060" stroke-width="1.3"/>
+<rect x="734.2" y="254.7" width="76.60000000000001" height="17" fill="white"/>
+<text x="772.5" y="268.7" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">«include»</text>
+<polyline points="930,381.0 615,335.6" fill="none" stroke="#606060" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="625.6109924978919,332.0776658009663 615,335.6 624.184462857962,341.97539347889335" fill="none" stroke="#606060" stroke-width="1.3"/>
+<rect x="723.1" y="348.3" width="98.80000000000001" height="34" fill="white"/>
+<text x="772.5" y="362.3" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">«extend»</text>
+<text x="772.5" y="378.3" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">[Parts used]</text>
+<polyline points="930,501.0 615,344.0" fill="none" stroke="#606060" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="626.1803308619211,343.98579373461 615,344.0 621.7195635294646,352.93574093030287" fill="none" stroke="#606060" stroke-width="1.3"/>
+<rect x="697.2" y="414.5" width="150.6" height="34" fill="white"/>
+<text x="772.5" y="428.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">«extend»</text>
+<text x="772.5" y="444.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">[Downtime occurred]</text>
+<polyline points="132,931.98 285,935.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<polyline points="450.0,1045 450.0,970" fill="none" stroke="#606060" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="615,935.0 930,931.0" fill="none" stroke="#606060" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="920.0642930960064,936.1265708146805 930,931.0 919.9373192058595,926.1273769656134" fill="none" stroke="#606060" stroke-width="1.3"/>
+<rect x="734.2" y="906.0" width="76.60000000000001" height="17" fill="white"/>
+<text x="772.5" y="920.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">«include»</text>
+<polyline points="1067.5,1045 1067.5,962" fill="none" stroke="#606060" stroke-width="1.3" stroke-dasharray="6 4"/>
+<polyline points="1072.5,972.0 1067.5,962 1062.5,972.0" fill="none" stroke="#606060" stroke-width="1.3"/>
+<rect x="892.5" y="993.5" width="158.0" height="34" fill="white"/>
+<text x="971.5" y="1007.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">«extend»</text>
+<text x="971.5" y="1023.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#343434">[Threshold exceeded]</text>
+<ellipse cx="450.0" cy="115.0" rx="165.0" ry="35.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="450.0" y="120.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">View &amp; Start Assigned Work Orders</text>
+<ellipse cx="450.0" cy="330.0" rx="165.0" ry="35.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="450.0" y="326.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Complete Work Order (Details, Parts &amp;</text>
+<text x="450.0" y="344.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Cost)</text>
+<ellipse cx="450.0" cy="555.0" rx="165.0" ry="35.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="450.0" y="560.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Monitor &amp; Review Work Orders</text>
+<ellipse cx="450.0" cy="670.0" rx="165.0" ry="35.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="450.0" y="675.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">View Dashboard &amp; Reports</text>
+<ellipse cx="450.0" cy="785.0" rx="165.0" ry="35.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="450.0" y="790.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">View Sensor Readings &amp; Alerts</text>
+<ellipse cx="450.0" cy="935.0" rx="165.0" ry="35.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="450.0" y="931.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Process Simulated Sensor Readings</text>
+<text x="450.0" y="949.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">(Internal periodic task)</text>
+<ellipse cx="1067.5" cy="131.0" rx="137.5" ry="31.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="1067.5" y="136.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Record Maintenance Details</text>
+<ellipse cx="1067.5" cy="251.0" rx="137.5" ry="31.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="1067.5" y="256.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Calculate Maintenance Cost</text>
+<ellipse cx="1067.5" cy="381.0" rx="137.5" ry="31.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="1067.5" y="386.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Record Used Spare Parts</text>
+<ellipse cx="1067.5" cy="501.0" rx="137.5" ry="31.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="1067.5" y="506.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Record Downtime</text>
+<ellipse cx="1067.5" cy="931.0" rx="137.5" ry="31.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="1067.5" y="936.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Evaluate Sensor Threshold</text>
+<ellipse cx="1067.5" cy="1076.0" rx="137.5" ry="31.0" fill="#f5f7fa" stroke="#343434" stroke-width="1.5"/>
+<text x="1067.5" y="1081.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Generate Sensor Alert</text>
+<g fill="white" stroke="#343434" stroke-width="1.6"><circle cx="106.0" cy="168" r="12"/><path d="M106.0 180 V216 M81 190 H131 M106.0 216 L89 244 M106.0 216 L123 244" fill="none"/></g>
+<text x="106.0" y="265" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Technician</text>
+<g fill="white" stroke="#343434" stroke-width="1.6"><circle cx="106.0" cy="638" r="12"/><path d="M106.0 650 V686 M81 660 H131 M106.0 686 L89 714 M106.0 686 L123 714" fill="none"/></g>
+<text x="106.0" y="735" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Supervisor</text>
+<g fill="white" stroke="#343434" stroke-width="1.6"><circle cx="1366.0" cy="689" r="12"/><path d="M1366.0 701 V737 M1341 711 H1391 M1366.0 737 L1349 765 M1366.0 737 L1383 765" fill="none"/></g>
+<text x="1366.0" y="786" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Administrator</text>
+<g fill="white" stroke="#343434" stroke-width="1.6"><circle cx="106.0" cy="893" r="12"/><path d="M106.0 905 V941 M81 915 H131 M106.0 941 L89 969 M106.0 941 L123 969" fill="none"/></g>
+<text x="106.0" y="990" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Time</text>
+<text x="106.0" y="1008" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">(Periodic Trigger)</text>
+<path d="M270 1045 H618 L630 1057 V1109 H270 Z M618 1045 V1057 H630" fill="white" stroke="#606060" stroke-width="1.2"/>
+<text x="450.0" y="1073.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">The IoT simulator runs inside MMS.</text>
+<text x="450.0" y="1091.0" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#343434">Time is only a periodic trigger.</text>
+</svg>

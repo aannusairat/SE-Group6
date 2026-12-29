@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="mms-maintenance-planning" name="Maintenance Planning">
+    <mxGraphModel dx="1300" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="boundary" value="Maintenance Management System (MMS) — Maintenance Planning" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#343434;strokeWidth=1.5;verticalAlign=top;spacingTop=14;fontFamily=Arial;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="235" y="22" width="1038" height="756" />
+        </mxCell>
+        <mxCell id="UC16" value="Submit &amp;amp; Track Own Requests" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="305" y="80" width="330" height="66" />
+        </mxCell>
+        <mxCell id="UC09" value="Review Maintenance Requests" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="305" y="220" width="330" height="66" />
+        </mxCell>
+        <mxCell id="UC10" value="Manage Preventive Schedules" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="305" y="350" width="330" height="66" />
+        </mxCell>
+        <mxCell id="UC11" value="View Preventive Activities" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="305" y="470" width="330" height="66" />
+        </mxCell>
+        <mxCell id="UC12" value="Create &amp;amp; Assign Work Order" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="305" y="600" width="330" height="66" />
+        </mxCell>
+        <mxCell id="D09" value="Record Rejection Reason" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="940" y="220" width="290" height="66" />
+        </mxCell>
+        <mxCell id="D01" value="Validate Source and Assignment" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="940" y="535" width="290" height="66" />
+        </mxCell>
+        <mxCell id="D02" value="Advance Preventive Due Date" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="940" y="680" width="290" height="66" />
+        </mxCell>
+        <mxCell id="Tech" value="Technician" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#343434;strokeWidth=1.6;fontFamily=Arial;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="87" y="65" width="52" height="92" />
+        </mxCell>
+        <mxCell id="Supervisor" value="Supervisor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#343434;strokeWidth=1.6;fontFamily=Arial;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="87" y="425" width="52" height="92" />
+        </mxCell>
+        <mxCell id="e0" value="" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.565;entryX=0;entryY=0.5;" edge="1" parent="1" source="Tech" target="UC16">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e1" value="" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.565;entryX=0;entryY=0.5;" edge="1" parent="1" source="Supervisor" target="UC09">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" value="" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.565;entryX=0;entryY=0.5;" edge="1" parent="1" source="Supervisor" target="UC10">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e3" value="" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.565;entryX=0;entryY=0.5;" edge="1" parent="1" source="Supervisor" target="UC11">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e4" value="" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.565;entryX=0;entryY=0.5;" edge="1" parent="1" source="Supervisor" target="UC12">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e5" value="«extend»&lt;br&gt;[Request rejected]" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="D09" target="UC09">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0" y="-13" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="«include»" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="UC12" target="D01">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0" y="-14" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="«extend»&lt;br&gt;[Preventive source]" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="D02" target="UC12">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
