@@ -1,6 +1,6 @@
-# MMS — Use Case Descriptions
+﻿# MMS — Use Case Descriptions
 
-The [overall diagram](../uml/Use%20Case%20Diagram/use_case_diagram.drawio) covers all 20 revised FRs. Two detailed views elaborate central workflows: [Maintenance Planning](../uml/Use%20Case%20Diagram/detailed_use_case_diagram.drawio) and [Execution and Monitoring](../uml/Use%20Case%20Diagram/maintenance_execution_use_case_diagram.drawio). UC and D identifiers are retained in Draw.io node IDs and in this document for traceability, but are deliberately hidden from diagram labels. The three human actors are Administrator, Supervisor and Technician, associated directly with their allowed use cases. Time (Periodic Trigger) represents the periodic trigger, not a user role or an external software system. FR-19 is shown as an internal periodic system behavior (UC19) triggered by Time; the IoT simulator runs inside MMS and is not initiated by viewing alerts. All protected human use cases require an active authenticated session and the appropriate role and resource access. Login itself is not a repeated include.
+The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers all 20 revised FRs. Two detailed views elaborate central workflows: [Maintenance Planning](../uml/Use%20Case%20Diagram/UCD02_maintenance_planning.drawio) and [Execution and Monitoring](../uml/Use%20Case%20Diagram/UCD03_maintenance_execution.drawio). UC and D identifiers are retained in Draw.io node IDs and in this document for traceability, but are deliberately hidden from diagram labels. The three human actors are Administrator, Supervisor and Technician, associated directly with their allowed use cases. Time (Periodic Trigger) represents the periodic trigger, not a user role or an external software system. FR-19 is shown as an internal periodic system behavior (UC19) triggered by Time; the IoT simulator runs inside MMS and is not initiated by viewing alerts. All protected human use cases require an active authenticated session and the appropriate role and resource access. Login itself is not a repeated include.
 
 ## UC01 — Log In
 
@@ -189,16 +189,14 @@ The [overall diagram](../uml/Use%20Case%20Diagram/use_case_diagram.drawio) cover
 
 Approval/rejection, starting versus viewing, administrative CRUD operations and report filters are alternative paths or steps rather than artificial includes. A still-pending request has no response time; zero downtime is represented when no downtime occurs. The eventual sequence/activity/class diagrams and tests must realize these flows. No execution or runtime validation is asserted here.
 
-## Planned behavioral diagrams
+## Behavioral diagrams
 
-Design only; these are proposed scenarios for subsequent modeling, not completed diagrams. Use the preconditions, success path and alternatives above for each scenario. Sequence messages will be reconciled against class operations and application services.
-
-| Scenario | Use case references | Sequence diagram | Activity diagram |
+| Scenario | Use cases | Sequence | Activity |
 |---|---|---|---|
-| Submit corrective request | UC16 | Technician submits request; validate registered equipment, persist Pending request | Corrective maintenance lifecycle (with UC09 and UC12) |
-| Review request and create corrective work order | UC09, UC12, D01, D09 | Supervisor approves/rejects; creates assigned order only from approved request | Corrective maintenance lifecycle |
-| Schedule and generate preventive work order | UC10, UC11, UC12, D01, D02 | Supervisor configures or selects schedule; creates order and advances next due date atomically | Preventive maintenance workflow |
-| Execute and review assigned work order | UC17, UC18, UC13, D03–D06 | Technician starts/completes; record details and optional parts/downtime; calculate cost; supervisor reviews | Work order execution workflow |
-| Simulated readings and alerts | UC19, D07, D08, UC15 | Internal periodic trigger, write reading, check threshold, conditional alert; authorized user views alerts | Sensor processing workflow (if necessary for clarity) |
+| Authentication | UC01, UC02 | [SD01](../uml/Sequence%20Diagram/SD01_authentication.drawio) | — |
+| Corrective maintenance | UC16, UC09, UC12 | [SD02](../uml/Sequence%20Diagram/SD02_corrective_maintenance.drawio) | [AD01](../uml/Activity%20Diagram/AD01_corrective_maintenance.drawio) |
+| Preventive maintenance | UC10, UC11, UC12 | [SD03](../uml/Sequence%20Diagram/SD03_preventive_maintenance.drawio) | [AD02](../uml/Activity%20Diagram/AD02_preventive_maintenance.drawio) |
+| Execute and review orders | UC17, UC18, UC13 | [SD04](../uml/Sequence%20Diagram/SD04_work_order_execution.drawio) | [AD03](../uml/Activity%20Diagram/AD03_work_order_execution.drawio) |
+| Internal IoT monitoring | UC19, UC15 | [SD05](../uml/Sequence%20Diagram/SD05_internal_iot_monitoring.drawio) | [AD04](../uml/Activity%20Diagram/AD04_internal_iot_monitoring.drawio) |
 
-Reuse existing representative diagrams where possible and update their paths when finalized; do not add one sequence per CRUD use case.
+These diagrams model the core behavior; CRUD and reporting remain covered by their existing use cases. Service and operation names are design-level and will be reconciled with the class diagram and implementation.

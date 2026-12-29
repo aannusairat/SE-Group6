@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1545" height="1311" viewBox="0 0 1545 1311"><rect width="100%" height="100%" fill="white"/>
+<text x="772.5" y="34.8" font-family="Arial,sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">SD05 – Internal IoT Monitoring</text>
+<text x="772.5" y="66.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Scheduler and worker are internal; monitoring is independent of simulation. No automatic request creation.</text>
+<rect x="18" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="110.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Internal Scheduler</text>
+<polyline points="110,177 110,1286" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="283" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="375.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Sensor Worker</text>
+<polyline points="375,177 375,1286" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="548" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="640.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Database</text>
+<polyline points="640,177 640,1286" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="813" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="905.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Monitoring Service</text>
+<polyline points="905,177 905,1286" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="1078" y="106" width="184" height="44" rx="0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="1170.0" y="132.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Web Application</text>
+<polyline points="1170,177 1170,1286" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<g stroke="#343434" stroke-width="1.5" fill="none"><circle cx="1435.0" cy="96" r="8"/><path d="M1435.0 104V130 M1415.0 112H1455.0 M1435.0 130L1418.0 149 M1435.0 130L1452.0 149"/></g>
+<text x="1435.0" y="167.92" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Admin / Supervisor</text>
+<polyline points="1435,177 1435,1286" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<rect x="22" y="189" width="1501" height="713" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="22" y="189" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="59.0" y="205.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">loop</text>
+<text x="33" y="234.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Each configured interval]</text>
+<polyline points="110,280 375,280" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M366.819308252926 283.7518372218629 L375 280 L366.819308252926 276.2481627781371" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="242.5" y="266.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Trigger simulation cycle</text>
+<polyline points="375,325 640,325" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 328.7518372218629 L640 325 L631.819308252926 321.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="311.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Read active registered sensors</text>
+<polyline points="640,370 375,370" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 366.2481627781371 L375 370 L383.180691747074 373.7518372218629" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="356.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Sensors and thresholds</text>
+<rect x="34" y="380" width="1477" height="510" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="34" y="380" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="71.0" y="396.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">loop</text>
+<text x="45" y="425.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[For each active sensor]</text>
+<polyline points="375,469 450,469 450,488 375,488" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M383.180691747074 484.2481627781371 L375 488 L383.180691747074 491.7518372218629 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="485.0" y="456.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Generate value and timestamp</text>
+<polyline points="375,547 450,547 450,566 375,566" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M383.180691747074 562.2481627781372 L375 566 L383.180691747074 569.7518372218628 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="485.0" y="519.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Evaluate configured</text>
+<text x="485.0" y="533.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">threshold</text>
+<rect x="46" y="576" width="1453" height="302" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="46" y="576" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="83.0" y="592.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">alt</text>
+<text x="57" y="621.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Threshold exceeded]</text>
+<polyline points="375,683 640,683" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 686.7518372218628 L640 683 L631.819308252926 679.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="654.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Atomically save reading and</text>
+<text x="507.5" y="668.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">linked alert</text>
+<polyline points="640,728 375,728" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 724.2481627781372 L375 728 L383.180691747074 731.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="714.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Commit result or rollback</text>
+<polyline points="46,750 1499,750" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="57" y="769.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Within threshold]</text>
+<polyline points="375,815 640,815" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M631.819308252926 818.7518372218628 L640 815 L631.819308252926 811.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="801.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Save reading only</text>
+<polyline points="640,860 375,860" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M383.180691747074 856.2481627781372 L375 860 L383.180691747074 863.7518372218628" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="507.5" y="846.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Commit result or rollback</text>
+<rect x="22" y="906" width="1501" height="350" fill="none" stroke="#646464" stroke-width="1.1"/>
+<rect x="22" y="906" width="74" height="24" fill="white" stroke="#646464"/>
+<text x="59.0" y="922.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#222">opt</text>
+<text x="33" y="951.42" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#222">[Authorized user views monitoring]</text>
+<polyline points="1435,997 1170,997" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M1178.180691747074 993.2481627781372 L1170 997 L1178.180691747074 1000.7518372218628 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="1302.5" y="983.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">View sensor readings and alerts</text>
+<polyline points="1170,1042 905,1042" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M913.180691747074 1038.2481627781372 L905 1042 L913.180691747074 1045.7518372218628 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1028.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">getReadingsAndAlerts()</text>
+<polyline points="905,1103 640,1103" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M648.180691747074 1099.2481627781372 L640 1103 L648.180691747074 1106.7518372218628 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1074.14" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Read linked equipment, readings</text>
+<text x="772.5" y="1088.7" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">and alerts</text>
+<polyline points="640,1148 905,1148" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M896.819308252926 1151.7518372218628 L905 1148 L896.819308252926 1144.2481627781372" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="772.5" y="1134.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Readings and alerts</text>
+<polyline points="905,1193 1170,1193" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1161.819308252926 1196.7518372218628 L1170 1193 L1161.819308252926 1189.2481627781372" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1037.5" y="1179.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Monitoring results</text>
+<polyline points="1170,1238 1435,1238" fill="none" stroke="#343434" stroke-width="1.25" stroke-dasharray="6 4"/>
+<path d="M1426.819308252926 1241.7518372218628 L1435 1238 L1426.819308252926 1234.2481627781372" fill="none" stroke="#343434" stroke-width="1.25"/>
+<text x="1302.5" y="1224.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Display readings and alerts</text>
+</svg>

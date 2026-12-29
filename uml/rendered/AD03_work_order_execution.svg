@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1560" viewBox="0 0 1060 1560"><rect width="100%" height="100%" fill="white"/>
+<text x="530.0" y="33.8" font-family="Arial,sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#222">AD03 – Work Order Execution &amp; Review</text>
+<text x="530.0" y="65.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">Completion is atomic; no downtime means zero; cost uses recorded unit prices. Supervisor review follows completion.</text>
+<polyline points="470.0,112 470.0,140" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 131.81930825292602 L470.0 140 L473.7518372218629 131.81930825292602 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,198 470.0,230" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 221.81930825292602 L470.0 230 L473.7518372218629 221.81930825292602 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,308 470.0,350" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 341.819308252926 L470.0 350 L473.7518372218629 341.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="535.0" y="326.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">[yes]</text>
+<polyline points="565.0,269.0 640,269 640,286.0 690.0,286.0" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M681.819308252926 289.7518372218629 L690.0 286.0 L681.819308252926 282.2481627781371 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="605.0" y="258.92" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">[no]</text>
+<polyline points="825.0,315 825.0,349" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M821.2481627781372 340.819308252926 L825.0 349 L828.7518372218628 340.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,408 470.0,440" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 431.819308252926 L470.0 440 L473.7518372218629 431.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,498 470.0,530" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 521.819308252926 L470.0 530 L473.7518372218629 521.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,608 470.0,680" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 671.819308252926 L470.0 680 L473.7518372218629 671.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="535.0" y="626.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">[no]</text>
+<polyline points="565.0,569.0 640,569 640,584.0 690.0,584.0" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M681.819308252926 587.7518372218628 L690.0 584.0 L681.819308252926 580.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="605.0" y="558.92" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">[yes]</text>
+<polyline points="825.0,613 825,694 484,694.0" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M492.180691747074 690.2481627781372 L484 694.0 L492.180691747074 697.7518372218628 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,708 470.0,770" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 761.819308252926 L470.0 770 L473.7518372218629 761.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,848 470.0,920" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 911.819308252926 L470.0 920 L473.7518372218629 911.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="535.0" y="866.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">[no]</text>
+<polyline points="565.0,809.0 640,809 640,829.0 690.0,829.0" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M681.819308252926 832.7518372218628 L690.0 829.0 L681.819308252926 825.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="605.0" y="798.92" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">[yes]</text>
+<polyline points="825.0,858 825,934 484,934.0" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M492.180691747074 930.2481627781372 L484 934.0 L492.180691747074 937.7518372218628 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,948 470.0,1010" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 1001.819308252926 L470.0 1010 L473.7518372218629 1001.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,1068 470.0,1100" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 1091.819308252926 L470.0 1100 L473.7518372218629 1091.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,1178 470.0,1220" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 1211.819308252926 L470.0 1220 L473.7518372218629 1211.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="535.0" y="1196.42" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">[yes]</text>
+<polyline points="565.0,1139.0 640,1139 640,1159.0 690.0,1159.0" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M681.819308252926 1162.7518372218628 L690.0 1159.0 L681.819308252926 1155.2481627781372 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<text x="605.0" y="1128.92" font-family="Arial,sans-serif" font-size="13" font-weight="normal" text-anchor="middle" fill="#222">[no]</text>
+<polyline points="825.0,1188 825.0,1220" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M821.2481627781372 1211.819308252926 L825.0 1220 L828.7518372218628 1211.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,1278 470.0,1310" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 1301.819308252926 L470.0 1310 L473.7518372218629 1301.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,1368 470.0,1400" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 1391.819308252926 L470.0 1400 L473.7518372218629 1391.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<polyline points="470.0,1458 470.0,1490" fill="none" stroke="#343434" stroke-width="1.25"/>
+<path d="M466.2481627781371 1481.819308252926 L470.0 1490 L473.7518372218629 1481.819308252926 Z" fill="#343434" stroke="#343434" stroke-width="1.25"/>
+<circle cx="470.0" cy="100.0" r="12.0" fill="#343434" stroke="#343434" stroke-width="1.5"/>
+<rect x="335.0" y="140" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="165.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Technician: view assigned orders</text>
+<text x="470.0" y="181.6" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">and select order to start</text>
+<polygon points="470.0,230 565.0,269.0 470.0,308 375.0,269.0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="265.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Assigned to user</text>
+<text x="470.0" y="281.6" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">and Assigned?</text>
+<rect x="690.0" y="257" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="825.0" y="290.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">MMS: deny start</text>
+<circle cx="825.0" cy="363.0" r="14.0" fill="#fff" stroke="#343434" stroke-width="1.5"/>
+<circle cx="825.0" cy="363.0" r="9.0" fill="#343434"/>
+<rect x="335.0" y="350" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="375.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">MMS: set InProgress</text>
+<text x="470.0" y="391.6" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">and record start time</text>
+<rect x="335.0" y="440" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="465.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Technician: enter maintenance</text>
+<text x="470.0" y="481.6" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">details and additional cost</text>
+<polygon points="470.0,530 565.0,569.0 470.0,608 375.0,569.0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="573.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Parts used?</text>
+<rect x="690.0" y="555" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="825.0" y="580.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Technician: enter parts</text>
+<text x="825.0" y="596.5999999999999" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">and quantities</text>
+<polygon points="470.0,680 484,694.0 470.0,708 456,694.0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<polygon points="470.0,770 565.0,809.0 470.0,848 375.0,809.0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="813.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Downtime occurred?</text>
+<rect x="690.0" y="800" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="825.0" y="825.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Technician: enter actual</text>
+<text x="825.0" y="841.5999999999999" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">downtime start and end</text>
+<polygon points="470.0,920 484,934.0 470.0,948 456,934.0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<rect x="335.0" y="1010" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="1043.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Technician: submit completion</text>
+<polygon points="470.0,1100 565.0,1139.0 470.0,1178 375.0,1139.0" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="1135.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Valid input, owner,</text>
+<text x="470.0" y="1151.6000000000001" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">status and stock?</text>
+<rect x="690.0" y="1130" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="825.0" y="1155.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">MMS: reject; preserve stock</text>
+<text x="825.0" y="1171.6000000000001" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">and order state</text>
+<circle cx="825.0" cy="1234.0" r="14.0" fill="#fff" stroke="#343434" stroke-width="1.5"/>
+<circle cx="825.0" cy="1234.0" r="9.0" fill="#343434"/>
+<rect x="335.0" y="1220" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="1245.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">MMS: atomically record usage,</text>
+<text x="470.0" y="1261.6000000000001" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">cost, downtime and Completed</text>
+<rect x="335.0" y="1310" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="1335.92" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Supervisor: monitor and review</text>
+<text x="470.0" y="1351.6000000000001" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">Completed order</text>
+<rect x="335.0" y="1400" width="270" height="58" rx="10" fill="#f5f6f7" stroke="#343434" stroke-width="1.3"/>
+<text x="470.0" y="1433.76" font-family="Arial,sans-serif" font-size="14" font-weight="normal" text-anchor="middle" fill="#222">MMS: set Reviewed</text>
+<circle cx="470.0" cy="1504.0" r="14.0" fill="#fff" stroke="#343434" stroke-width="1.5"/>
+<circle cx="470.0" cy="1504.0" r="9.0" fill="#343434"/>
+</svg>

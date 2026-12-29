@@ -1,4 +1,4 @@
-# Use Case Design
+﻿# Use Case Design
 
 - **Increment:** Requirements and UML revision (design checkpoint pending).
 - **Agent:** ChatGPT (OpenAI).
@@ -15,9 +15,9 @@
 
 ## Outputs and acceptance
 
-- [Overall](../uml/Use%20Case%20Diagram/use_case_diagram.drawio)
-- [Maintenance Planning](../uml/Use%20Case%20Diagram/detailed_use_case_diagram.drawio)
-- [Execution and Monitoring](../uml/Use%20Case%20Diagram/maintenance_execution_use_case_diagram.drawio)
+- [Overall](../uml/Use%20Case%20Diagram/UCD01_overall.drawio)
+- [Maintenance Planning](../uml/Use%20Case%20Diagram/UCD02_maintenance_planning.drawio)
+- [Execution and Monitoring](../uml/Use%20Case%20Diagram/UCD03_maintenance_execution.drawio)
 - [Use case descriptions](../docs/use_case_descriptions.md) and [traceability matrix](../docs/traceability_matrix.md).
 
 All 20 FRs must map to use cases, maintain consistent role permissions, and support the subsequent sequence and activity diagrams. Validate diagram sources and SVG previews before the design checkpoint.
