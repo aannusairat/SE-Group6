@@ -1,121 +1,74 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { ApiError, errorMessage } from './api'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Account } from './Account'
+import { Activity } from './Activity'
+import { errorMessage, type User } from './api'
 import { AuthProvider, useAuth } from './Auth'
-import { EmailField, Notice, PasswordField } from './Shared'
-import { Users } from './Users'
-import { Facility } from './Facility'
 import { Equipment } from './Equipment'
+import { Facility } from './Facility'
+import { Entry, Login } from './Login'
 import { Requests } from './Requests'
+import { RouterProvider, useRouter } from './router'
+import { destinationFor, landing, Shell } from './Shell'
+import { LinkButton } from './ui/Button'
+import { PageHeader } from './ui/Data'
+import { EmptyState, Notice, ToastProvider } from './ui/Feedback'
+import { Users } from './Users'
 
-function Login() {
-  const { signIn, notice } = useAuth()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    setBusy(true)
-    setError('')
-    try {
-      await signIn(String(fields.get('email')), String(fields.get('password')))
-    } catch (error) {
-      setError(error instanceof ApiError && error.status === 401
-        ? 'Invalid email or password.' : errorMessage(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return <main className="centered">
-    <section className="login-panel bg-white shadow-sm border rounded-4">
-      <div className="text-center mb-4">
-        <div className="brand">MMS</div>
-        Maintenance Management System
-      </div>
-      <h1 className="h3 fw-bold mb-4">Sign in</h1>
-      <Notice message={error || notice} success={!error && notice === 'You have signed out.'} />
-      <form onSubmit={submit}>
-        <fieldset disabled={busy}>
-          <EmailField login />
-          <PasswordField login />
-          <button className="btn btn-primary w-100" type="submit">{busy ? 'Signing in…' : 'Sign in'}</button>
-        </fieldset>
-      </form>
-      <a className="d-block mt-4 text-center" href="/status">System status</a>
-    </section>
-  </main>
+const pages: Partial<Record<string, () => ReactNode>> = {
+  equipment: Equipment, requests: Requests, users: Users, activity: Activity, facility: Facility, account: Account,
 }
 
-function Layout() {
-  const { user, signOut } = useAuth()
-  const [page, setPage] = useState(location.hash)
-  const [error, setError] = useState('')
+function Workspace({ user }: { user: User }) {
+  const { signOut } = useAuth()
+  const { path, leave } = useRouter()
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const home = landing[user.role]
+  const section = path[0]
+  const destination = destinationFor(user.role, section)
+  const Page = pages[section]
 
-  useEffect(() => {
-    function navigate() { setPage(location.hash) }
-    window.addEventListener('hashchange', navigate)
-    return () => window.removeEventListener('hashchange', navigate)
-  }, [])
+  useEffect(() => { document.title = (destination?.label ?? 'Page unavailable') + ' | MMS' }, [destination])
 
-  async function logout() {
+  // Sign-out ends the session, so unsaved forms ask first.
+  const end = () => leave(async () => {
     setBusy(true)
     setError('')
     try {
       await signOut()
       history.replaceState(null, '', '/')
-      setPage('')
     } catch (error) {
       setError(errorMessage(error))
-    } finally {
       setBusy(false)
     }
-  }
+  })
 
-  if (!user) return <Login />
-  const admin = user.role === 'Administrator'
-  const activePage = page || (admin ? '#users' : '#account')
-  const restricted = activePage === '#users' || activePage === '#facility'
-  const denied = restricted ? !admin : activePage === '#requests' && admin
+  return <Shell user={user} section={section} signOut={end} busy={busy}>
+    <Notice>{error && 'Sign-out failed. ' + error}</Notice>
+    {destination && Page ? <Page /> : <>
+      <PageHeader title={Page ? 'No access to this page' : 'Page not found'} />
+      <div className="list"><EmptyState title={Page ? 'You do not have access to this page.' : 'This page does not exist.'}
+        action={<LinkButton kind="primary" href={'#' + home}>{'Go to ' + destinationFor(user.role, home)!.label.toLowerCase()}</LinkButton>}>
+        {Page ? 'Your role is ' + user.role + '. Ask an administrator if you need this page.' : 'Check the address or use the navigation.'}
+      </EmptyState></div>
+    </>}
+  </Shell>
+}
 
-  return <div className="workspace">
-    <aside>
-      <div className="brand">MMS</div>
-      <nav aria-label="Main">
-        <a href="#account" aria-current={activePage === '#account' ? 'page' : undefined}>My account</a>
-        {admin && <a href="#users" aria-current={activePage === '#users' ? 'page' : undefined}>Users</a>}
-        {admin && <a href="#facility" aria-current={activePage === '#facility' ? 'page' : undefined}>Facility</a>}
-        <a href="#equipment" aria-current={activePage === '#equipment' ? 'page' : undefined}>Equipment</a>
-        {!admin && <a href="#requests" aria-current={activePage === '#requests' ? 'page' : undefined}>Requests</a>}
-      </nav>
-      <button type="button" className="btn sign-out" onClick={logout} disabled={busy}>
-        {busy ? 'Signing out…' : 'Sign out'}
-      </button>
-    </aside>
-    <main>
-      <Notice message={error} />
-      {denied ? <Notice message="You do not have access to this page." /> :
-        activePage === '#requests' ? <Requests technician={user.role === 'Technician'} /> :
-        activePage === '#users' ? <Users /> :
-        activePage === '#facility' ? <Facility /> :
-        activePage === '#equipment' ? <Equipment /> :
-        <>
-          <h1>My account</h1>
-          <dl className="account border rounded-3 p-4">
-            <dt>Full name</dt><dd>{user.fullName}</dd>
-            <dt>Email</dt><dd>{user.email}</dd>
-            <dt>Role</dt><dd className="mb-0">{user.role}</dd>
-          </dl>
-        </>}
-    </main>
-  </div>
+function Session() {
+  const { user } = useAuth()
+  useEffect(() => { if (!user) document.title = 'Sign in | MMS' }, [user])
+  // A new account starts with fresh lists, drafts and messages.
+  return user ? <ToastProvider key={user.userId}><RouterProvider home={landing[user.role]}>
+    <Workspace user={user} />
+  </RouterProvider></ToastProvider> : <Login />
 }
 
 export function App() {
-  if (location.protocol !== 'https:') return <main className="centered">
-    <Notice message="Sign in requires HTTPS." />
-    <a href="/status">System status</a>
-  </main>
-  return <AuthProvider><Layout /></AuthProvider>
+  if (location.protocol !== 'https:') return <Entry>
+    <h1>Secure connection needed</h1>
+    <Notice>Sign in requires HTTPS.</Notice>
+    <a href="/status">Check the system status</a>
+  </Entry>
+  return <AuthProvider><Session /></AuthProvider>
 }

@@ -94,7 +94,7 @@ The browser received live 200, 204, 401, 403 and 409 responses. Screenshots show
 
 `npm.cmd --prefix src/frontend audit --audit-level=low` found zero vulnerabilities. `dotnet list MMS.slnx package --vulnerable --include-transitive --no-restore` reported no vulnerable packages from the configured sources. These scans cover published advisories. The [independent review](refactoring_log.md) checked application behavior.
 
-## v0.2.0 final correction and prompt compliance
+## v0.2.0 final correction
 
 The [student-approved correction](../prompts/v0.2.0-authentication-review.md) extends BR-02. The same Windows environment produced 27 baseline passes. Both new protection cases initially returned 204 instead of 409. After the correction, `dotnet test MMS.slnx --no-build` passed **33 of 33** with zero skipped. The seven new cases replace one permissive case. `dotnet build MMS.slnx --no-restore` passed with zero warnings and errors. `npm.cmd --prefix src/frontend run build` passed. `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` reported no changes.
 
@@ -102,51 +102,9 @@ The [account tests](../tests/Mms.Api.Tests/AccountTests.cs) check rejected and p
 
 Playwright and local Chrome rechecked the affected flows over HTTPS at 360 × 850 and 1280 × 850. Keyboard actions triggered both conflicts and the specific alert. Cancel returned to the list, the duplicate-email alert remained distinct, and sign-out worked. No horizontal overflow or unexpected console errors appeared. The first script tried to activate Add user while the list was reloading. Waiting for the enabled button resolved the timeout. The earlier full role and health checks remain applicable.
 
-### Original prompt compliance matrix
-
-Each row covers the named items from the [original task](../prompts/v0.2.0-authentication-user-management.md). PASS denotes implementation or documented evidence. PARTIAL identifies a limit on verification. The earlier independent review covers the original increment. This correction received a focused diff and regression review.
-
-| Prompt item | Result | Evidence |
-|---|---|---|
-| Branch, released foundation and design baseline | PASS | feature/authentication-user-management at e12993e, design 66baca2 with approved BR-02 amendment |
-| Preparation, AGENTS, requirements, ERD, class diagrams, SD01, existing code | PASS | [AI record](ai_development_log.md) and [matrix](traceability_matrix.md) |
-| FR-01, FR-02, NFR-01–03, BR-02 and applicable cross-cutting checks | PASS | UC01, UC02, UC05, transaction, usability, validation, maintenance and setup evidence |
-| Skill discovery, four requested skills, systematic debugging | PASS | Initial skill record and test-host, validation and browser failure corrections |
-| Baseline before edits, focused review | PASS | 11 initial and 27 correction baseline passes. Reused prior evidence |
-| User persistence, EF migration, approved schema | PASS | AddUsers, six columns, unique index, checks and repeat upgrade. No Identity or session tables |
-| Administrator bootstrap and local configuration | PASS | [Setup](../README.md), first creation and repeat rejection with generated credentials |
-| Login, logout, current user | PASS | AuthController, AuthService and HTTP tests |
-| Administrator creation, update, assignment and deactivation | PASS | UsersController and AdministrationService, UC05 success and conflict tests |
-| Three roles and normalized unique emails | PASS | AllowedValues, normalized unique index and competing creates |
-| Password hashing | PASS | PasswordHasher, salt and stored hash verification |
-| Cookie authentication, server-side validation, expiration, revocation and replay | PASS | Live session and active account checks, 30-minute clock, replay after logout and deactivation |
-| Immediate role and account enforcement | PASS | Role, password and active-state tests, write-time actor recheck |
-| Authorization, validation, safe errors, CSRF and throttling | PASS | 401, 403, 400, 409, 429 and sanitized failure tests, both limits and capacity |
-| React, TypeScript, Bootstrap 5, responsive UI | PASS | Production build and two Chrome widths |
-| Login, authenticated layout, sidebar and role navigation | PASS | App and Auth, all three roles and denied navigation |
-| Administrator page, forms, deactivation and logout | PASS | Users and App, live create, edit, deactivate and sign-out scenarios |
-| Loading, success, validation, unauthorized and error states | PASS | Auth, Users and Notice, browser validation, conflict, denied access and retry paths |
-| Reusable components, client and authentication state | PASS | Shared, api and AuthProvider |
-| Scope and placeholder exclusion | PASS | Only account, navigation and Foundation health views |
-| Three tiers, SOLID, DRY, KISS, DI, separation and dependencies | PASS | Scoped services, typed DTOs, shared client and one development-only Node type dependency |
-| Backend enforcement and sensitive data protection | PASS | Protected routes, safe projections, generic failure tests and file inspection |
-| Foundation preservation and design approvals | PASS | All 11 original tests, health at /status, explicit BR-02 approval |
-| Automated login success and failure, logout, revocation, inactive and stale sessions | PASS | AccountTests and FoundationTests |
-| Automated hashing, duplicates, administrator management, unauthorized and forbidden operations, role changes | PASS | AccountTests, including both staff roles and competing administrator changes |
-| Automated CSRF, constraints, migration and Foundation regression | PASS | Real middleware, SQLite and 33 passing cases |
-| Browser widths, keyboard, roles, validation and connectivity | PASS | Earlier full Chrome runs and targeted conflict reruns |
-| Independent code and security review, fixes and refactoring | PASS | [Review log](refactoring_log.md), five corrected findings and regression checks |
-| Independent review of the final amendment | NOT VERIFIED | Reused the earlier review. The final guard was checked through tests and a focused diff |
-| README, AGENTS where necessary, security, testing, traceability, AI, plan and refactoring | PASS | Updated records. Existing AGENTS guidance applies |
-| CONTRIBUTING, setup, branching, modules, migrations, testing, AI, documentation, PRs, releases and shared conventions | PASS | [Team guide](../CONTRIBUTING.md) |
-| Task preservation | PASS | Both prompts saved |
-| Final results, skills, requirements, design, limits, findings, tests, documentation, blockers and proposed commit | PASS | Student handoff and linked records |
-| Efficiency, correctness and maintainability | PASS | Focused changes and reuse of reviewed evidence |
-| Git and release restrictions, student approval | PASS | Working tree only. Student approval pending |
+The [matrix](traceability_matrix.md#v020-account-evidence) links each requirement to its evidence. The final amendment was checked through tests and a focused diff, not a second independent review. The prompt compliance tables for v0.2.0 and v0.3.0 are in this file at tag `v0.4.0`.
 
 The correction checks cover application-managed accounts. Direct SQLite changes bypass the service. Sessions and limits remain local to one API process. The concurrency tests exercise competing requests without forcing an exact interleaving.
-
-The final inspection covered 42 changed and untracked files. The only password-literal match was the deliberately invalid short test input. Both CD02 files parsed as XML. The temporary browser script, database, certificate, private key and isolated dependencies were removed. The existing ignored localhost PEM contains only a public certificate. Git diff whitespace checks passed.
 
 ### v0.2.0 student manual smoke test
 
@@ -186,23 +144,6 @@ The Browser plugin was unavailable. Playwright 1.64.1 used local Chrome with an 
 - No page-level horizontal overflow or unexpected console errors appeared. The temporary database, browser script, certificate, key and dependencies were removed.
 
 For the equipment portion of NFR-04, five concurrent authenticated browser sessions each made 20 list requests with 50 stored records. All 100 responses contained 50 items. The 95th percentile including JSON parsing was **20.9 ms**. Full acceptance requires the later 200-request dataset and request list endpoint.
-
-### Prompt compliance
-
-| Scope | Result | Evidence |
-|---|---|---|
-| 1. Baseline and preparation | PASS | Branch, release, design, skills and 33 baseline tests |
-| 2. FR-03–05 and BR-01 | PASS | UC03, UC06, UC07 and [traceability](traceability_matrix.md) |
-| 3. Backend and migration | PASS | Six approved columns, single facility, unique tags, status checks and repeat upgrade |
-| 4. Security | PASS | Existing protected pipeline, administrator writes, live account checks and rejected extra fields |
-| 5. Shared UI | PASS | Responsive pages, role navigation, forms, status labels and feedback |
-| 6. Engineering | PASS | Existing tiers, DI, transactions, shared fixture and unchanged dependency set |
-| 7. Automated and browser acceptance | PASS | 43 cases and six role/viewport combinations |
-| NFR-04 full workload | PARTIAL | Equipment measured. Request workload deferred |
-| 8. Documentation | PASS | Prompt, setup, plan, matrix, security, testing and logs updated |
-| 9. Handoff | PASS | Working tree for student review. No Git writes or publication |
-| Student manual testing | PARTIAL | Four checks confirmed. Remaining scenarios deferred to v1.0.0. |
-| Final student approval | NOT VERIFIED | Pending student confirmation |
 
 ### v0.3.0 review corrections
 
@@ -313,4 +254,384 @@ The [student-requested refinement](../prompts/v0.4.0-maintenance-requests-ui-ref
 - Each width recorded seven decision POSTs, including the competing write and its conflicting attempt. Repeated Enter, cancellation, invalid input and refresh retries added zero writes.
 - Technicians had no decision controls. Administrators had no Requests link and received 403 on direct API access. Screenshots and page width checks showed no horizontal overflow.
 
-Browser verification covered Chrome. The previous NFR-04 list measurements remain applicable. Search, filtering and comprehensive redesign remain deferred to v1.0.0.
+Browser verification covered Chrome. The previous NFR-04 list measurements remain applicable. The original plan deferred redesign to v1.0.0. Batch 1 moves search, filters and redesign before v0.5.0.
+
+## Planned checks for later releases
+
+D07 and D08 define acceptance tests that do not exist yet. The [checklist](enhancement_checklist.md#approved-engineering-decisions) holds their rules.
+
+- **D07, v0.5.0.** Race reassignment against completion, deactivation, role changes and another supervisor. Assert one valid outcome, no stranded order, preserved work and exactly one event per committed handoff. Test cancellation, empty reasons, inactive targets and both terminal states. The former assignee is denied immediately.
+- **D08, v0.5.0 to v0.8.0.** Test both order sources with no shutdown, equal endpoints, a positive interval, missing endpoints and reversed timestamps. Use an order duration that differs from the downtime. Check separate report totals.
+
+## Batch 2 reliability and security
+
+Windows, .NET 10, EF Core 10.0.16, SQLite, Node 24.19.0 and local Chrome. The baseline at `0bb1382` passed 68 tests and both builds. Five new reproductions failed before correction. Four invisible labels returned 204 and cache pressure reopened a blocked account. The focused validation and authentication run passed 50 tests after correction.
+
+| Command | Final result |
+|---|---|
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build` | 83 passed, zero failed or skipped. VSTest reported a temporary-directory fallback. |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | No pending changes |
+| `git diff --check HEAD` | Passed. Git reported Windows line-ending conversion notices. |
+
+The [reliability tests](../tests/Mms.Api.Tests/ReliabilityTests.cs) cover Unicode, padded limits, account expiry, stale versions, competing edits, query validation, deterministic ties and executed SQL. The [request tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) cover ownership, role checks, CSRF, stale cycles, competing decisions, equivalent retries, different content, cross-user keys and concurrent duplicates. Direct duplicate insertion failed with SQLite extended error 2067. The existing account and equipment suites passed. A missing JSON body produced 415, so the missing-version test now sends an empty JSON object and checks 400.
+
+The generated migration initially requested SQLite table rebuilds. EF warned about nontransactional foreign-key toggling and Windows denied event logging. The revised migration uses inline checks on added columns. A fresh isolated database applied all five migrations and bootstrapped an administrator. The upgrade fixture migrated a populated v0.4.0 database twice and verified the original facility, users, equipment, pending request, owner and equipment IDs. Legacy submission ID remained NULL. Versions and cycle started at 1. Invalid zero values and broken foreign keys failed. The active development database was outside the test runs.
+
+### Batch 2 browser verification
+
+The Browser plugin and cached Playwright package were unavailable. Local Chrome used DevTools Protocol with isolated profiles and a temporary HTTPS Vite proxy at `https://127.0.0.1:5147/`. Windows blocked the standard certificate and key store. The temporary test host used ephemeral data protection and a loopback HTTP hop marked HTTPS behind the local TLS proxy. Production TLS configuration remains outside this browser check. Chrome required an unrestricted launch after its GPU subprocess failed in the sandbox.
+
+At 360 × 720 and 1280 × 800, checked page title, navigation, rendered content, screenshots, page width, console and overlay state. Both widths passed with no page-level overflow or unexpected application errors. Cancel retained the edited name and email. A conflicting facility edit disabled Save until a GET displayed the newer values and the administrator explicitly adopted that version. The draft survived. Equipment Details opened the edit form. A competing supervisor decision refreshed the saved approval and removed terminal controls.
+
+History loaded without equipment calls and reached page 2. A simulated equipment failure recovered through Retry. A lost response after a real commit reused the UUID and produced one matching row. Blocked and malformed storage left history accessible. A separate mobile run delayed the first response across navigation, dropped the second response and released the first. The second UUID survived and its retry returned the existing row. The first picker retry had blanked the page by passing a click event as the page number. The corrected callback passed both widths.
+
+### Batch 2 NFR-04
+
+**Passed.** The isolated workload used 50 equipment records, 200 pending requests, four supervisors and one technician in five independent browser contexts. The administrator seeded accounts and equipment and left the workload. The technician submitted all requests. Each user made 20 GETs per endpoint. After an initial overlap assertion failed, the harness synchronized start times and used each browser context’s time origin. All five calls overlapped in each of 40 batches. Timings include fetch and JSON parsing. Percentiles use nearest rank.
+
+| Endpoint | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 10.5 ms | 19.7 ms | 22.3 ms |
+| /api/requests | 100 | 100% | 8.3 ms | 14.2 ms | 42.6 ms |
+| Combined | 200 | 100% | 8.8 ms | 19.7 ms | 42.6 ms |
+
+Every response returned 200 and 50 unique records. A separate four-page traversal returned all 200 distinct request IDs. The threshold is 95% within three seconds. This measures local page latency. Other browsers, production deployment and student manual verification remain pending.
+
+## Batch 3 profiles, accounts and asset tags
+
+Run on 30 December 2026 on Windows, .NET 10, EF Core 10.0.16, SQLite, Node 24.19.0 and local Chrome. All runs used isolated synthetic databases. The active database and the earlier QA database kept their SHA-256 hashes.
+
+| Check | Result |
+|---|---|
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as two parallel filtered halves | 101 passed (28 + 73), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | No pending changes |
+| `git diff --check` | Passed |
+
+The count before the four approved removals was 98, excluding a temporary browser host that needed its own environment variable. Removing EmployeeId deleted one concurrency test and replaced one normalization test with a profile round trip. A new theory adds four cases that prove each removed field is rejected. 98 − 1 + 4 = 101. The first run of the new upgrade assertion failed four cases because the test composed a raw SQL query incorrectly. A single scalar query fixed the test.
+
+### Batch 3 migration
+
+- A fresh database applied all six migrations.
+- A populated v0.4.0 database with 40 users, 50 equipment and 200 requests upgraded with every row preserved. Foreign key and integrity checks passed. Unknown legacy dates stayed NULL and the schema matched a fresh install.
+- Downgrade to AddReliabilityControls, upgrade and a repeated update passed.
+- AddProfiles was corrected in place. It appeared in no commit, local ref or checked remote head, and the active database had not applied it. The earlier QA database holds the superseded version and must not be used with this build.
+- SQLite rebuilds tables with foreign keys switched off outside a transaction. An interruption can leave a partial upgrade. Follow the [backup and restore steps](../README.md#back-up-before-upgrading).
+
+### Batch 3 browser verification
+
+A script drove headless Chrome over HTTPS against the real API and Vite server at 1280 × 800 and 360 × 720. All 102 checks passed, including the two NFR-04 checks. They cover:
+
+- facility and user profile fields, validation messages and saved values
+- absence of the four removed fields
+- generated asset tags and the lost-response warning, with one saved record
+- My account, role navigation, denied pages and 403 responses
+- wrong, mismatched and successful password changes, and revocation of a second session
+- deactivation, reactivation and rejection of old sessions
+- page width on each visited screen and unexpected console errors
+
+This is automated evidence in one browser. It does not replace student testing.
+
+### Batch 3 NFR-04
+
+**Passed.** 50 equipment, 200 requests, four supervisors and one technician. Each user made 20 GETs per endpoint. All five calls overlapped in all 40 batches. Every response returned 200 and 50 unique records. The threshold is 95% within three seconds.
+
+| Endpoint | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 19.6 ms | 30.7 ms | 35.6 ms |
+| /api/requests | 100 | 100% | 16.5 ms | 41.7 ms | 47.7 ms |
+| Combined | 200 | 100% | 18.2 ms | 37.2 ms | 47.7 ms |
+
+### Batch 3 student manual testing
+
+| Area | Student-reported result |
+|---|---|
+| Facility profile | Passed before the approved removals. Recheck the corrected form. |
+| User profile | Creation completed. Remaining checks pending. |
+| Equipment profile and asset tags | Passed |
+| Deactivation and reactivation | Passed, 7/7 |
+
+Remaining checks on the corrected build:
+
+- [ ] MT-01 Facility shows name, location, description, contact email and phone only. Edit, save and reload.
+- [ ] MT-02 Facility rejects a blank name and an invalid contact email.
+- [ ] MT-03 Add and edit a user with phone and specialization. No employee ID or job title appears.
+- [ ] MT-04 A duplicate email is rejected and the draft stays.
+- [ ] MT-05 My account is read-only and correct for each role.
+- [ ] MT-06 A technician and a supervisor cannot open Users or Facility.
+- [ ] MT-07 A wrong current password and a mismatched confirmation show clear messages.
+- [ ] MT-08 A valid password change returns to sign-in. The old password fails and the new one works.
+- [ ] MT-09 A second browser signed in as the same user loses its session after the change.
+- [ ] MT-10 Repeat MT-01, MT-03 and MT-05 at 360 px width without sideways scrolling.
+- [ ] MT-11 Edit your own administrator account. No password field appears and the text points to My account. A profile change still saves.
+- [ ] MT-12 Reset another user's password. That user is signed out and can sign in with the new password only.
+
+## Final design corrections
+
+Run on 30 December 2026 in the Batch 3 environment with isolated synthetic databases. The active and earlier QA databases kept their SHA-256 hashes.
+
+| Check | Result |
+|---|---|
+| New tests before the fix | 1 failed, 6 passed. The own-account reset returned 204 instead of 400 |
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as two parallel filtered halves | 103 passed (28 + 75), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | No pending changes |
+| Targeted browser check at 1280 and 360 px | 30 of 30 passed |
+
+The two new tests raise the count from 101 to 103. They cover rejection with a new and the current password, rejection when combined with a role change, a stale version, an unchanged account and session, a normal own-profile edit, the My account change, and a reset by another administrator with revoked sessions.
+
+The browser check covers the hidden field, the direct API rejection, a reset of another user, the ended session, the My account change and page width. Its first run reported five failures. The script expected the wrong landing page and exceeded the login limit of five attempts per minute. After correcting the script, the run passed without application changes.
+
+The Batch 3 NFR-04 measurement was not repeated because the list endpoints did not change. D12, D13 and D14 are design decisions. Their migrations and the sensor command do not exist yet, so nothing was tested for them.
+
+## Batch 4 activity log and reopening
+
+Run on 30 December 2026 in the Batch 3 environment with isolated synthetic databases. The active and earlier QA databases kept their SHA-256 hashes.
+
+| Check | Result |
+|---|---|
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as three parallel filtered parts | 129 passed (26 + 28 + 75), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | No pending changes |
+| Batch 4 browser script at 1280 and 360 px, all three roles | 94 of 94 passed |
+| Batch 3 browser regression with NFR-04 | 102 of 102 passed |
+| `git diff --check` | Passed |
+
+All 103 earlier test cases still run. Five needed changes because the old decision columns are gone or the reopen route now exists. They read the decision from ACTIVITY_LOG, expect 400 for an empty reopen body and no longer insert invalid values into removed columns. ACTIVITY_LOG has its own constraint tests. The 26 new cases cover:
+
+- each event type, the actor and time, and absence of secrets
+- no event after stale, unauthorized, duplicate, invalid or replayed operations
+- rollback of nine kinds of change when the event cannot be saved
+- role limits at the API and inside the services, filters and paging
+- reopening rules, three review cycles, durations and competing supervisors
+- database constraints and the refusal to change or delete an event
+
+### Batch 4 migration
+
+- A fresh database applied all seven migrations.
+- A populated v0.4.0 database with 40 users, 50 equipment and 200 requests kept every row. 67 approvals and 67 rejections moved with the same reviewer, time and reason. Foreign key and integrity checks passed. The schema matched a fresh install.
+- Ten kinds of damaged legacy data each stopped the upgrade and left the database unchanged.
+- The process was killed after each of the 27 statements before the final commit. All 27 databases reopened unchanged and the 200 requests matched. In 23 cases an unfinished journal was on disk. A rerun of the upgrade then succeeded.
+- Downgrade restored the original columns and values when only cycle 1 decisions existed. It refused to run when other history would be lost.
+
+### Batch 4 browser verification
+
+The new script covers approval, reopening and rejection with history, required and blank reasons, cancellation, a lost response, a failed action from the details and the list, a stale second supervisor, technician history, denied pages and 403 responses, and every filter and state of the activity log.
+
+### Batch 4 NFR-04
+
+**Passed.** Same workload as Batch 3, with 150 of the 200 requests decided and 50 of those reopened. All five calls overlapped in all 40 batches.
+
+| Endpoint | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 12.0 ms | 27.8 ms | 79.2 ms |
+| /api/requests | 100 | 100% | 13.1 ms | 26.4 ms | 56.2 ms |
+| Combined | 200 | 100% | 12.7 ms | 27.8 ms | 79.2 ms |
+
+### Failures and corrections
+
+- Two new tests first failed because the response time could not be rebuilt by the test client. The history now also returns the start time of the cycle.
+- The first interruption script killed the upgrade only after it had committed, so it proved nothing. The statement-by-statement test above replaced it.
+- The browser script found that a fast click after Cancel could close the next dialog. Fixed and rerun.
+
+### Batch 4 student manual testing
+
+Pending. Use a new isolated database, because the Batch 3 QA database has the earlier schema. MT-01 to MT-12 also remain pending.
+
+- [ ] MT-13 As a supervisor, approve a request. Its history shows the decision, your name, the time and the response time.
+- [ ] MT-14 Reopen that request. A blank reason is refused. A valid reason returns it to Pending in review cycle 2 and keeps the first decision.
+- [ ] MT-15 Reject the reopened request. The history shows all three entries in order.
+- [ ] MT-16 As the technician who submitted it, read the history. No Approve, Reject or Reopen button appears.
+- [ ] MT-17 Open the same request as two supervisors. Decide in one window, then in the other. The second sees the latest state and saves nothing.
+- [ ] MT-18 As an administrator, change a user, the facility and an equipment record. Each change appears in the Activity log with your name.
+- [ ] MT-19 Filter the Activity log by type, person, target and date. Clear restores the full list.
+- [ ] MT-20 As a supervisor and as a technician, open `#activity`. Access is denied.
+- [ ] MT-21 Repeat MT-14 and MT-19 at 360 px width without sideways scrolling.
+
+## Batch 4 unchanged updates
+
+Run on 30 December 2026 in the same environment with isolated databases.
+
+| Check | Result |
+|---|---|
+| New tests before the fix | 1 failed, 4 passed. The unchanged save attempted a write |
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as three parallel filtered parts | 134 passed (31 + 28 + 75), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| Pending model changes | None. No migration was needed |
+| Batch 4 browser script, with six unchanged-save checks added | 100 of 100 passed |
+| Batch 3 browser regression with NFR-04 | 102 of 102 passed |
+| `git diff --check` | Passed |
+
+The five new tests cover:
+
+- identical data and data that differs only in spaces, email case or blank optional fields, with database triggers that reject any write
+- role, sign-in, CSRF, validation, stale version, duplicate email and own-password checks on unchanged data
+- each editable field of the three records, one version step and one event per change
+- password resets and role changes with unchanged details, including a reset to the same password
+- an unchanged save competing with a real edit
+
+`EachCatalogedChangeRecordsItsEventsWithoutSecrets` expected an event for an unchanged save. It now expects none.
+
+- [ ] MT-22 Save a user, the facility and an equipment record without changing anything. The save succeeds and the Activity log shows no new entry. Pending with the other manual checks.
+
+## Batch 5 interface redesign
+
+Run on 30 December 2026 in the same environment with isolated synthetic databases. The active and earlier QA databases kept their SHA-256 hashes.
+
+| Check | Result |
+|---|---|
+| Baseline before the redesign | 134 passed, zero failed or skipped |
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as two parallel filtered parts | 139 passed (36 + 103), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| Pending model changes | None. No migration was needed |
+| `npm.cmd audit` and `dotnet list package --vulnerable` | No known vulnerable packages. No package was added |
+| Browser workflows at 360, 390, 768, 1280 and 1920 px | 514 of 514 passed |
+| Accessibility scans with axe-core at 390, 768 and 1280 px | 102 scans, no violations |
+| Keyboard, zoom and motion | 354 tab stops visible and on screen. No sideways scrolling at 200% and 400% zoom with wider text spacing. No motion when the system asks for less |
+| Layout check of the main pages of each role at 360, 390, 768 and 1920 px | No overflow, clipped labels or console errors. An earlier run covered 1024 and 1280 px |
+| `git diff --check` | Passed |
+
+One earlier test changed. It now expects the location in each equipment row. The five new tests cover list totals, counts per role, access limits, literal search and the size limits of suggestions.
+
+### Batch 5 browser verification
+
+The script used all three roles and real API calls. It ran in Chrome.
+
+| Area | Checks |
+|---|---|
+| Navigation | Menus, starting pages, denied pages with 403, collapsed sidebar after reload, phone drawer, profile menu, both Sign Out controls |
+| Lists | Totals as filters, search, 10, 25 and 50 records, page numbers, Back and reload, empty results |
+| Equipment and users | Required fields, new and saved categories, duplicate email, deactivation, reactivation, last administrator message |
+| Saving | Unchanged saves, stale edits with both choices, unsaved changes on links, Back, sign-out and reload |
+| Requests | Submission, lost responses, retry without a duplicate, blocked storage, approval, rejection, reopening, conflicts and uncertain results |
+| Account | Wrong password, mismatch, change, ended session, new sign-in |
+| Failures | Loading, server error, lost connection, missing record, expired session |
+
+Some failures were simulated in the browser, such as lost responses, server errors, the last administrator refusal and an expired session. The server side of the refusals has its own automated tests.
+
+### Batch 5 NFR-04
+
+**Passed.** Four supervisors and one technician, 50 equipment and 200 requests, 150 of them decided and 50 reopened. Each user made 20 GETs per endpoint. All five calls overlapped in all 140 batches, and every response had the expected records and totals.
+
+| Endpoint | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment, 50 records | 100 | 100% | 5.2 ms | 15.1 ms | 36.3 ms |
+| /api/requests, 50 records | 100 | 100% | 5.3 ms | 22.3 ms | 68.6 ms |
+| /api/equipment, page 2 of 10 records | 100 | 100% | 6.8 ms | 17.1 ms | 19.8 ms |
+| /api/requests, page 2 of 10 records | 100 | 100% | 5.4 ms | 17.8 ms | 18.3 ms |
+| /api/equipment/summary | 100 | 100% | 5.8 ms | 20.8 ms | 28.1 ms |
+| /api/requests/summary | 100 | 100% | 6.2 ms | 23.2 ms | 24.1 ms |
+| /api/equipment/options | 100 | 100% | 10.5 ms | 31.6 ms | 42.4 ms |
+| Combined | 700 | 100% | 6.1 ms | 22.1 ms | 68.6 ms |
+
+### Batch 5 failures and corrections
+
+- On the old build, an unchanged facility save followed by a real save gave a false conflict (204, then 409). Both now save.
+- An error message that appeared while the user pressed Save moved the button and lost the click. Fixed.
+- After a refused save, the focus was lost. Fixed.
+- Tables were unreadable at 768 px. Rows now become cards when the list is narrow.
+- The phone menu had two close buttons. Fixed.
+- Independent review found 13 issues, five of them Medium. All are fixed. Eleven were checked in the browser. Two were corrected without reproducing them: the endless wait in the review script, and a competing edit in the moment of a status change. See the [refactoring log](refactoring_log.md#batch-5-interface-redesign).
+- Some runs stopped at the limit of 20 sign-in and password attempts per minute. The limit worked as designed. The script now spreads these checks.
+
+### Batch 5 limits
+
+- Only Chrome was used. Other browsers, real phones and screen readers were not tested.
+- Date fields follow the language of the browser, so their typing order can differ from the displayed dates.
+- Search ignores the case of English letters only. Accented letters such as É and é still differ.
+
+### Batch 5 final refinements
+
+Run on 30 December 2026 on new isolated databases, after the last code change.
+
+| Check | Result |
+|---|---|
+| New search test before the change | Failed as expected: "PUMP" found 0 of 2 records |
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as two parallel filtered parts | 140 passed (68 + 72), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `start.ps1 -Test`: clean install, new database, browser tests at five widths | 333 passed, 4 intended skips, zero failed, in 2.2 minutes |
+| Pending model changes | None |
+| `npm.cmd audit` in both packages, `dotnet list package --vulnerable` | No known vulnerable packages |
+| NFR-04 with three search calls added | Passed. 1,000 samples, all within 3 s, combined p95 21.0 ms |
+| `git diff --check` | Passed |
+
+- **Search.** The [API test](../tests/Mms.Api.Tests/ListSupportTests.cs) covers each searched field of the four lists in another letter case, Arabic, the literal characters `%` and `_`, `\` on equipment, filters, totals, a technician's own records and the 403 for the Activity log. The [browser test](../tests/browser/specs/search.spec.ts) repeats the letter-case check from each page.
+- **Performance.** The p95 of the three search calls was 15.0, 16.7 and 19.3 ms, in line with the lists without a search.
+- **Sign-in panel.** Inspected at 320, 360, 768, 1024, 1280 and 1920 px and in short windows of 740 × 360, 844 × 390 and 1280 × 560.
+- **Skipped tests.** The facility test runs in one project and covers all five widths itself, because MMS has a single facility record. The other four projects skip it.
+
+**Corrections.**
+
+- The first desktop run had 18 failures. All came from the new tests, such as ambiguous selectors and a wrong expected status code. MMS was correct.
+- That run also showed that the name of a search field included its clear button for screen readers. Fixed.
+- Gauge lines ran behind the text on portrait tablets and in short windows. The gauge now follows both the width and the height.
+- The sign-in fields touched the right edge between 720 and 767 px. Fixed.
+
+**Independent review.** The same read-only reviewer read the current code and confirmed that all 13 earlier findings are fixed, without regressions. For the refinements it reported no High or Medium finding and six Low ones. All six are corrected. In a closing check the reviewer confirmed them and reported three wording issues, corrected afterward. The reviewer read code and documents only and did not run the tests.
+
+| Finding | Correction |
+|---|---|
+| A browser test could fail when parallel tests wrote between its two reads | It repeats the comparison |
+| The picker test passed without the fix it covers | It now holds the response. It fails when the fix is removed |
+| The API search test missed the facility name and the name of the person | Both added |
+| `start.ps1 -Test` could take a test file for the data folder | Test arguments are a separate parameter |
+| The gauge rule for short windows started at 768 px instead of 720 px | Now 720 px |
+| The browser tests used 19 of 20 sign-in attempts | The password test runs at two widths, 15 attempts in total |
+
+### Browser check coverage
+
+The browser tests replace the earlier script. Its 514 counted single checks. The 333 counts whole tests, each with several checks. Every earlier workflow, all 102 accessibility scans and the 15 keyboard routes remain, and search tests were added. These checks are narrower than before:
+
+- The password change runs at 390 and 1280 px instead of five widths, because of the sign-in limit.
+- Page overflow is checked at the end of each test and in selected dialogs, not after every list load.
+- The separate layout check for clipped labels, listed above, was not stored in the repository.
+- The refused sign-in is simulated. The API tests cover the real refusal.
+- Three small checks were dropped: closing the phone menu from a link to the current page, the invalid address `requests/summary`, and a forced-colors screenshot.
+
+### Batch 5 final corrections
+
+Run on 30 December 2026 after the quality gate. No product code changed, so the backend tests, builds and full browser run were not repeated.
+
+| Check | Result |
+|---|---|
+| `start.ps1 -Test keyboard.spec` on a new isolated database | 35 passed: 3 sign-ins, 15 keyboard routes, 15 zoom checks and 2 motion tests |
+| `npm.cmd run check` in `tests/browser` | Passed |
+| CD02 source and export | All 86 cells match in text, style, geometry and connections. PNG preview inspected |
+| Local links and anchors in every Markdown file | No broken link, after the student removed the course PDF and its four references were corrected |
+| `git diff --check` | Passed |
+
+The motion test now covers the sign-in page, field errors, sidebar, confirmation dialog, details panel and phone menu. Each place must animate normally and stay still with reduced motion. The earlier version covered only the sign-in page. The full suite now holds one more test than the 333 above.
+
+### Batch 5 screenshots
+
+Synthetic data only. Taken again after the final refinements.
+
+| Desktop | Phone |
+|---|---|
+| [Sign in](screenshots/batch-5/sign-in.png) | [Requests](screenshots/batch-5/phone-requests.png) |
+| [Equipment list](screenshots/batch-5/equipment-list.png), [details](screenshots/batch-5/equipment-details.png), [form](screenshots/batch-5/equipment-form.png) | [Navigation](screenshots/batch-5/phone-navigation.png) |
+| [Requests at 1920 px](screenshots/batch-5/requests-list-1920.png), [request details](screenshots/batch-5/request-details.png) | [Submit a request](screenshots/batch-5/phone-submit.png) |
+| [Users](screenshots/batch-5/users-list.png), [activity details](screenshots/batch-5/activity-details.png), [account](screenshots/batch-5/account.png) | |
+
+### Batch 5 student manual testing
+
+Pending. Start with the [review script](../tests/README.md#review-the-interface). MT-01 to MT-22 also remain pending. Follow the new page layout where their wording differs.
+
+- [ ] MT-23 Sign in as each role. The starting page and menu match the role. Sign out once from the sidebar and once from the profile menu.
+- [ ] MT-24 On Equipment, click a total, search, change the page size and open page 2. Open a record and go back. The list is as you left it.
+- [ ] MT-25 Register equipment with a saved category and a new location. The next form suggests the new location.
+- [ ] MT-26 Edit a record, then click another menu item. MMS asks before discarding. Keep editing preserves your text.
+- [ ] MT-27 Save the facility without changes. MMS says so. Change one field and save. It succeeds without a conflict message.
+- [ ] MT-28 Open an activity entry with the keyboard only. Escape closes it and returns to the same row.
+- [ ] MT-29 Repeat MT-23 and MT-24 at 390 px, and submit, approve and reject a request there.
+- [ ] MT-30 Turn on reduced motion in Windows. Pages and dialogs appear without movement.
+- [ ] MT-31 Check that Arabic names and mixed text read correctly in lists and details.
+- [ ] MT-32 Search the same word in capital and small letters on Users, Equipment, Requests and Activity log. The results match.

@@ -1,0 +1,91 @@
+# MMS design system
+
+Industrial Precision is the approved visual direction. It covers every existing page and is the base for new modules. The code is in [src/frontend/src/ui](../src/frontend/src/ui/). It uses React, TypeScript and CSS, with no extra packages.
+
+## Principles
+
+- **Equipment labels are the signature.** Asset tags look like stamped plates. The sign-in page shows a gauge face. Everything else stays quiet.
+- **Data first.** Lists are compact. Numbers use figures of equal width. Details have their own page.
+- **Status is never color alone.** Every status has an icon and a word.
+- **Amber marks position.** It shows the current page, the selected total and the gauge needle on the sign-in page. It is not used for buttons or white text.
+- **Nothing is invented.** Every total comes from the API and follows the access rules of the user.
+
+## Tokens
+
+[tokens.css](../src/frontend/src/ui/tokens.css) defines all values. Components use role names such as `--action` or `--text-muted`, not raw colors.
+
+| Approved color | Value | Use |
+|---|---|---|
+| Deep Navy | `#172B3A` | Navigation and strong text |
+| Steel Blue | `#365B70` | Primary actions, links and focus |
+| Industrial Amber | `#C58B35` | Current position marks |
+| Soft Gray | `#F4F6F8` | Page background |
+| White | `#FFFFFF` | Surfaces |
+| Charcoal | `#263442` | Body text |
+
+Supporting colors add green, amber, red and gray inks for status. Text contrast is at least 4.5:1. Control borders and status marks are at least 3:1. Industrial Amber on white is 2.95:1, so status marks on white use the darker `#BD8426`.
+
+| Group | Rule |
+|---|---|
+| Type | Hanken Grotesk for the interface and the wordmark. Barlow Semi Condensed 600 only for asset tags and record IDs. Arabic uses the system font. |
+| Space | Steps of 4 px, `--s1` to `--s12` |
+| Shape | 3 px plates, 6 px controls, 10 px surfaces. Shadows only on floating layers. |
+| Targets | Controls are 38 px high, and 44 px on touch or small screens. Compact row actions on a desktop are 32 px. |
+| Motion | 140, 220 and 420 ms. All motion stops when the system asks for reduced motion. |
+
+Both fonts are stored in the repository with their Open Font License texts, so the browser contacts no other server.
+
+## Wordmark and sign-in panel
+
+The logo is the word MMS in Hanken Grotesk 750 with tight spacing. Use the `Wordmark` component. It takes the color of its surroundings: white on navy, navy on white. Add no symbol, outline or second color. The browser tab shows the same word in white on navy.
+
+The sign-in panel has three parts: the wordmark at the top, the product name with one sentence at the bottom, and a gauge face cut by the panel edge. The gauge is decoration and hidden from screen readers. Its needle settles once and stays still with reduced motion. On phones the panel becomes a short header without the sentence. The system status page uses the same panel.
+
+## Components
+
+| File | Contents |
+|---|---|
+| [Button](../src/frontend/src/ui/Button.tsx) | `Button`, `LinkButton`, `IconButton`. Kinds: primary, secondary, quiet, danger. `IconButton` always needs a label. |
+| [Data](../src/frontend/src/ui/Data.tsx) | `PageHeader`, `Panel`, `Facts`, `Metrics`, `SearchField`, `FilterSelect`, `DataTable`, `Pagination` |
+| [Dialog](../src/frontend/src/ui/Dialog.tsx) | `Dialog` as modal, side sheet or navigation drawer, and `ConfirmDialog` |
+| [Feedback](../src/frontend/src/ui/Feedback.tsx) | `Notice`, `EmptyState`, `LoadError`, `Skeleton`, `useToast` |
+| [Form](../src/frontend/src/ui/Form.tsx) | `useForm`, `TextField`, `SelectField`, `PasswordField`, `Combobox` |
+| [Format](../src/frontend/src/ui/Format.tsx) | `DateTime`, `CalendarDate`, `duration`, `UserText`, `AssetTag`, `RecordId`, `StatusBadge` |
+| [Icon](../src/frontend/src/ui/Icon.tsx) | One line icon set and the `Wordmark` |
+| [validate](../src/frontend/src/ui/validate.ts) | Field rules that mirror the server. The server decides. |
+
+| Page support | Contents |
+|---|---|
+| [router](../src/frontend/src/router.tsx) | Hash routes, list state in the address, unsaved changes guard |
+| [Shell](../src/frontend/src/Shell.tsx) | Sidebar, drawer, breadcrumb, profile menu and the role map |
+| [Pages](../src/frontend/src/Pages.tsx) | `usePage`, `useRecord`, `useCounts`, `ListPanel`, `ListBody`, `RecordPage` |
+| [Conflict](../src/frontend/src/Conflict.tsx) | Stale edits, and saving with a check for real changes |
+
+## Patterns
+
+**Lists.** Totals, toolbar, table, then pagination. The default is 10 records, with 25 and 50 as options. Page, size, search and filters stay in the address, so Back, reload and shared links keep them. Any filter change returns to page 1. When the list is narrower than 860 px, each row becomes a labeled card with the same data and actions.
+
+**Forms.** Errors appear beside the field when the user leaves it or submits. The first error gets the focus. Drafts stay after every failure. Leaving a changed form asks first, including Back, sign-out and closing the tab.
+
+**Saving.** A message confirms the result. If nothing changed, it says "No changes to save". If someone else saved first, the user compares both versions and chooses.
+
+**States.** Loading shows a skeleton. A failure explains the problem and offers a retry. An empty list says what belongs there. Refreshing keeps the current rows on screen.
+
+**Confirmation.** Decisions and account status changes ask first. Escape and Cancel change nothing, and the focus returns to where it was.
+
+**Formats.** Times are local, for example `30 Dec 2026, 15:42`, with the UTC value in the tooltip. Installation dates have no time zone. Missing values say "Not provided", "Not recorded" or "Never". Wrap text typed by users in `UserText`, so Arabic and English keep their own direction.
+
+## Add a module
+
+1. Add its section, label, icon, group and roles to `destinations` in [Shell](../src/frontend/src/Shell.tsx), and its page to `pages` in [App](../src/frontend/src/App.tsx). The server still enforces access.
+2. For a list, combine `useListState`, `usePage`, `ListPanel`, `ListBody`, `DataTable` and `Pagination`. [Users](../src/frontend/src/Users.tsx) is a full example.
+3. Return `totalCount` from the list route with `PageResult`. Add a summary route only if real totals help the user.
+4. For a form, combine `useForm`, `useUnsaved` and `saveRecord`. [Facility](../src/frontend/src/Facility.tsx) is the shortest example.
+5. Add new statuses to `statuses` in Format, with an icon and a word.
+6. Check the page at 360, 390, 768, 1280 and 1920 px, with the keyboard only and with reduced motion.
+
+## Technical notes
+
+- Only the base layer of Bootstrap 5 is loaded. The Bootstrap component styles are replaced by the components above.
+- Date fields use the browser control, so their typing order follows the browser language.
+- There is one light theme. A dark theme is not in the approved scope.

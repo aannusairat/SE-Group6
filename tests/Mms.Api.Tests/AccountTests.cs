@@ -46,7 +46,7 @@ public sealed class AccountTests : MmsApiTest
     [Fact]
     public void FullAccountLimiterRejectsUntrackedKeys()
     {
-        using var attempts = new LoginAttempts();
+        var attempts = new LoginAttempts(clock);
         for (var i = 0; i < 10000; i++)
             Assert.True(attempts.Allow($"staff{i}@example.invalid"));
         Assert.False(attempts.Allow("extra@example.invalid"));
@@ -61,7 +61,7 @@ public sealed class AccountTests : MmsApiTest
         var db = scope.ServiceProvider.GetRequiredService<MmsDbContext>();
         await db.Database.ExecuteSqlRawAsync(
             "CREATE TRIGGER fail_update BEFORE UPDATE ON USERS BEGIN SELECT RAISE(ABORT, 'private failure'); END");
-        using var response = await Write(admin, "users/1/deactivate");
+        using var response = await Write(admin, "users/1/deactivate", new { expectedVersion = 1 });
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("private failure", body);
@@ -96,8 +96,8 @@ public sealed class AccountTests : MmsApiTest
     }
 
     private Task<HttpResponseMessage> RemoveAdmin(HttpClient client, int id, bool demote) =>
-        demote ? Write(client, $"users/{id}", new { fullName = "Staff", email = StaffEmail, role = "Supervisor" }, HttpMethod.Put)
-            : Write(client, $"users/{id}/deactivate");
+        demote ? Write(client, $"users/{id}", new { fullName = "Staff", email = StaffEmail, role = "Supervisor", expectedVersion = 1 }, HttpMethod.Put)
+            : Write(client, $"users/{id}/deactivate", new { expectedVersion = 1 });
 
     [Theory]
     [InlineData(false)]
@@ -108,7 +108,7 @@ public sealed class AccountTests : MmsApiTest
         var id = await AddStaff("Administrator");
         using var other = Client();
         var cookie = await Login(other, StaffEmail);
-        using var first = await Write(admin, "users/1/deactivate");
+        using var first = await Write(admin, "users/1/deactivate", new { expectedVersion = 1 });
         Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
         using var denied = await RemoveAdmin(other, id, demote);
         Assert.Equal(HttpStatusCode.Conflict, denied.StatusCode);
@@ -143,12 +143,12 @@ public sealed class AccountTests : MmsApiTest
         using var other = Client();
         await Login(other, StaffEmail);
         var results = await Task.WhenAll(
-            firstDemotes ? Write(admin, "users/1", new { fullName = "Admin", email = AdminEmail, role = "Technician" }, HttpMethod.Put)
-                : Write(admin, "users/1/deactivate"),
+            firstDemotes ? Write(admin, "users/1", new { fullName = "Admin", email = AdminEmail, role = "Technician", expectedVersion = 1 }, HttpMethod.Put)
+                : Write(admin, "users/1/deactivate", new { expectedVersion = 1 }),
             RemoveAdmin(other, id, secondDemotes));
         Assert.Equal(new[] { HttpStatusCode.NoContent, HttpStatusCode.Conflict }, results.Select(r => r.StatusCode).Order());
         var remaining = results[0].StatusCode == HttpStatusCode.Conflict ? admin : other;
-        var users = await remaining.GetFromJsonAsync<UserResponse[]>("/api/users");
+        var users = (await remaining.GetFromJsonAsync<PageResult<UserResponse>>("/api/users"))!.Items;
         Assert.Single(users!, u => u.IsActive && u.Role == "Administrator");
         foreach (var result in results)
             result.Dispose();
@@ -194,8 +194,8 @@ public sealed class AccountTests : MmsApiTest
         await Login(staff, StaffEmail);
         Assert.Equal(HttpStatusCode.Forbidden, (await staff.GetAsync("/api/users")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Write(staff, "users", Account())).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await Write(staff, $"users/{id}", Account(role: "Administrator"), HttpMethod.Put)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await Write(staff, $"users/{id}/deactivate")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Write(staff, $"users/{id}", new { fullName = "Staff", email = StaffEmail, role = "Administrator", expectedVersion = 1 }, HttpMethod.Put)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Write(staff, $"users/{id}/deactivate", new { expectedVersion = 1 })).StatusCode);
     }
 
     [Fact]
@@ -204,8 +204,8 @@ public sealed class AccountTests : MmsApiTest
         await Login(admin);
         var id = await AddStaff();
         Assert.Equal(HttpStatusCode.Conflict, (await Write(admin, "users", Account(" STAFF@example.invalid "))).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await Write(admin, $"users/{id}", Account(AdminEmail), HttpMethod.Put)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await Write(admin, "users/999/deactivate")).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Write(admin, $"users/{id}", new { fullName = "Staff", email = AdminEmail, role = "Technician", expectedVersion = 1 }, HttpMethod.Put)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Write(admin, "users/999/deactivate", new { expectedVersion = 1 })).StatusCode);
         foreach (var invalid in new object[] {
             Account("bad@"), Account("\"a b\"@example.invalid"), Account(role: "0"), Account(role: "Manager"),
             new { fullName = " ", email = StaffEmail, role = "Supervisor", password },
@@ -218,7 +218,7 @@ public sealed class AccountTests : MmsApiTest
             Assert.DoesNotContain(password, await response.Content.ReadAsStringAsync());
         }
 
-        var changes = new { fullName = "Updated", email = " New@example.invalid ", role = "Technician" };
+        var changes = new { fullName = "Updated", email = " New@example.invalid ", role = "Technician", expectedVersion = 1 };
         Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, $"users/{id}", changes, HttpMethod.Put)).StatusCode);
         using var staff = Client();
         await Login(staff, "new@example.invalid");
@@ -237,22 +237,22 @@ public sealed class AccountTests : MmsApiTest
         using var other = Client();
         var first = await Login(staff, StaffEmail);
         var second = await Login(other, StaffEmail);
-        var promote = new { fullName = "Staff", email = StaffEmail, role = "Administrator" };
+        var promote = new { fullName = "Staff", email = StaffEmail, role = "Administrator", expectedVersion = 1 };
         Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, $"users/{id}", promote, HttpMethod.Put)).StatusCode);
         await RejectReplay(first);
         await RejectReplay(second);
         var third = await Login(staff, StaffEmail);
         Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/users")).StatusCode);
         var replacement = Guid.NewGuid().ToString();
-        var reset = new { fullName = "Staff", email = StaffEmail, role = "Administrator", password = replacement };
+        var reset = new { fullName = "Staff", email = StaffEmail, role = "Administrator", expectedVersion = 2, password = replacement };
         Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, $"users/{id}", reset, HttpMethod.Put)).StatusCode);
         await RejectReplay(third);
         var last = await Login(staff, StaffEmail, replacement);
-        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, $"users/{id}/deactivate")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, $"users/{id}/deactivate", new { expectedVersion = 3 })).StatusCode);
         await RejectReplay(last);
         using var denied = await Write(staff, "auth/login", new { email = StaffEmail, password = replacement });
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
-        var users = await admin.GetFromJsonAsync<UserResponse[]>("/api/users");
+        var users = (await admin.GetFromJsonAsync<PageResult<UserResponse>>("/api/users"))!.Items;
         Assert.False(users!.Single(u => u.UserId == id).IsActive);
     }
 
@@ -285,7 +285,7 @@ public sealed class AccountTests : MmsApiTest
         var id = await AddStaff();
         using var staff = Client();
         var newPassword = Guid.NewGuid().ToString();
-        var reset = new { fullName = "Staff", email = StaffEmail, role = "Technician", password = newPassword };
+        var reset = new { fullName = "Staff", email = StaffEmail, role = "Technician", expectedVersion = 1, password = newPassword };
         var signIn = Write(staff, "auth/login", new { email = StaffEmail, password });
         using var change = await Write(admin, $"users/{id}", reset, HttpMethod.Put);
         using var login = await signIn;

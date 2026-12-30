@@ -1,78 +1,111 @@
 using System.ComponentModel.DataAnnotations;
-using System.Globalization;
-using System.Text;
 using System.Text.Json.Serialization;
 using Mms.Api.Domain;
-using Mms.Api.Services;
 
 namespace Mms.Api.Dtos;
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class FacilityRequest
 {
-    [Required, MaxLength(100), RegularExpression(@"[^\p{Cc}]+")]
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int ExpectedVersion { get; init; }
+
+    [Required, VisibleLabel(150)]
     public required string Name { get; init; }
 
-    [Required, MaxLength(200), RegularExpression(@"[^\p{Cc}]+")]
+    [Required, VisibleLabel(200)]
     public required string Location { get; init; }
+
+    [OptionalLabel(2000, true)]
+    public string? Description { get; init; }
+
+    [AccountEmail]
+    public string? ContactEmail { get; init; }
+
+    [OptionalLabel(30)]
+    public string? ContactPhone { get; init; }
+
+    public FacilityProfile Changes() => new(Name, Location, Description, ContactEmail, ContactPhone);
 }
 
-public sealed record FacilityResponse(int FacilityId, string Name, string Location);
+public sealed record FacilityResponse(int FacilityId, string Name, string Location, int Version,
+    string? Description, string? ContactEmail, string? ContactPhone)
+{
+    public static FacilityResponse From(Facility f) =>
+        new(f.FacilityId, f.Name, f.Location, f.Version, f.Description, f.ContactEmail, f.ContactPhone);
+}
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class EquipmentRequest
 {
-    [Required, MaxLength(100), RegularExpression(@"[^\p{Cc}]+")]
+    [Required, VisibleLabel(150)]
     public required string Name { get; init; }
 
-    [MaxLength(2000), RegularExpression(@"[^\x00]*")]
+    [OptionalLabel(2000, true)]
     public string? Description { get; init; }
 
     [Required, AllowedValues("Operational", "UnderMaintenance", "OutOfService")]
     public required string Status { get; init; }
 
-    public EquipmentChanges Changes() => new(Name, Description, Enum.Parse<EquipmentStatus>(Status));
+    [OptionalLabel(100)]
+    public string? Category { get; init; }
+
+    [OptionalLabel(100)]
+    public string? Manufacturer { get; init; }
+
+    [OptionalLabel(100)]
+    public string? Model { get; init; }
+
+    [OptionalLabel(100)]
+    public string? SerialNumber { get; init; }
+
+    public DateOnly? InstallationDate { get; init; }
+
+    [OptionalLabel(200)]
+    public string? Location { get; init; }
+
+    public EquipmentProfile Changes() => new(Name, Description, Enum.Parse<EquipmentStatus>(Status),
+        Category, Manufacturer, Model, SerialNumber, InstallationDate, Location);
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed class RegisterEquipmentRequest : EquipmentRequest
+public sealed class UpdateEquipmentRequest : EquipmentRequest
 {
-    [Required, MaxLength(64), VisibleAssetTag]
-    public required string AssetTag { get; init; }
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int ExpectedVersion { get; init; }
 }
 
-public sealed class VisibleAssetTagAttribute : ValidationAttribute
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class RegisterEquipmentRequest : EquipmentRequest, IValidatableObject
 {
-    public override bool IsValid(object? value)
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (value is not string tag)
-            return false;
-
-        var hasBase = false;
-        foreach (var rune in tag.EnumerateRunes())
-        {
-            var category = Rune.GetUnicodeCategory(rune);
-            if (category is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.OtherNotAssigned
-                || IsInvisible(rune.Value))
-                return false;
-
-            // Combining marks are valid alongside a base, including Arabic diacritics.
-            if (!Rune.IsWhiteSpace(rune) && category is not (UnicodeCategory.NonSpacingMark
-                or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.EnclosingMark))
-                hasBase = true;
-        }
-        return hasBase;
+        if (string.IsNullOrWhiteSpace(Category) || string.IsNullOrWhiteSpace(Location))
+            yield return new ValidationResult("Category and location are required.");
     }
-
-    // Non-format characters that can render as blanks or silently alter adjacent glyphs.
-    private static bool IsInvisible(int codePoint) => codePoint is
-        0x034F or 0x115F or 0x1160 or 0x2800 or 0x3164 or 0xFFA0
-        or (>= 0x17B4 and <= 0x17B5) or (>= 0x180B and <= 0x180F)
-        or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF);
 }
 
-public sealed record EquipmentResponse(int EquipmentId, string AssetTag, string Name, string? Description, string Status)
+public sealed record EquipmentSummary(int EquipmentId, string AssetTag, string Name, string Status, int Version,
+    string? Location);
+
+public sealed record EquipmentCounts(int Total, int Operational, int UnderMaintenance, int OutOfService);
+
+public sealed record EquipmentOption(int EquipmentId, string AssetTag, string Name, string? Location);
+
+public sealed class SuggestionQuery
+{
+    [Required, AllowedValues("category", "location")]
+    public string Field { get; init; } = "";
+
+    [MaxLength(200)]
+    public string? Search { get; init; }
+}
+
+public sealed record EquipmentResponse(int EquipmentId, string AssetTag, string Name, string? Description, string Status, int Version,
+    string? Category, string? Manufacturer, string? Model, string? SerialNumber, DateOnly? InstallationDate,
+    string? Location, DateTime? RegisteredAt)
 {
     public static EquipmentResponse From(Equipment item) =>
-        new(item.EquipmentId, item.AssetTag, item.Name, item.Description, item.Status.ToString());
+        new(item.EquipmentId, item.AssetTag, item.Name, item.Description, item.Status.ToString(), item.Version,
+            item.Category, item.Manufacturer, item.Model, item.SerialNumber, item.InstallationDate, item.Location, item.RegisteredAt);
 }

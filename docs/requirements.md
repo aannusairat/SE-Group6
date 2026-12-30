@@ -25,14 +25,14 @@ Out of scope: multi-facility management, self-service account registration/passw
 
 ## 3. Functional Requirements
 
-All 20 requirements below are essential for the agreed semester scope. Related steps, validations and data constraints are specified in the business rules and use case descriptions rather than counted as separate capabilities.
+All 21 requirements below are essential for the agreed semester scope. Related steps, validations and data constraints are specified in the business rules and use case descriptions rather than counted as separate capabilities.
 
 ### 3.1 Authentication and User Management
 
 | ID | Requirement |
 |---|---|
-| FR-01 | The system shall allow active registered users to log in and log out. |
-| FR-02 | The system shall allow administrators to create, update, deactivate and assign roles to user accounts. |
+| FR-01 | The system shall allow active registered users to log in, log out and change their own password after verifying the current password. |
+| FR-02 | The system shall allow administrators to create, update, deactivate, reactivate and assign roles to user accounts. |
 
 ### 3.2 Facility and Equipment Management
 
@@ -47,13 +47,13 @@ All 20 requirements below are essential for the agreed semester scope. Related s
 | ID | Requirement |
 |---|---|
 | FR-06 | The system shall allow technicians to submit maintenance requests for registered equipment and track their own requests. |
-| FR-07 | The system shall allow supervisors to view submitted requests and approve or reject pending requests. |
+| FR-07 | The system shall allow supervisors to view submitted requests and approve or reject pending requests and reopen eligible decisions with confirmation and a reason. Owners and supervisors can read decision history. |
 
 ### 3.4 Work Order Management
 
 | ID | Requirement |
 |---|---|
-| FR-08 | The system shall allow supervisors to create, prioritize and assign work orders from approved maintenance requests or active preventive maintenance schedules. |
+| FR-08 | The system shall allow supervisors to create, prioritize, assign and control reassignment of work orders from approved maintenance requests or active preventive maintenance schedules. |
 | FR-09 | The system shall allow technicians to view, start and complete their assigned work orders while recording maintenance details and any downtime or additional repair costs. |
 | FR-10 | The system shall allow supervisors to monitor work order progress and review completed work orders. |
 
@@ -77,7 +77,7 @@ All 20 requirements below are essential for the agreed semester scope. Related s
 | ID | Requirement |
 |---|---|
 | FR-16 | The system shall maintain equipment maintenance history and allow authenticated users to view completed maintenance summaries. |
-| FR-17 | The system shall record and report maintenance request response time, equipment downtime and repair costs. |
+| FR-17 | The system shall record and report first response time, review-cycle durations, equipment downtime and repair costs. Downtime and repair costs shall be reported separately for corrective and preventive maintenance. |
 | FR-18 | The system shall provide administrators and supervisors with a maintenance dashboard and operational reports showing equipment status, pending requests, work order status, upcoming maintenance and sensor alerts. |
 
 ### 3.8 Internal IoT Monitoring
@@ -86,6 +86,14 @@ All 20 requirements below are essential for the agreed semester scope. Related s
 |---|---|
 | FR-19 | The system shall periodically generate and store simulated readings for registered equipment using an internal module, evaluate configured thresholds and generate alerts when thresholds are exceeded. |
 | FR-20 | The system shall allow administrators and supervisors to view sensor readings and generated alerts with the associated equipment and reading. |
+
+### 3.9 Approved extensions
+
+| ID | Requirement |
+|---|---|
+| FR-21 | The system shall retain lifetime activity history and enforce the access boundaries in BR-13. |
+
+FR-02–04 include the [profile definitions](data_model.md#profile-fields). Apply D10 limits after trimming and reject visually empty required values while preserving multilingual text. The [implementation checklist](enhancement_checklist.md) defines the approved presentation and acceptance criteria.
 
 ## 4. Non-Functional Requirements
 
@@ -97,8 +105,8 @@ The following are acceptance targets, not claims of completed tests. Performance
 | NFR-02 | Authorization | Backend operations shall enforce the role and resource restrictions in Section 2 and the business rules, regardless of UI visibility. | Positive and negative authorization tests |
 | NFR-03 | Security | Passwords shall be stored using a salted adaptive password hash, never as plaintext. | Code review and database inspection |
 | NFR-04 | Performance | At least 95% of standard equipment and request list calls shall complete within 3 seconds in a local test with 5 concurrent users, 50 equipment records and 200 requests. Record the environment and result. | API performance test |
-| NFR-05 | Reliability and Integrity | Related writes shall be atomic; concurrent updates shall preserve valid statuses, unique corrective order per request, unique preventive order per due occurrence, and nonnegative stock. | Database and concurrency integration tests |
-| NFR-06 | Usability | The core web screens shall remain usable at 360 px and 1280 px viewport widths, with role-appropriate navigation and no page-level horizontal overflow. | Responsive and role-based UI checks |
+| NFR-05 | Reliability and Integrity | Reject stale writes using application-managed versions. Scope submission identifiers to the authenticated technician. Related writes shall be atomic; concurrent updates shall preserve valid statuses, unique corrective order per request, unique preventive order per due occurrence, and nonnegative stock. | Database and concurrency integration tests |
+| NFR-06 | Usability | The core web screens shall remain usable at 360 px and 1280 px viewport widths, with role-appropriate navigation and no page-level horizontal overflow. Default to Equipment for administrators, Maintenance Requests for supervisors and My Maintenance Requests for technicians. Switch to Dashboard for administrators and supervisors and My Work Orders for technicians only when those screens are available. | Responsive and role-based UI checks |
 | NFR-07 | Validation | Invalid input shall be rejected by the backend, and important operations shall display clear success or error feedback. | Validation and scenario tests |
 | NFR-08 | Maintainability | Presentation, business logic and data access shall have distinct responsibilities, and automated tests shall cover the principal business rules. | Architecture review and test execution |
 | NFR-09 | Reproducibility | The repository shall document installation, database initialization, application startup and test commands sufficient to reproduce a local demonstration. | Clean setup verification |
@@ -107,21 +115,28 @@ The following are acceptance targets, not claims of completed tests. Performance
 
 | ID | Rule |
 |---|---|
-| BR-01 | Every equipment item belongs to the single registered facility and has a unique asset tag. Equipment status is Operational, UnderMaintenance or OutOfService. |
-| BR-02 | Each account has one of the three roles and a unique email. Inactive accounts cannot access protected operations. Historical references must not be lost when an account is deactivated. After initialization, at least one active Administrator must remain. Reject deactivation or demotion of the last active Administrator, including concurrent changes. |
-| BR-03 | A request starts as Pending. Only a supervisor can respond once, changing it to Approved or Rejected. Rejection requires a reason. Record submission and response timestamps; technicians can access only their own requests. |
+| BR-01 | The backend generates a unique immutable tag for new registrations and preserves legacy tags. Every equipment item belongs to the single registered facility and has a unique asset tag. Equipment status is Operational, UnderMaintenance or OutOfService. |
+| BR-02 | Each account has one of the three roles and a unique email. Inactive accounts cannot access protected operations. Historical references must not be lost when an account is deactivated. After initialization, at least one active Administrator must remain. Reject deactivation or demotion of the last active Administrator, including concurrent changes. Only administrators reactivate accounts. Reactivation and password changes require fresh login. Revoke all sessions after password changes. Administrators reset passwords only for other accounts. Every user changes their own password after verifying the current one. |
+| BR-03 | A request starts as Pending. Only a supervisor can approve or reject once per review cycle. Rejection requires a reason. A supervisor may reopen a rejection or an approval without an order after confirmation and a mandatory reason. Reopening starts a new Pending cycle. Preserve every decision, actor and UTC time atomically; technicians can access only their own requests. |
 | BR-04 | Each work order originates from exactly one source: an approved request or an active preventive schedule, never both. The equipment must match its source. An approved request may generate at most one order. |
-| BR-05 | A supervisor creates a work order with priority Low, Medium or High and assigns it to an active technician. Only the assigned technician may start it or complete it and record its maintenance details, parts and costs. |
+| BR-05 | A supervisor creates a work order with priority Low, Medium or High and assigns it to an active technician. Block deactivation or role changes that would strand open orders. Only supervisors may reassign Assigned or InProgress orders to a different active technician after confirmation and a mandatory reason. Preserve status, original start time and maintenance data. Atomically check the version and eligibility, replace the assignee and append the actor, UTC time, previous and new assignees and reason. Immediately deny the previous assignee further progress. Completed and Reviewed orders cannot be reassigned. Only the assigned technician may start it or complete it and record its maintenance details, parts and costs. |
 | BR-06 | Work orders follow Assigned → InProgress → Completed → Reviewed. Start and completion times are recorded by the system. Only the supervisor can review a completed order; completed/reviewed orders cannot be edited by technicians. |
 | BR-07 | Preventive schedules use a positive interval in days and a next due date. A supervisor may generate one preventive work order for the current scheduled due occurrence (including upcoming or overdue maintenance); successful creation advances the next due date by the interval in the same transaction. No automatic work order creation. |
 | BR-08 | Used part quantities must be positive and cannot exceed available stock. Record the unit price at usage; inventory deductions and usage records must be consistent and not repeated for the same operation. |
 | BR-09 | Completion requires maintenance details; additional repair cost and unit prices are nonnegative. Total cost equals the sum of historical unit price × quantity for used parts, plus additional repair cost. |
-| BR-10 | Completed work orders contribute to equipment maintenance history. Recorded corrective downtime is the difference between actual downtime end and start (both required when downtime occurred, with end not before start); no downtime is treated as zero. Request response time is response timestamp minus submission timestamp; pending requests have no response time. |
-| BR-11 | Each simulated reading belongs to a registered equipment sensor, has a value and timestamp, and is compared to that sensor's threshold. Exceeding the threshold generates an alert associated with that reading. The initial sensor configuration can be seeded; no external integration or automatic maintenance request is required. |
+| BR-10 | Completed work orders contribute to equipment maintenance history. For corrective and preventive work, actual equipment downtime equals shutdown end minus start. Require both timestamps when a shutdown occurs and reject end before start. No shutdown means zero downtime. Report each source separately and exclude work order duration from downtime calculations. First response time is the first decision timestamp minus submission time. It survives reopening. Each cycle measures from submission or reopening to its decision. An unanswered cycle has no duration. |
+| BR-11 | Each simulated reading belongs to a registered equipment sensor, has a value and timestamp, and is compared to that sensor's threshold. Exceeding the threshold generates an alert associated with that reading. The initial sensor configuration is registered by a one-time setup command against existing equipment; no external integration or automatic maintenance request is required. |
 | BR-12 | Technicians may view completed equipment maintenance summaries independently of ownership, but may not access other technicians' private requests or assigned-work details. Administrators and supervisors may view operational reports and sensor alerts; only supervisors make maintenance approval and assignment decisions. |
+| BR-13 | Retain append-only activity records for system lifetime. Only administrators read general audit events. Only supervisors and the owning technician read request decisions. Exclude credentials and secrets. Command-line creation of the first Administrator is exempt because no authenticated actor exists. Its evidence is the account creation time. |
+| BR-14 | A submission identifier is unique per technician. Identical retries return the original result. Reuse with different content is a conflict. |
+| BR-15 | Reject stale versions and review cycles. Check eligibility and write changes and history in one transaction. |
 
 ## 6. Design and Change Control
 
 The requirements guide the use case descriptions, interaction and behavior diagrams, domain class diagram, normalized database design, architecture, implementation and tests.
 
-This revision consolidates the original 39 FRs and 13 NFRs into 20 FRs and 9 NFRs. The previous IDs remain available in Git history. The design and implementation traceability, documentation and incremental plan must be reconciled with the revised IDs before the final design checkpoint is merged. See the associated agent task record for the ID migration map.
+The v0.4.0-design baseline consolidated the original 39 FRs and 13 NFRs into 20 FRs and 9 NFRs. Batch 1 adds FR-21 and BR-13 through BR-15. The previous IDs remain available in Git history. The design and implementation traceability, documentation and incremental plan must be reconciled with the revised IDs before the final design checkpoint is merged. See the associated agent task record for the ID migration map.
+
+The student approved D11 to D14 on 30 December 2026. They clarify BR-02, BR-11, BR-13 and FR-17 without removing a requirement. See the [decision record](enhancement_checklist.md#final-design-corrections).
+
+The student approved D15 and D16 on 30 December 2026. D15 sets spare part visibility for FR-13, FR-14 and BR-12. D16 clarifies the sensor setup in BR-11. Both apply to later releases. See the [decision record](enhancement_checklist.md#approved-decisions-for-later-releases).

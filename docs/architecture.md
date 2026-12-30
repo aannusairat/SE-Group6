@@ -12,6 +12,8 @@ The IoT simulator is entirely internal to the backend. An internal scheduler per
 
 ## 2. Architecture Views
 
+The [native export checklist](../uml/rendered/README.md) records the current diagram review status. The diagrams show the final design. Section 13 states what is implemented.
+
 | View | Diagram |
 |---|---|
 | C4 Level 1 – System Context | [Editable](../uml/Context%20Diagram/C4L1_context.drawio) · [SVG](../uml/rendered/C4L1_context.svg) |
@@ -26,10 +28,10 @@ The application API dispatches requests to the following service components, def
 
 | Component | Responsibility |
 |---|---|
-| AuthService | Login, logout, active sessions and authorization. |
+| AuthService | Login, logout, self-service password change, active sessions and authorization. |
 | AdministrationService | User accounts, roles, facility, equipment and spare part inventory. Account writes check BR-02 inside the SQLite transaction before deactivation or demotion. |
-| MaintenanceService | Request submission and review, preventive schedules, and manual corrective/preventive work order creation and assignment. |
-| WorkOrderService | Assigned work execution and review, downtime, part usage, costs and atomic completion. |
+| MaintenanceService | Idempotent submission, review and reopening, preventive schedules, and manual corrective/preventive work order creation and assignment. |
+| WorkOrderService | Active technician lookup, controlled reassignment, assigned work execution and review, downtime, part usage, costs and atomic completion. |
 | ReportingService | Equipment maintenance history, dashboard and operational reports. |
 | MonitoringService | Presents sensor readings and alerts to authorized users. |
 | InternalScheduler | Periodically invokes the internal sensor worker, independently of user requests. |
@@ -39,15 +41,15 @@ The API coordinates user-facing operations; the scheduler invokes the worker int
 
 ## 4. System Users
 
-- **Administrator:** Manages accounts, facility, equipment and inventory; views history, reports and monitoring.
-- **Supervisor:** Reviews requests, manages preventive schedules, creates and assigns orders, monitors work, reviews completed orders and views reports and monitoring.
+- **Administrator:** Manages accounts, facility, equipment and inventory; views administrative activity, history, reports and monitoring.
+- **Supervisor:** Reviews and reopens requests, manages preventive schedules, creates, assigns and reassigns orders, monitors work, reviews completed orders and views reports and monitoring.
 - **Technician:** Submits and tracks own requests, executes assigned work, records details, parts and costs, and views equipment and completed maintenance summaries.
 
 The [requirements](requirements.md) and [use cases](use_case_descriptions.md) define the exact access rules.
 
 ## 5. Data Management and Workflows
 
-The [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio), [ERD](../uml/ERD/erd_diagram.drawio) and [data model](data_model.md) define 12 persistent domain tables: users, facility, equipment, maintenance requests, preventive schedules, work orders, spare parts, work order spare parts, maintenance records, sensors, sensor readings and alerts. Session state is transient and is not a separate domain table.
+The [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio), [ERD](../uml/ERD/erd_diagram.drawio) and [data model](data_model.md) define 13 persistent domain tables: users, facility, equipment, maintenance requests, preventive schedules, work orders, spare parts, work order spare parts, maintenance records, sensors, sensor readings, alerts and ActivityLog. Session state is transient and is not a separate domain table.
 
 - Corrective work orders originate from an approved request and are assigned by a supervisor.
 - Preventive work orders are created manually by a supervisor, with the schedule's next due date advanced in the same transaction. The internal scheduler does not create work orders.
@@ -77,11 +79,97 @@ The design assumes one backend deployment with an internal simulation task and a
 
 Use xUnit for automated tests. The first request path is browser → GET /api/health → health service → EF Core → SQLite. It checks database readiness without returning facility data. Future FR-19 uses an in-process BackgroundService for the internal scheduler and scoped sensor worker. No scheduler runs at this stage.
 
-## 9. Baseline review
+## 9. Historical baseline review
 
 Reviewed all documentation, course instructions, 18 Draw.io sources and their SVG exports at v0.4.0-design. The C4 views, CD01, CD02, ERD and core workflows agree on the three tiers, transient sessions, manual preventive orders and internal simulation. No conflicting requirement blocks this increment.
 
 - The plan used superseded IDs and treated v0.4.0-design as request-only. The [plan](incremental_development_plan.md) now records actual tags and current mappings.
 - The README described one company. The approved boundary is one facility. CD01 marks asset tags read-only, so FR-04 updates apply to other equipment details and status.
-- BR-10 refers to corrective downtime. UC18, SD04 and the ERD allow optional downtime on a work order without a source restriction. Confirm preventive downtime reporting before implementing FR-17. No reporting decision is required here.
+- BR-10 refers to corrective downtime. UC18, SD04 and the ERD allow optional downtime on a work order without a source restriction. The historical question is resolved by D08 in section 11.
 - The course limits README sections and also requires reproducible execution. Keep setup under repository structure and link detailed evidence from the README. Student review, pull request and release tagging are separate steps.
+
+## 10. Approved Batch 1 design
+
+Keep the existing three tiers. Controllers validate explicit DTOs and expected versions. AuthService owns credential changes. AdministrationService owns profiles, activation and tag allocation. MaintenanceService owns request cycles and order creation. WorkOrderService owns reassignment and execution. Each service appends its own events through the same scoped EF context and transaction. General audit queries belong to AdministrationService. MaintenanceService projects owner-scoped decision history. ReportingService derives first and cycle durations. See [data model](data_model.md), [security](security.md) and [delivery order](enhancement_checklist.md).
+
+The approved design supersedes the baseline table count and review rules. The released v0.4.0 application uses four tables. The current branch adds the fifth, ACTIVITY_LOG. The in-process sensor worker and transient sessions retain their existing boundaries.
+
+## 11. Final design decisions
+
+D07 serializes reassignment with account eligibility checks and progress writes. D08 derives separate downtime measures from maintenance records and their source. D09 selects only available authorized landing screens. D10 aligns profile validation across all three tiers. These decisions resolve the historical questions in section 9. See [acceptance checks](enhancement_checklist.md#approved-engineering-decisions).
+
+## 12. Batch 2 implementation
+
+The [HTTP contracts](../src/backend/Dtos/Pagination.cs) accept `page` and `pageSize` with defaults of 1 and 50. Maximum page size is 100. The page bound prevents integer overflow in the offset. Responses contain `items`, `page`, `pageSize`, `hasNext` and, since Batch 5, `totalCount`. The query fetches one extra row to determine whether a next page exists. Requests apply ownership before filtering and paging. The UI loads one page at a time and fetches equipment details on demand.
+
+| List | Search | Filters | Order |
+|---|---|---|---|
+| Users | Full name or email | `role`, `isActive` | Full name, user ID |
+| Equipment | Name or tag | `status` | Asset tag, equipment ID |
+| Requests | Description, equipment name or tag, technician name | `status` | Request ID descending |
+
+Search uses a trimmed literal substring of up to 200 UTF-16 units and ignores the case of English letters. SQLite handles matching. Offset pages reflect the current data at each read. Concurrent inserts or edits can move records between pages. Existing asset-tag and owner/request indexes support equipment and technician queries. Supervisor ordering uses the request primary key. The current user workload uses a database sort with a bounded result.
+
+The [administration service](../src/backend/Services/AdministrationService.cs) and [maintenance service](../src/backend/Services/MaintenanceService.cs) use scoped EF queries. The [browser](../src/frontend/src/Pages.tsx) cancels obsolete reads and offers a separate retry on each list. Supervisor cards retain the description and decision details required by the existing quick review. The technician picker loads equipment independently of history.
+
+## 13. Final design corrections
+
+The student approved D11 to D14 on 30 December 2026. The [decision record](enhancement_checklist.md#final-design-corrections) lists them. The three tiers, 13 entities and service boundaries stay the same.
+
+| Topic | Implemented now | Final design |
+|---|---|---|
+| Tables | Five, including the first stage of ACTIVITY_LOG | 13, added in [stages](data_model.md#staged-schema-delivery) |
+| Own password | Blocked in user management and changed under My account | Same. ActivityLog records both |
+| Services | Auth, Administration and Maintenance | Adds WorkOrder, Reporting, Monitoring, scheduler and sensor worker |
+
+AuthService and AdministrationService both use the transient session store. AdministrationService revokes a user's sessions after a password reset, role change or deactivation.
+
+Two lookups are design contracts for later releases. Neither is implemented.
+
+| Operation | Release | Access and result |
+|---|---|---|
+| `listActiveTechnicians()` in WorkOrderService | v0.5.0 | Supervisors only. Returns the ID and full name of active technicians for assignment and reassignment. Excludes email, phone and other profile fields. The write transaction rechecks eligibility. Order creation and reassignment use one shared check. |
+| `listSpareParts(page)` in AdministrationService | v0.7.0 | Administrators read the full inventory. A technician with an InProgress order assigned to them reads part ID, name, description and available quantity to record usage, without prices. Supervisors read parts, quantities and prices (D15). Everyone else receives 403. |
+
+Lists of preventive activities, work orders, equipment history, readings and alerts take a page argument and follow the bounds in section 12.
+
+## 14. Batch 4 implementation
+
+[ActivityLog](../src/backend/Domain/ActivityLog.cs) is an append-only entity in the existing context. No new service, repository or package was added.
+
+- [AdministrationService](../src/backend/Services/AdministrationService.cs) saves the change, appends its events and commits both together. It also serves the administrator list.
+- `User`, `Facility` and `Equipment` normalize an update, compare it with the current values and report whether anything changed. The service saves and records an event only for a real change.
+- [MaintenanceService](../src/backend/Services/MaintenanceService.cs) uses one transition method for approval, rejection and reopening. It checks the supervisor, version, cycle and status under the SQLite writer.
+- [MaintenanceRequest](../src/backend/Domain/MaintenanceRequest.cs) keeps only the current status, version and cycle. Reviewer, response time and reason come from the decision event of the current cycle.
+
+| Route | Access | Behavior |
+|---|---|---|
+| GET /api/activity | Administrator | General events, newest first. Filters: `eventType`, `actor`, `search` for the target, `from` and exclusive `before` |
+| GET /api/requests/{id}/history | Supervisor, owning technician | Decisions and reopenings, oldest first, with the response time of each decided cycle |
+| POST /api/requests/{id}/reopen | Supervisor | Send `expectedVersion`, `expectedCycle`, `reason` and `confirmed: true` |
+
+Both lists use the page bounds in section 12. CD02 and SD02 now show the page argument on `decisionHistory`.
+
+First response is the cycle 1 decision minus the submission time. Later cycles start at their reopening. A pending cycle has no duration.
+
+## 15. Batch 5 implementation
+
+Batch 5 replaces the presentation layer and keeps the tiers, services, entities and schema. The [design system](design_system.md) describes the components and patterns. No package was added.
+
+The browser uses these additions, which leave every existing route and field unchanged:
+
+| Route | Access | Result |
+|---|---|---|
+| Every paged list | Same as before | Adds `totalCount` for the current filters |
+| GET /api/equipment | Signed in | Adds `location` to each row |
+| GET /api/equipment/summary | Signed in | Counts by status |
+| GET /api/equipment/options | Signed in | Paged names and tags for the equipment picker |
+| GET /api/equipment/suggestions | Administrator | Up to 20 saved categories or locations |
+| GET /api/users/summary | Administrator | Counts of all, active and inactive accounts |
+| GET /api/requests/summary | Supervisor, Technician | Counts by status. Technicians count only their own requests |
+
+- CD02 shows the counts, equipment options and suggestions in their services.
+- The total needs a second query only when more pages exist. The last page already shows it.
+- The API default stays at 50 records per page. The interface always sends 10, 25 or 50.
+- Every search ignores the case of English letters. [SearchPattern](../src/backend/Services/SearchPattern.cs) builds one escaped `LIKE` pattern for lists, options and suggestions. SQLite still distinguishes the case of accented letters, such as É and é. Arabic has no letter case.
+- Totals and rows are separate reads, so a change between them can show for a moment.

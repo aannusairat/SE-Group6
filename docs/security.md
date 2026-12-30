@@ -12,7 +12,7 @@ The [API host](../src/backend/Program.cs) requires authentication by default. An
 | Access | Each protected request checks the live session and current active account and role. The administrator policy covers the entire users controller. Writes recheck the actor in the SQLite transaction. The API returns 401 for missing or stale sessions and 403 for insufficient roles. |
 | Concurrency | Login verifies the password before acquiring the SQLite writer and rechecks the account inside the transaction. A process-local gate prevents session checks from observing the gap between commit and revocation. Failed writes preserve existing sessions. |
 | Browser | Both `__Host-MMS` and `__Host-MMS-CSRF` use Secure, HttpOnly, SameSite=Strict, path / and host-only scope. The browser uses same-origin HTTPS. Vite verifies the API certificate. HTTP development serves the health demonstration only. |
-| Limits | Login allows 20 requests per remote IP and five validated attempts per normalized email per minute. A full account counter cache rejects new keys. Health allows 60 requests per IP per minute. Exceeding a limit returns 429. |
+| Limits | Login allows 20 requests per remote IP and five validated attempts per normalized email per minute. A full account counter store rejects new keys. Health allows 60 requests per IP per minute. Exceeding a limit returns 429. |
 | Disclosure | DTOs expose account ID, name, email, role and active state. Validation and unexpected failures use safe problem details. Keep request bodies, cookies, credentials and keys out of logs and version control. |
 
 The [test evidence](testing.md) includes HTTP replay, negative authorization, migration constraints and browser checks. The [review](refactoring_log.md) records corrections.
@@ -58,3 +58,73 @@ The [controller](../src/backend/Controllers/MaintenanceRequestsController.cs) ap
 [Verification](testing.md#v040-maintenance-requests) covers overposting, forbidden roles, inactive sessions, direct IDs, invalid tokens and concurrent decisions.
 
 The [domain](../src/backend/Domain/MaintenanceRequest.cs) validates required text for both commands. SQLite `length(trim(...))` counts Unicode code points up to the first NUL, and default `trim` removes ordinary spaces. Direct writes can therefore store tabs alone, invisible text or more than 2,000 UTF-16 units. Restrict database writes to the application. The [review page](../src/frontend/src/Requests.tsx) disables decisions after an uncertain response until an authoritative GET succeeds. Retry refresh issues only a GET.
+
+## Approved enhancement controls
+
+The preceding sections describe the released baseline. Batches 2 to 4 implement the controls below, except the work order rules planned for v0.5.0. They follow [BR-13–15](requirements.md#5-business-rules) and the [ActivityLog contract](data_model.md#activitylog).
+
+- Administrator-only activation preserves identity, role and history. Never restore old sessions. Recheck the last active administrator and open assignments inside the write transaction. Reject client-supplied activation flags on ordinary profile edits.
+- Self-change uses the authenticated principal, current-password verification, the existing 12–128 character policy, CSRF and bounded attempts. Recheck the credential and version inside the transaction. Commit the hash and event before revoking every session under the existing session gate. Apply the same revocation to administrator resets. Never log passwords, hashes, tokens, cookies, secrets or raw request bodies.
+- Expose general activity only to administrators. Return event ID, type, actor display name, UTC time and authorized target identifiers. Exclude request events. Supervisors see request history and technicians see only their own. Return cycle, action, actor display name, time and reason. Apply ownership before filtering or paging. Use 404 for foreign request IDs and 403 for excluded roles. Preserve no-store and React text escaping.
+- Reject stale mutations with typed 409 responses. Reopening and order creation check the same request version and cycle. Deny an old assignee access after reassignment. Batch 2 implements the account counter and IP protection described below.
+
+## D07–D10 safeguards
+
+Require supervisor authority, confirmation, a visible reason, an expected order version and a different active technician. Check account changes under the same SQLite writer. Reject terminal orders and stale commands. Preserve the original start time and maintenance data. The previous assignee immediately loses progress access. Expose the reassignment event only through the administrator projection, including both assignees and reason.
+
+Landing pages do not grant permissions. Validate profile fields server-side using the [D10 rules](data_model.md#profile-fields). Preserve the existing authorization roles.
+
+## Batch 2 controls
+
+The [account limiter](../src/backend/Services/LoginAttempts.cs) serializes access to a dictionary and expiry queue. Each normalized email occupies one entry in each structure for a fixed minute measured by a monotonic clock. At 10,000 live entries new keys receive 429 until space opens. Existing windows retain their five-attempt limit. The separate 20-per-IP limit remains in the API host. The store is process-local. A restart resets counters and sessions. Capacity pressure can temporarily deny legitimate new identities.
+
+The [visible text validator](../src/backend/Domain/VisibleText.cs) checks trimmed UTF-16 lengths and requires a visible base. It preserves legitimate marks and joiners with visible content. Names and locations reject controls. Request descriptions and rejection reasons allow tabs and line breaks. Asset tags retain their stricter identifier rules. Password validation stays separate.
+
+The [account projection](../src/backend/Services/AdministrationService.cs) selects public fields and the version. Session validation projects active identity fields. The login path retrieves the hash for credential verification. Account detail reads require Administrator access. Request ownership precedes search, status filtering and paging.
+
+Updates and deactivation require `expectedVersion`. Reviews also require `expectedCycle`. The service rechecks the active actor and expected state under the SQLite writer. EF includes the original concurrency tokens in the update predicate. Stale writes return 409 with `urn:mms:stale-version`. The browser requires a fresh read and explicit user action before writing again. Review conflicts and uncertain decisions trigger a GET.
+
+Technician submissions require `submissionId`, `equipmentId` and `description`. The authenticated technician scopes the key. New and equivalent replay responses return 200 with `requestId`. Different validated content under the same owner and key returns 409 with `urn:mms:submission-conflict`. The browser retains the pending UUID and a SHA-256 fingerprint of the payload in per-user tab session storage. The server compares the original equipment and trimmed description. The fingerprint is solely a client-side retry check. Closing the tab can remove recovery information. A blocked or unreadable store prevents unsafe submission while history remains available.
+
+## Batch 3 controls
+
+Activation and self-service password change above are now implemented. [Batch 4](#batch-4-controls) records their events. Release both batches together.
+
+- **Password change.** [AuthService](../src/backend/Services/AuthService.cs) derives the user from the session, checks the expected version, verifies the current password and hashes the replacement. It then rechecks the session, version and stored hash inside the transaction. Commit and revocation of every session share one gate. The route allows five attempts per user per minute and shares the 20-per-IP limit with login.
+- **Reactivation.** Administrators restore the same account ID. Existing sessions stay invalid and the user signs in again.
+- **Profiles.** Phone and specialization grant nothing. Only Role reaches authorization. Write contracts reject unknown members, including `employeeId`, `jobTitle`, `facilityType`, `address` and `assetTag`.
+- **Asset tags.** The server allocates tags under the SQLite writer. A lost registration response warns the administrator to check the list before retrying. The server has no registration idempotency key, so ignoring the warning can create a second record.
+
+- **Own password (D11).** `PUT /api/users/{id}` rejects a password for the signed-in administrator's own account with 400 and `urn:mms:own-password`. The check compares the authenticated ID with the target inside the write transaction, after the version check and before any change. The form hides the field. A borrowed administrator session can no longer replace that account's password through this route. My account still requires the current password.
+- **Resets for other accounts.** An administrator can reset any other account, including another administrator. The reset checks the version and revokes every session of the target.
+
+**Remaining limit.** An administrator can create or use a second administrator account to reset the first. This follows from full administrator authority. ActivityLog records these actions.
+
+## Final design security decisions
+
+- **Bootstrap (D13).** The first Administrator comes from a local command without an authenticated actor. It writes no activity event. CreatedAt is the evidence.
+- **Audit stages (D12).** The v0.5.0 rebuild of ACTIVITY_LOG must preserve every record and keep restricted foreign keys, typed targets and append-only writes.
+- **Planned lookups.** `listActiveTechnicians()` returns ID and name to supervisors only. `listSpareParts(page)` gives supervisors read access including prices. Technicians see details and available quantities without prices, and only while they hold an InProgress order (D15). Enforce this in the backend. See the [contracts](architecture.md#13-final-design-corrections).
+
+## Batch 4 controls
+
+- **Atomic audit.** A sensitive change and its events share one transaction. If the event cannot be saved, the change is rolled back and sessions stay as they were. Rejected, stale and unauthorized requests record nothing.
+- **Unchanged updates.** The role, CSRF, validation, version, duplicate email, last administrator and own-password checks run first. Only then does an update with the same normalized data return without a write or event. A password reset always replaces the hash, records an event and ends the sessions of the user, even if the password is the same.
+- **Append-only.** No route updates or deletes an event. The application refuses to save a changed or deleted event. This guards normal application saves only. It is not database-level protection, so bulk commands and direct file access could bypass it. The application uses neither for events.
+- **Content.** An event holds the actor, UTC time, type, target, and the cycle and reason for request decisions. It holds no password, hash, email, token or changed values.
+- **General log.** Only administrators can read it. The controller and the service both check the role. Request decisions are excluded.
+- **Decision history.** Supervisors read any request. Technicians read their own and receive 404 for others. Administrators receive 403.
+- **Reopening.** Requires an active supervisor, CSRF token, current version and cycle, visible reason and `confirmed: true`. A direct change between Approved and Rejected is impossible. A pending request returns 409 with `urn:mms:request-pending`. An action dated before the last recorded event returns 409 with `urn:mms:server-clock`.
+- **Uncertain results.** After a conflict or lost response the browser reads the saved request before allowing another action. It never repeats the write by itself. If nothing was saved, the dialog returns with the typed reason and the user decides.
+
+**Remaining limits.** Reasons are free text, so a supervisor could type personal data. The log grows for the life of the system. The linked-order check cannot exist until v0.5.0 adds work orders and is a [mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050).
+
+## Batch 5 controls
+
+- **New reads.** Each summary, option and suggestion route checks the session and role in the controller, like the existing lists. The service also limits a technician's totals to their own requests. Administrators receive 403 for request totals. Suggestions are for administrators, because only they edit equipment.
+- **Exposure.** Location was already visible to every signed-in user in the equipment details. The picker returns the ID, tag, name and location only.
+- **Search input.** Limits match the existing lists. Search ignores the case of English letters. Role and ownership limits apply before it. The `%`, `_` and escape characters are matched literally.
+- **Navigation.** The interface hides pages by role for clarity only. The API still refuses direct access.
+- **Browser storage.** Local storage holds one layout preference, the collapsed sidebar. Session storage keeps the submission recovery entry described in Batch 2. No account data or token is stored.
+- **Fonts.** They are served by MMS. The browser contacts no other server.
+- **Review data.** The [review script](../tests/README.md#review-the-interface) refuses folders inside the repository, creates its own database and writes a random local password outside Git. The [browser tests](../tests/README.md#run-the-browser-tests) read that password from the environment. Their session files are ignored by Git.

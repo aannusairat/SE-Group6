@@ -17,6 +17,83 @@ namespace Mms.Api.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("Mms.Api.Domain.ActivityLog", b =>
+                {
+                    b.Property<int>("ActivityId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("activity_id");
+
+                    b.Property<int>("ActorId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("actor_id");
+
+                    b.Property<int?>("EquipmentId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("equipment_id");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("event_type");
+
+                    b.Property<int?>("FacilityId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("facility_id");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("reason");
+
+                    b.Property<int?>("RequestId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("request_id");
+
+                    b.Property<int?>("ReviewCycle")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("review_cycle");
+
+                    b.Property<int?>("TargetUserId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("target_user_id");
+
+                    b.HasKey("ActivityId");
+
+                    b.HasIndex("ActorId", "OccurredAt");
+
+                    b.HasIndex("EquipmentId", "ActivityId");
+
+                    b.HasIndex("FacilityId", "ActivityId");
+
+                    b.HasIndex("OccurredAt", "ActivityId");
+
+                    b.HasIndex("RequestId", "ActivityId");
+
+                    b.HasIndex("TargetUserId", "ActivityId");
+
+                    b.HasIndex(new[] { "RequestId", "ReviewCycle" }, "UX_ACTIVITY_LOG_decision")
+                        .IsUnique()
+                        .HasFilter("event_type IN ('RequestApproved', 'RequestRejected')");
+
+                    b.HasIndex(new[] { "RequestId", "ReviewCycle" }, "UX_ACTIVITY_LOG_reopening")
+                        .IsUnique()
+                        .HasFilter("event_type = 'RequestReopened'");
+
+                    b.ToTable("ACTIVITY_LOG", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ACTIVITY_Cycle", "(request_id IS NULL AND review_cycle IS NULL) OR (request_id IS NOT NULL AND review_cycle IS NOT NULL AND review_cycle > 0 AND (event_type <> 'RequestReopened' OR review_cycle > 1))");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_Reason", "(event_type IN ('RequestRejected', 'RequestReopened') AND reason IS NOT NULL AND length(trim(reason)) BETWEEN 1 AND 2000) OR (event_type NOT IN ('RequestRejected', 'RequestReopened') AND reason IS NULL)");
+
+                            t.HasCheckConstraint("CK_ACTIVITY_Target", "(event_type IN ('UserCreated', 'UserUpdated', 'RoleChanged', 'UserDeactivated', 'UserReactivated', 'PasswordReset', 'PasswordChanged') AND target_user_id IS NOT NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NULL) OR (event_type = 'FacilityUpdated' AND target_user_id IS NULL AND facility_id IS NOT NULL AND equipment_id IS NULL AND request_id IS NULL) OR (event_type IN ('EquipmentRegistered', 'EquipmentUpdated') AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NOT NULL AND request_id IS NULL) OR (event_type IN ('RequestApproved', 'RequestRejected', 'RequestReopened') AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Mms.Api.Domain.Equipment", b =>
                 {
                     b.Property<int>("EquipmentId")
@@ -31,6 +108,11 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnName("asset_tag")
                         .UseCollation("NOCASE");
 
+                    b.Property<string>("Category")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("category");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT")
@@ -40,16 +122,51 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("facility_id");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
+                    b.Property<DateOnly?>("InstallationDate")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("installation_date");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("location");
+
+                    b.Property<string>("Manufacturer")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT")
+                        .HasColumnName("manufacturer");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("model");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT")
                         .HasColumnName("name");
+
+                    b.Property<DateTime?>("RegisteredAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("registered_at");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("serial_number");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("TEXT")
                         .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
 
                     b.HasKey("EquipmentId");
 
@@ -60,13 +177,27 @@ namespace Mms.Api.Data.Migrations
 
                     b.ToTable("EQUIPMENT", null, t =>
                         {
+                            t.HasCheckConstraint("CK_EQUIPMENT_Category", "length(category) <= 100");
+
                             t.HasCheckConstraint("CK_EQUIPMENT_Description", "length(description) <= 2000");
 
-                            t.HasCheckConstraint("CK_EQUIPMENT_Name", "length(trim(name)) BETWEEN 1 AND 100");
+                            t.HasCheckConstraint("CK_EQUIPMENT_Location", "length(location) <= 200");
+
+                            t.HasCheckConstraint("CK_EQUIPMENT_Manufacturer", "length(manufacturer) <= 100");
+
+                            t.HasCheckConstraint("CK_EQUIPMENT_Model", "length(model) <= 100");
+
+                            t.HasCheckConstraint("CK_EQUIPMENT_Name", "length(trim(name)) BETWEEN 1 AND 150");
+
+                            t.HasCheckConstraint("CK_EQUIPMENT_Registration", "registered_at IS NULL OR (category IS NOT NULL AND length(trim(category)) > 0 AND location IS NOT NULL AND length(trim(location)) > 0)");
+
+                            t.HasCheckConstraint("CK_EQUIPMENT_SerialNumber", "length(serial_number) <= 100");
 
                             t.HasCheckConstraint("CK_EQUIPMENT_Status", "status IN ('Operational', 'UnderMaintenance', 'OutOfService')");
 
                             t.HasCheckConstraint("CK_EQUIPMENT_Tag", "length(trim(asset_tag)) BETWEEN 1 AND 64 AND asset_tag = trim(asset_tag)");
+
+                            t.HasCheckConstraint("CK_EQUIPMENT_Version", "version > 0");
                         });
                 });
 
@@ -76,21 +207,57 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("facility_id");
 
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("contact_email");
+
+                    b.Property<string>("ContactPhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("contact_phone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("description");
+
                     b.Property<string>("Location")
                         .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT")
                         .HasColumnName("location");
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT")
                         .HasColumnName("name");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
 
                     b.HasKey("FacilityId");
 
                     b.ToTable("FACILITY", null, t =>
                         {
+                            t.HasCheckConstraint("CK_FACILITY_ContactEmail", "length(contact_email) <= 254");
+
+                            t.HasCheckConstraint("CK_FACILITY_ContactPhone", "length(contact_phone) <= 30");
+
+                            t.HasCheckConstraint("CK_FACILITY_Description", "length(description) <= 2000");
+
+                            t.HasCheckConstraint("CK_FACILITY_Location", "length(trim(location)) BETWEEN 1 AND 200");
+
+                            t.HasCheckConstraint("CK_FACILITY_Name", "length(trim(name)) BETWEEN 1 AND 150");
+
                             t.HasCheckConstraint("CK_FACILITY_Single", "facility_id = 1");
+
+                            t.HasCheckConstraint("CK_FACILITY_Version", "version > 0");
                         });
 
                     b.HasData(
@@ -98,7 +265,8 @@ namespace Mms.Api.Data.Migrations
                         {
                             FacilityId = 1,
                             Location = "Amman",
-                            Name = "Sample Facility"
+                            Name = "Sample Facility",
+                            Version = 1
                         });
                 });
 
@@ -119,24 +287,22 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("equipment_id");
 
-                    b.Property<string>("RejectionReason")
-                        .HasMaxLength(2000)
-                        .HasColumnType("TEXT")
-                        .HasColumnName("rejection_reason");
-
-                    b.Property<DateTime?>("RespondedAt")
-                        .HasColumnType("TEXT")
-                        .HasColumnName("responded_at");
-
-                    b.Property<int?>("ReviewedBy")
+                    b.Property<int>("ReviewCycle")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
-                        .HasColumnName("reviewed_by");
+                        .HasDefaultValue(1)
+                        .HasColumnName("review_cycle");
 
                     b.Property<string>("Status")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .HasColumnType("TEXT")
                         .HasColumnName("status");
+
+                    b.Property<Guid?>("SubmissionId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("submission_id");
 
                     b.Property<DateTime>("SubmittedAt")
                         .HasColumnType("TEXT")
@@ -146,19 +312,32 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("submitted_by");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
                     b.HasKey("RequestId");
 
                     b.HasIndex("EquipmentId");
 
-                    b.HasIndex("ReviewedBy");
-
                     b.HasIndex("SubmittedBy", "RequestId");
+
+                    b.HasIndex("SubmittedBy", "SubmissionId")
+                        .IsUnique()
+                        .HasFilter("submission_id IS NOT NULL");
 
                     b.ToTable("MAINTENANCE_REQUEST", null, t =>
                         {
+                            t.HasCheckConstraint("CK_REQUEST_Cycle", "review_cycle > 0");
+
                             t.HasCheckConstraint("CK_REQUEST_Description", "length(trim(description)) BETWEEN 1 AND 2000");
 
-                            t.HasCheckConstraint("CK_REQUEST_State", "(status = 'Pending' AND reviewed_by IS NULL AND responded_at IS NULL AND rejection_reason IS NULL)\r\nOR (status IN ('Approved', 'Rejected') AND reviewed_by IS NOT NULL\r\n    AND responded_at IS NOT NULL AND responded_at >= submitted_at\r\n    AND ((status = 'Approved' AND rejection_reason IS NULL)\r\n        OR (status = 'Rejected' AND rejection_reason IS NOT NULL\r\n            AND length(trim(rejection_reason)) BETWEEN 1 AND 2000)))");
+                            t.HasCheckConstraint("CK_REQUEST_Status", "status IN ('Pending', 'Approved', 'Rejected')");
+
+                            t.HasCheckConstraint("CK_REQUEST_Version", "version > 0");
                         });
                 });
 
@@ -169,6 +348,10 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("user_id");
 
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(254)
@@ -177,7 +360,7 @@ namespace Mms.Api.Data.Migrations
 
                     b.Property<string>("FullName")
                         .IsRequired()
-                        .HasMaxLength(100)
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT")
                         .HasColumnName("full_name");
 
@@ -185,15 +368,36 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("is_active");
 
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("last_login_at");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("TEXT")
                         .HasColumnName("password_hash");
 
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("phone_number");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("TEXT")
                         .HasColumnName("role");
+
+                    b.Property<string>("Specialization")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("specialization");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
 
                     b.HasKey("UserId");
 
@@ -208,10 +412,45 @@ namespace Mms.Api.Data.Migrations
 
                             t.HasCheckConstraint("CK_USERS_Hash", "length(password_hash) > 0");
 
-                            t.HasCheckConstraint("CK_USERS_Name", "length(trim(full_name)) BETWEEN 1 AND 100");
+                            t.HasCheckConstraint("CK_USERS_Name", "length(trim(full_name)) BETWEEN 1 AND 150");
+
+                            t.HasCheckConstraint("CK_USERS_PhoneNumber", "length(phone_number) <= 30");
 
                             t.HasCheckConstraint("CK_USERS_Role", "role IN ('Administrator', 'Supervisor', 'Technician')");
+
+                            t.HasCheckConstraint("CK_USERS_Specialization", "length(specialization) <= 100");
+
+                            t.HasCheckConstraint("CK_USERS_Version", "version > 0");
                         });
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.ActivityLog", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mms.Api.Domain.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mms.Api.Domain.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mms.Api.Domain.MaintenanceRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mms.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("TargetUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Mms.Api.Domain.Equipment", b =>
@@ -230,11 +469,6 @@ namespace Mms.Api.Data.Migrations
                         .HasForeignKey("EquipmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("Mms.Api.Domain.User", null)
-                        .WithMany()
-                        .HasForeignKey("ReviewedBy")
-                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Mms.Api.Domain.User", null)
                         .WithMany()

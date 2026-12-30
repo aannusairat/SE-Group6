@@ -23,7 +23,7 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
     .ConfigureApiBehaviorOptions(options =>
         options.InvalidModelStateResponseFactory = _ => new BadRequestObjectResult(
-            new ProblemDetails { Status = 400, Title = "Check the submitted fields." }));
+            new ProblemDetails { Status = 400, Title = "Check the submitted fields. Required text must be visible and within the length limit." }));
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<HealthService>();

@@ -38,7 +38,7 @@ The design checkpoints preceded the working increments. Git records these merged
 - `v0.2.1-design` and `v0.3.0-design` at `465ca8b` cover documentation corrections and structure.
 - `v0.4.0-design` at `66baca2` is the complete requirements and design baseline for all working increments.
 
-The released `v0.3.0` checkpoint at `ba3782e` is the base for the `v0.4.0` candidate. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. Later design checkpoints are planned reviews of the baseline for each module. Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
+The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhancement batches. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. Later design checkpoints are planned reviews of the baseline for each module. Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
 
 ## 3. Increment Overview
 
@@ -315,7 +315,13 @@ This checkpoint covers the full revised system. The following questions focus on
 - Request statuses are updated correctly.
 - Request management tests pass.
 
-The [candidate](../prompts/v0.4.0-maintenance-requests.md) implements submission, ownership and one-time review. [Verification](testing.md#v040-maintenance-requests) covers the SQLite upgrade, three review races, role navigation and the full NFR-04 workload. Student manual testing and approval are pending.
+PR #5 merged v0.4.0 at `0bb1382` with submission, ownership and one-time review. [Verification](testing.md#v040-maintenance-requests) covers the SQLite upgrade, three review races, role navigation and the full NFR-04 workload. Seven student-reported manual cases passed. See [release evidence](testing.md#v040-maintenance-request-ui-refinement).
+
+### Approved enhancements before Increment 5
+
+Follow [Batches 1–5](enhancement_checklist.md) in dependency order. Review the design before executable work. Complete the design system and existing-module redesign before Work Orders. Deliver integrated history in v0.8.0 and reserve optional animation for v1.0.0. No new release tag is assigned here.
+
+Apply migrations in the [approved order](data_model.md#staged-schema-delivery) (D12, D14). Batch 4 created ACTIVITY_LOG without its work order columns or reassignment event. Keep one migration owner at a time because parallel branches conflict in the EF snapshot. Release Batches 3 and 4 together so that sensitive changes are recorded. Batch 4 has technical approval and its manual acceptance is deferred. Batch 5 is implemented and awaits student review and manual acceptance.
 
 ### Increment 5 — Work Order Management
 
@@ -349,13 +355,17 @@ The [candidate](../prompts/v0.4.0-maintenance-requests.md) implements submission
 
 **Scope:**
 
+- Create the preventive schedule, work order and maintenance record tables. The schedule table has no functions until v0.6.0.
+- Add the work order columns and reassignment event to ACTIVITY_LOG and preserve every existing record.
+- Refuse to reopen a request that has a linked work order, and test this against concurrent order creation. This is a [mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050).
+- Provide supervisors with a list of active technicians showing ID and name only.
 - Create work orders for approved requests.
 - Assign work orders to registered technicians.
 - Set work order priorities.
-- Allow technicians to view assigned work.
+- Allow technicians to view assigned work. Use My Work Orders as the technician default when available.
 - Update work order progress and status.
 - Record the maintenance description, completion time, optional downtime and nonnegative additional repair cost.
-- Allow supervisors to review completed work.
+- Allow supervisors to review completed work. Enforce active assignees, controlled reassignment and atomic decision/order eligibility. Allow confirmed, reasoned reassignment of Assigned and InProgress orders only. Preserve start, status and data. Revoke former assignee access immediately. Test competing account changes, reassignment, reopening and order creation.
 
 **Tools:** Selected coding agent, application framework, database, and testing framework.
 
@@ -369,6 +379,8 @@ The [candidate](../prompts/v0.4.0-maintenance-requests.md) implements submission
 - Work order tests pass.
 
 ### Increment 6 — Preventive Maintenance
+
+Apply the same actual shutdown interval and zero-downtime rules to preventive orders. Keep duration independent of work order timestamps.
 
 **Design checkpoint: v0.6.0-design**
 
@@ -397,7 +409,7 @@ The [candidate](../prompts/v0.4.0-maintenance-requests.md) implements submission
 
 **Scope:**
 
-- Create preventive maintenance schedules.
+- Create preventive maintenance schedules in the table added by v0.5.0.
 - Store maintenance frequency.
 - Calculate or maintain the next scheduled date.
 - Display upcoming and overdue activities.
@@ -440,7 +452,7 @@ The [candidate](../prompts/v0.4.0-maintenance-requests.md) implements submission
 
 **Scope:**
 
-- Register and update spare parts.
+- Register, list and update spare parts. Supervisors may view parts and costs. Limit technicians to details and available quantities, without prices, while they work on their own InProgress order (D15).
 - Record spare parts and their quantities used during maintenance.
 - Calculate total cost from historical usage prices and additional repair cost. Deduct stock atomically with completion.
 
@@ -490,9 +502,9 @@ The [candidate](../prompts/v0.4.0-maintenance-requests.md) implements submission
 - Generate maintenance reports.
 - Display equipment status and maintenance information.
 - Present pending requests, work orders, and maintenance activities.
-- Display equipment downtime and maintenance costs.
+- Display separate corrective and preventive downtime and maintenance costs. Use Dashboard as the administrator and supervisor default when available.
 - Record and report maintenance request response time.
-- Record equipment downtime during corrective maintenance activities.
+- Report actual equipment downtime separately for corrective and preventive maintenance.
 
 **Tools:** Selected coding agent, application framework, database, and testing framework.
 
@@ -503,7 +515,7 @@ The [candidate](../prompts/v0.4.0-maintenance-requests.md) implements submission
 - Reports display correct maintenance information.
 - Dashboard displays relevant operational information.
 - Response time information is recorded and reported correctly.
-- Equipment downtime is recorded during corrective maintenance activities.
+- Both sources report actual shutdown intervals and zero for no shutdown.
 - Reporting and dashboard tests pass.
 
 ### Increment 9 — Simulated IoT Monitoring and Alerts
@@ -535,6 +547,7 @@ The [candidate](../prompts/v0.4.0-maintenance-requests.md) implements submission
 
 **Scope:**
 
+- Provide a one-time setup command that registers simulated sensors for existing equipment. A repeated run skips a type already registered for the same equipment and keeps existing sensors and readings (D16). No sensor administration screen is planned.
 - Generate simulated sensor readings internally in the backend.
 - Compare readings against predefined thresholds.
 - Generate alerts when thresholds are exceeded, including the affected equipment and sensor reading.

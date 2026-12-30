@@ -1,0 +1,74 @@
+import { Icon, type IconName } from './Icon'
+
+const dateTime = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const calendarDate = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const number = new Intl.NumberFormat('en')
+
+export const formatNumber = (value: number) => number.format(value)
+
+const formatDateTime = (value: string) => dateTime.format(new Date(value))
+
+// A stored UTC instant in local time. The tooltip gives the exact UTC value.
+export function DateTime({ value, empty = 'Not recorded' }: { value: string | null | undefined; empty?: string }) {
+  if (!value) return <Empty>{empty}</Empty>
+  return <time className="figures" dateTime={value} title={new Date(value).toISOString().slice(0, 19).replace('T', ' ') + ' UTC'}>
+    {formatDateTime(value)}
+  </time>
+}
+
+// A calendar date has no time zone, so it never shifts by a day.
+export function CalendarDate({ value }: { value: string | null }) {
+  return value ? <time className="figures" dateTime={value}>{calendarDate.format(new Date(value + 'T00:00:00Z'))}</time>
+    : <Empty>Not recorded</Empty>
+}
+
+export function duration(seconds: number) {
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 1) return 'Less than 1 min'
+  const parts = [[Math.floor(minutes / 1440), 'd'], [Math.floor(minutes / 60) % 24, 'h'], [minutes % 60, 'min']] as const
+  return parts.filter(([value]) => value).map(([value, unit]) => formatNumber(value) + ' ' + unit).join(' ')
+}
+
+export function Empty({ children = 'Not provided' }: { children?: string }) {
+  return <span className="empty-value">{children}</span>
+}
+
+// Text entered by a person. Isolation keeps Arabic and English from reordering each other.
+export function UserText({ children, block = false }: { children: string | null | undefined; block?: boolean }) {
+  if (!children) return <Empty />
+  return block ? <p className="user-block" dir="auto">{children}</p> : <bdi className="user-text">{children}</bdi>
+}
+
+export function AssetTag({ children }: { children: string }) {
+  return <bdi className="asset-tag" dir="auto">{children}</bdi>
+}
+
+export function RecordId({ children }: { children: number }) {
+  return <span className="record-id" dir="ltr">#{children}</span>
+}
+
+const statuses = {
+  Operational: ['Operational', 'good', 'check'],
+  UnderMaintenance: ['Under maintenance', 'caution', 'wrench'],
+  OutOfService: ['Out of service', 'danger', 'close'],
+  Pending: ['Pending', 'caution', 'clock'],
+  Approved: ['Approved', 'good', 'check'],
+  Rejected: ['Rejected', 'danger', 'close'],
+  Active: ['Active', 'good', 'check'],
+  Inactive: ['Inactive', 'quiet', 'minus'],
+} as const satisfies Record<string, readonly [string, Tone, IconName]>
+
+export type Tone = 'good' | 'caution' | 'danger' | 'quiet'
+export type StatusName = keyof typeof statuses
+
+export const statusLabel = (status: StatusName) => statuses[status][0]
+
+export function StatusBadge({ status }: { status: StatusName }) {
+  const [label, tone, icon] = statuses[status]
+  return <span className={'status tone-' + tone}><Icon name={icon} size={13} />{label}</span>
+}
+
+// A round icon for timelines and service state. Text beside it carries the meaning.
+export function StatusMark({ tone, icon }: { tone: Tone; icon: IconName }) {
+  return <span className={'timeline-mark tone-' + tone}><Icon name={icon} size={15} /></span>
+}

@@ -63,3 +63,6 @@ dist/
 coverage/
 playwright-report/
 test-results/
+
+# Browser test sessions
+tests/browser/.auth/
