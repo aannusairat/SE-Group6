@@ -231,3 +231,27 @@ The [student brief](../prompts/v0.5.0-work-orders.md) defines this scope. [Trace
 | Landing page · D09 | Technicians start on My work orders |
 
 Preventive orders, parts, total costs and reports stay in their planned releases.
+
+## v0.6.0 implementation
+
+The [student brief](../prompts/v0.6.0-preventive-maintenance.md) defines this scope. [Traceability](traceability_matrix.md#v060-implementation) holds the mapping. In review, not released.
+
+| Task | Implemented |
+|---|---|
+| Schedules · FR-11 | Add, edit, deactivate and reactivate a task, interval and next due date for one piece of equipment |
+| Due work · FR-12 | Overdue and upcoming schedules, most urgent first, with search, filters and totals |
+| Preventive orders · FR-08, BR-04, BR-07 | One order per due date, which moves the schedule to its next date. Execution is the same as for corrective orders |
+
+### v0.6.0 defaults awaiting approval
+
+The approved design does not settle these points. The code uses the default below.
+
+| Point | Default |
+|---|---|
+| Overdue | Due before today, using the local date of the server. Work due today is Upcoming |
+| Upcoming | Every active schedule that is not overdue, without a limit in days |
+| Next date | Due date plus interval, as BR-07 says. A schedule that is several intervals late therefore stays overdue until each due date has an order or a supervisor edits the date |
+| Limits | Interval from 1 to 3650 days. Due date from 2000 to 2100. A past due date is allowed |
+| Used due date | A schedule cannot return to a due date that already has an order |
+| Task text | Existing orders show the current text of their schedule, because the approved schema has no copy on the order |
+| Activity log | No schedule events, because the approved event list has none |

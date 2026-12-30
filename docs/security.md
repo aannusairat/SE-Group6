@@ -139,3 +139,11 @@ Activation and self-service password change above are now implemented. [Batch 4]
 - **Audit.** A reassignment and its event share one transaction. Only administrators read the event, with the reason and both names. Creation, start, completion and review are not events. The order row holds the actors and times.
 
 **Remaining limits.** Maintenance details and reasons are free text and can hold personal data. A completed or reviewed order cannot be corrected (D18). Until the next sign-in or reload, someone with developer tools on an unlocked computer could read a kept draft from memory.
+
+## v0.6.0 controls
+
+- **Access.** Only supervisors reach schedules. The controller and the service both check the role, and the service checks it again inside each write transaction. Technicians see the task and due date of their own orders, not the schedule.
+- **Integrity.** An order needs the current schedule version and due date. An old one returns 409 with `urn:mms:stale-version`. An inactive schedule returns `urn:mms:schedule-inactive`, a due date that already has an order `urn:mms:occurrence-exists`, and an ineligible technician `urn:mms:technician-unavailable`. A filtered unique index also allows one order per schedule and due date.
+- **Input.** Unknown fields are refused, including the equipment on an edit. The server sets the source, the due date of the order and the next due date.
+
+**Remaining limits.** Schedule changes are not in the Activity log. The task is free text and can hold personal data.

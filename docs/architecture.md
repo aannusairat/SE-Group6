@@ -191,3 +191,12 @@ Corrective work orders use the existing tiers and packages. [MaintenanceService]
 - An order does not change the version of its request or the status of the equipment.
 - The browser uses one hook, [useCommands](../src/frontend/src/Commands.tsx), for request decisions and work order commands. It reads the record back after every write.
 - CD02 shows the counts by status. The single list route serves both list operations.
+
+## 17. v0.6.0 implementation
+
+Schedules use the existing table, tiers and packages. [MaintenanceService](../src/backend/Services/MaintenanceService.Schedules.cs) manages them and creates preventive orders. From there [WorkOrderService](../src/backend/Services/WorkOrderService.cs) runs the same steps as for corrective orders. The [schedule API](../CONTRIBUTING.md#schedule-api) lists the routes.
+
+- Creating an order checks the schedule version, the due date the supervisor saw, the active state and the technician after it holds the SQLite writer. The order and the next due date are saved in one transaction.
+- `WorkOrderService` and the Activity log join the request and the schedule as optional sources and take the equipment from the one that exists.
+- Overdue is calculated when a list is read. Nothing stores it, so it cannot become outdated.
+- The request and schedule pages share one order dialog and one equipment picker.

@@ -90,7 +90,7 @@ The ERD and CD01 describe the finished system. Each release creates only the tab
 | v0.1.0 to v0.4.0 and Batch 3 | FACILITY, USERS, EQUIPMENT, MAINTENANCE_REQUEST | Implemented |
 | B4 | ACTIVITY_LOG, first stage | Implemented |
 | v0.5.0 | PREVENTIVE_SCHEDULE, WORK_ORDER, MAINTENANCE_RECORD. Completes ACTIVITY_LOG | Implemented |
-| v0.6.0 | None. Adds schedule functions to the existing table | Planned |
+| v0.6.0 | None. Adds schedule functions to the existing table | Implemented, in review |
 | v0.7.0 | SPARE_PART, WORK_ORDER_SPARE_PART | Planned |
 | v0.9.0 | SENSOR, SENSOR_READING, ALERT | Planned |
 

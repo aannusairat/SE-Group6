@@ -716,6 +716,53 @@ Pending. Start with the [review script](../tests/README.md#review-the-interface)
 - [ ] MT-39 Repeat MT-33 and MT-34 at 390 px width.
 - [ ] MT-40 Fill in a completion form and wait more than 30 minutes, then save. Sign in again as the same technician. Your entries are back and the order is still in progress.
 
+## v0.6.0 preventive maintenance
+
+**The real test suite has not been run yet.** The agent worked in an environment that blocks NuGet, so EF Core, SQLite and xUnit could not be installed. It ran the real API code on a temporary in-memory replacement of EF Core, kept outside the repository. These results show how the code and pages behave. They do not show that the queries run on SQLite.
+
+| Check, 30 December 2026, Linux | Result |
+|---|---|
+| Frontend build, `npm run check` in `tests/browser` | Passed |
+| Browser tests at five widths, on the replacement | 468 passed, 4 intended skips, zero failed |
+| 16 new API tests in [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs), on the replacement | 16 passed |
+| [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), on the replacement | All passed except two that need real SQLite triggers and constraints |
+| `dotnet test MMS.slnx` with EF Core and SQLite | **Pending, required before the merge** |
+| `dotnet ef migrations has-pending-model-changes` | **Pending.** No migration is expected |
+| Browser tests on a real review database | **Pending** |
+
+| Type | New tests | Covers |
+|---|---|---|
+| Unit | 1 in ScheduleTests | Role, interval, next date and inactive rules in the domain |
+| Component | 1 in ScheduleTests | Role checks inside the service, without the controller |
+| Integration | 14 in ScheduleTests | Schedules, orders, both sources, lists, local day, invalid input, roles, rollback, races |
+| System | 5 in [schedules.spec](../tests/browser/specs/schedules.spec.ts), with new cases in the navigation, search, accessibility and keyboard tests | The complete workflow, deactivation, conflicts, a lost answer and totals |
+
+The two race tests passed in 6 of 6 repeats on the replacement.
+
+### v0.6.0 failures and corrections
+
+- The first full browser run ended when the replacement ran out of memory on the Activity log. It recompiled nested lookups for every row. The replacement was corrected, not MMS. The next complete run passed.
+
+### v0.6.0 limits
+
+- The three pending checks above are the main risk. EF Core must translate the new joins for SQLite.
+- NFR-04 was not measured for the schedule list.
+- CD02 has no operation for the schedule totals. The diagram needs `countPreventiveActivities()`, as v0.5.0 did for work orders.
+- Reports for preventive downtime (D08) follow in v0.8.0.
+
+### v0.6.0 student manual testing
+
+Pending.
+
+- [ ] MT-41 As a supervisor, add a schedule with a past due date. It appears first in the list as Overdue.
+- [ ] MT-42 Create a work order from it. The dialog names the due date and the next one. Afterward the schedule shows the next date and links to the order.
+- [ ] MT-43 As the assigned technician, open the order. It shows Preventive, the task and the due date. Start and complete it.
+- [ ] MT-44 Edit the schedule and enter the due date that already has an order. MMS refuses and explains why.
+- [ ] MT-45 Make the schedule inactive. MMS asks first. The Create work order button disappears and existing orders stay open.
+- [ ] MT-46 Open the same schedule in two tabs, create an order in one, then try in the other. Only one order exists.
+- [ ] MT-47 Sign in as an administrator and as a technician. Neither sees Preventive maintenance in the menu.
+- [ ] MT-48 Repeat MT-41 and MT-42 at 390 px width.
+
 ## Developer setup check
 
 Run on 30 December 2026 on one Windows computer with the certificate folder set up as in the [README](../README.md#first-time-setup).
