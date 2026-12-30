@@ -50,6 +50,7 @@ Choices in Batches 4 and 5 for student review:
 | v0.5.0, PR #7 `b09499d` | Claude Code · [Brief](../prompts/v0.5.0-work-orders.md) | [Domain](../src/backend/Domain/WorkOrder.cs), [service](../src/backend/Services/WorkOrderService.cs), [AddWorkOrders](../src/backend/Data/Migrations/20261230143015_AddWorkOrders.cs), [pages](../src/frontend/src/WorkOrders.tsx), [shared commands](../src/frontend/src/Commands.tsx), request and account checks, CD02 | Regression tests found an activity log query that SQLite could not run. Browser tests and screenshots found three layout defects. The review found one Medium and two Low issues, all [fixed](refactoring_log.md#v050-work-orders). | Student approved D17 to D19 and completed an initial visual review. Merged by pull request. Reviewer name and formal manual acceptance pending |
 | v0.5.0 closure | Claude Code · [Follow-up](../prompts/v0.5.0-work-orders.md#follow-up-targeted-closure) | [Auth](../src/frontend/src/Auth.tsx), completion form, [Money](../src/frontend/src/ui/Format.tsx), decisions | An expired session erased a typed completion. A failing test reproduced it. CD02 already matched the code and design, so it is unchanged. | Student requested the closure. Merged with v0.5.0. Formal manual acceptance pending |
 | Developer handover | Claude Code · [Follow-up](../prompts/v0.5.0-work-orders.md#follow-up-developer-handover) | [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md), [tests guide](../tests/README.md), release status | The draft had a duplicate heading. The certificate folder could be readable by other local accounts, so the setup now restricts it. A follow-up moved the workflow to `dev` and reads the password from the printed path. Documentation only. | Student requested the follow-up. Review pending |
+| v0.6.0 | Claude · [Brief](../prompts/v0.6.0-preventive-maintenance.md) | [Domain](../src/backend/Domain/PreventiveMaintenanceSchedule.cs), [service](../src/backend/Services/MaintenanceService.Schedules.cs), [pages](../src/frontend/src/Schedules.tsx), work order list and details, Activity log query, shared equipment picker and order dialog | The v0.5.0 list and details joined every order to a request, so a preventive order would have been counted but never shown. Both now follow either source. | Pending, including the [defaults](enhancement_checklist.md#v060-defaults-awaiting-approval). Reviewer name pending |
 
 Choices for student review:
 
@@ -59,7 +60,7 @@ Choices for student review:
 
 ## Skills and independent review
 
-Claude Code ran as Opus 5.6. Each independent reviewer was a separate read-only agent. Claude Code reviewers read code and did not run the tests, except in v0.5.0.
+Claude Code ran as Opus 5.6. Each independent reviewer was a separate read-only agent. Claude Code reviewers read code and did not run the tests, except in v0.5.0. v0.6.0 was written with Claude Opus 5.6 in the Claude app.
 
 | Task | Skills used | Independent review |
 |---|---|---|
@@ -77,3 +78,4 @@ Claude Code ran as Opus 5.6. Each independent reviewer was a separate read-only 
 | v0.5.0 | `engineering:testing-strategy`, `ui-motion-kit:ui-states`, `design:ux-copy` | Yes, with a closing check of the corrections. This reviewer also ran the backend tests in a separate copy |
 | v0.5.0 closure | None newly invoked | None requested |
 | Developer handover | `engineering:documentation` | None requested |
+| v0.6.0 | None | None requested |

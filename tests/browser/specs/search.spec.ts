@@ -8,6 +8,7 @@ const searches: { role: Role; route: string; field: string; key: string; text: s
   { role: 'admin', route: 'activity', field: 'Search target', key: 'search', text: 'Centrifugal', api: 'activity' },
   { role: 'admin', route: 'activity', field: 'Performed by', key: 'actor', text: 'Rana', api: 'activity' },
   { role: 'supervisor', route: 'requests', field: 'Search requests', key: 'search', text: 'Vibration', api: 'requests' },
+  { role: 'supervisor', route: 'schedules', field: 'Search schedules', key: 'search', text: 'Grease', api: 'schedules' },
   { role: 'technician', route: 'requests', field: 'Search requests', key: 'search', text: 'Vibration', api: 'requests' },
 ]
 

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
 import { Conflict, isStale, saveRecord, type Difference } from './Conflict'
@@ -7,7 +7,7 @@ import { useListState, useMounted, useRouter, useUnsaved } from './router'
 import { Button, LinkButton } from './ui/Button'
 import { DataTable, Facts, FilterSelect, Metrics, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
-import { Combobox, SelectField, TextField, useForm } from './ui/Form'
+import { Combobox, SelectField, TextField, useForm, type Option } from './ui/Form'
 import { AssetTag, CalendarDate, DateTime, StatusBadge, statusLabel, UserText } from './ui/Format'
 import { text, trimText } from './ui/validate'
 
@@ -27,6 +27,28 @@ interface Item {
   location: string | null
   registeredAt: string | null
   status: EquipmentStatus
+}
+
+// Chooses one registered machine. Typed text alone is not a choice.
+export function EquipmentPicker({ field, picked, setPicked, accept, hint }: {
+  field: ReturnType<ReturnType<typeof useForm>['field']>
+  picked?: Option
+  setPicked: (option?: Option) => void
+  accept: (text: string) => void
+  hint: ReactNode
+}) {
+  const { request } = useAuth()
+  const load = useCallback(async (search: string, signal: AbortSignal) => {
+    const page = await request<{ items: Pick<Item, 'equipmentId' | 'assetTag' | 'name'>[]; totalCount: number }>(
+      'equipment/options?' + new URLSearchParams({ search, pageSize: '20' }), 'GET', undefined, signal)
+    return { total: page.totalCount, options: page.items.map(item => ({ key: String(item.equipmentId), text: item.name,
+      detail: <span><AssetTag>{item.assetTag}</AssetTag></span> })) }
+  }, [request])
+  return <Combobox {...field} wide label="Equipment" load={load} placeholder="Search by name or asset tag"
+    hint={picked ? <>Selected: {picked.detail}</> : hint}
+    onChange={value => { setPicked(undefined); field.onChange(value) }}
+    onPick={option => { setPicked(option); accept(option.text) }}
+    onBlur={undefined} />
 }
 
 type Row = Pick<Item, 'equipmentId' | 'name' | 'assetTag' | 'status' | 'version' | 'location'>

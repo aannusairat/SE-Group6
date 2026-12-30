@@ -10,7 +10,7 @@ import { DataTable, Facts, FilterSelect, Metrics, focusHeading, PageHeader, Pagi
 import { ConfirmDialog } from './ui/Dialog'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
 import { SelectField, TextField, useForm } from './ui/Form'
-import { AssetTag, DateTime, currency, duration, Money, Priority, RecordId, StatusBadge, StatusMark, statusLabel, UserText } from './ui/Format'
+import { AssetTag, CalendarDate, DateTime, currency, duration, Money, Priority, RecordId, StatusBadge, StatusMark, statusLabel, UserText } from './ui/Format'
 import { cost, text, trimText } from './ui/validate'
 
 const statuses = ['Assigned', 'InProgress', 'Completed', 'Reviewed'] as const
@@ -21,7 +21,9 @@ interface OrderSummary {
   version: number
   assetTag: string
   equipmentName: string
-  requestDescription: string
+  source: 'Corrective' | 'Preventive'
+  // The reported problem, or the task of the schedule.
+  description: string
   technicianName: string
   priority: typeof priorities[number]
   status: typeof statuses[number]
@@ -29,7 +31,9 @@ interface OrderSummary {
 }
 
 interface Order extends OrderSummary {
-  requestId: number
+  requestId: number | null
+  scheduleId: number | null
+  scheduledDueDate: string | null
   equipmentId: number
   equipmentLocation: string | null
   equipmentStatus: EquipmentStatus
@@ -89,16 +93,17 @@ function TechnicianField({ field, attempt, exclude }: {
 
 const chooseTechnician = (value: string) => value ? '' : 'Choose a technician.'
 
-export function CreateOrderDialog({ requestId, assetTag, equipmentName, attempt, draft, busy, error, onCancel, onConfirm }: DialogProps & {
-  requestId: number
+export function CreateOrderDialog({ title, note, assetTag, equipmentName, attempt, draft, busy, error, onCancel, onConfirm }: DialogProps & {
+  title: ReactNode
+  note: ReactNode
   assetTag: string
   equipmentName: string
 }) {
   const form = useForm({ technicianId: draft.technicianId ?? '', priority: draft.priority ?? 'Medium' }, { technicianId: chooseTechnician })
-  return <ConfirmDialog title={<>Create work order for request <RecordId>{requestId}</RecordId>?</>} confirm="Create work order"
+  return <ConfirmDialog title={title} confirm="Create work order"
     busy={busy} error={error} onCancel={onCancel} onConfirm={() => { if (form.validate()) onConfirm(form.values) }}>
     <p><AssetTag>{assetTag}</AssetTag> <UserText>{equipmentName}</UserText></p>
-    <p>The technician can start at once. The request can no longer be reopened.</p>
+    <p>{note}</p>
     <TechnicianField field={form.field('technicianId')} attempt={attempt} />
     <SelectField {...form.field('priority')} label="Priority" options={options(priorities)} />
   </ConfirmDialog>
@@ -148,7 +153,7 @@ function OrderList({ technician }: { technician: boolean }) {
     ]} />
     <ListPanel label="Work order list">
       <div className="toolbar">
-        <SearchField label="Search work orders" placeholder={technician ? 'Equipment or problem' : 'Equipment, technician or problem'}
+        <SearchField label="Search work orders" placeholder={technician ? 'Equipment, problem or task' : 'Equipment, technician, problem or task'}
           value={search} onSearch={value => list.change({ search: value })} />
         <FilterSelect label="Status" value={status} options={[['', 'All statuses'], ...statuses.map(value => [value, statusLabel(value)] as const)]}
           onChange={value => list.change({ status: value })} />
@@ -161,12 +166,13 @@ function OrderList({ technician }: { technician: boolean }) {
           Try another search, status or priority.
         </EmptyState>
         : <EmptyState title="No work orders yet" action={!technician && <LinkButton href="#requests?status=Approved">View approved requests</LinkButton>}>
-          {technician ? 'Work orders appear here when a supervisor assigns them to you.' : 'Create a work order from an approved maintenance request.'}
+          {technician ? 'Work orders appear here when a supervisor assigns them to you.' : 'Create a work order from an approved maintenance request or a preventive schedule.'}
         </EmptyState>}>
         <DataTable caption="Work orders" rows={page.items ?? []} busy={page.busy} rowKey={item => item.workOrderId} columns={[
           { header: 'Work order', kind: 'title', width: '32%', cell: item => <>
             <a className="row-title" href={'#work-orders/' + item.workOrderId} aria-label={'Work order ' + item.workOrderId}><RecordId>{item.workOrderId}</RecordId></a>
-            <span className="row-note clamp" dir="auto">{item.requestDescription}</span>
+            {' '}<span className="row-source">{item.source}</span>
+            <span className="row-note clamp" dir="auto">{item.description}</span>
           </> },
           { header: 'Equipment', cell: item => <span><AssetTag>{item.assetTag}</AssetTag><span className="row-note"><UserText>{item.equipmentName}</UserText></span></span> },
           { header: technician ? 'Created' : 'Technician', width: '11.5rem', cell: item => technician ? <DateTime value={item.createdAt} />
@@ -258,7 +264,7 @@ function OrderDetails({ item, technician, back, updated }: { item: Order; techni
     {feedback}
     <div className="columns">
       <div>
-        <Panel title="Problem"><UserText block>{item.requestDescription}</UserText></Panel>
+        <Panel title={item.source === 'Preventive' ? 'Scheduled task' : 'Problem'}><UserText block>{item.description}</UserText></Panel>
         {item.completedAt && <Panel title="Completed work">
           <UserText block>{item.maintenanceDescription}</UserText>
           <Facts items={[
@@ -278,9 +284,16 @@ function OrderDetails({ item, technician, back, updated }: { item: Order; techni
             ['Equipment status', <StatusBadge status={item.equipmentStatus} />],
             ['Technician', <UserText>{item.technicianName}</UserText>],
             ['Priority', <Priority>{item.priority}</Priority>],
-            // A technician opens only requests that they submitted.
-            ['Maintenance request', technician ? <RecordId>{item.requestId}</RecordId>
-              : <a href={'#requests/' + item.requestId}>Request <RecordId>{item.requestId}</RecordId></a>],
+            ['Type', item.source],
+            // Exactly one source exists. A technician opens only requests that they submitted, and never a schedule.
+            ...item.requestId ? [
+              ['Maintenance request', technician ? <RecordId>{item.requestId}</RecordId>
+                : <a href={'#requests/' + item.requestId}>Request <RecordId>{item.requestId}</RecordId></a>],
+            ] satisfies [string, ReactNode][] : [
+              ['Preventive schedule', technician ? <RecordId>{item.scheduleId!}</RecordId>
+                : <a href={'#schedules/' + item.scheduleId}>Schedule <RecordId>{item.scheduleId!}</RecordId></a>],
+              ['Due date', <CalendarDate value={item.scheduledDueDate} />],
+            ] satisfies [string, ReactNode][],
           ]} />
         </Panel>
       </div>

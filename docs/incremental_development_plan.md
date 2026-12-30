@@ -56,7 +56,7 @@ The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhanc
 | v0.5.0-design | Design | Work order management | Work order lifecycle and assignment design | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
 | v0.5.0 | Working | Work order management | Corrective work order creation, assignment, progress, completion and review · [evidence](testing.md#v050-work-orders). Released, manual acceptance pending | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
 | v0.6.0-design | Design | Preventive maintenance | Maintenance scheduling and workflow design | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
-| v0.6.0 | Working | Preventive maintenance | Schedule creation, upcoming maintenance display, and related work orders | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
+| v0.6.0 | Working | Preventive maintenance | Schedule creation, upcoming and overdue maintenance, and related work orders · [evidence](testing.md#v060-preventive-maintenance). In review | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
 | v0.7.0-design | Design | Spare parts and maintenance costs | Spare parts and cost data design | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
 | v0.7.0 | Working | Spare parts and maintenance costs | Spare parts recording and maintenance cost tracking | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
 | v0.8.0-design | Design | Maintenance history, reports, and dashboard | Reporting and dashboard design | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |

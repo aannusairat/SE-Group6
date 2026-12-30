@@ -89,7 +89,7 @@ const described = (name: string, error?: string, hint?: ReactNode) => ({
 })
 
 export function TextField({ name, value, error, onChange, onBlur, label, hint, optional, type = 'text', rows, limit, autoComplete = 'off', inputMode }:
-  FieldProps & { type?: 'text' | 'email' | 'tel' | 'date' | 'datetime-local'; inputMode?: 'decimal'; rows?: number; limit?: number; autoComplete?: string }) {
+  FieldProps & { type?: 'text' | 'email' | 'tel' | 'date' | 'datetime-local'; inputMode?: 'decimal' | 'numeric'; rows?: number; limit?: number; autoComplete?: string }) {
   const length = trimText(value).length
   const props = {
     id: name, name, value, autoComplete, onBlur, required: !optional, className: 'control', ...described(name, error, hint),

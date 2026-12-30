@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
 import { useCommands, type DialogProps } from './Commands'
-import type { EquipmentStatus } from './Equipment'
+import { EquipmentPicker, type EquipmentStatus } from './Equipment'
 import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
 import { CreateOrderDialog } from './WorkOrders'
 import { useListState, useMounted, useRouter, useUnsaved } from './router'
@@ -10,7 +10,7 @@ import { Button, IconButton, LinkButton } from './ui/Button'
 import { DataTable, Facts, FilterSelect, Metrics, focusHeading, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
 import { ConfirmDialog } from './ui/Dialog'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
-import { Combobox, TextField, useForm, type Option } from './ui/Form'
+import { TextField, useForm, type Option } from './ui/Form'
 import { AssetTag, DateTime, duration, RecordId, StatusBadge, StatusMark, statusLabel, UserText } from './ui/Format'
 import { text, trimText } from './ui/validate'
 
@@ -93,7 +93,9 @@ function useReview(updated: (item: MaintenanceRequest) => void) {
       body: ({ technicianId, priority }) => ({ ...expected(item), technicianId: Number(technicianId), priority }),
       // Creating an order does not change the request itself.
       unsaved: latest => latest.version === item.version && !latest.workOrderId,
-      dialog: props => <CreateOrderDialog {...props} requestId={item.requestId} assetTag={item.assetTag} equipmentName={item.equipmentName} />,
+      dialog: props => <CreateOrderDialog {...props} assetTag={item.assetTag} equipmentName={item.equipmentName}
+        title={<>Create work order for request <RecordId>{item.requestId}</RecordId>?</>}
+        note="The technician can start at once. The request can no longer be reopened." />,
     }),
   }
 }
@@ -277,14 +279,6 @@ function SubmissionForm({ back }: { back: { href: string; label: string } }) {
     description: text('a description', 2000, { required: true, multiline: true }),
   })
   useUnsaved(form.dirty)
-  const equipmentField = form.field('equipment')
-
-  const loadEquipment = useCallback(async (search: string, signal: AbortSignal) => {
-    const page = await request<{ items: { equipmentId: number; assetTag: string; name: string; location: string | null }[]; totalCount: number }>(
-      'equipment/options?' + new URLSearchParams({ search, pageSize: '20' }), 'GET', undefined, signal)
-    return { total: page.totalCount, options: page.items.map(item => ({ key: String(item.equipmentId), text: item.name,
-      detail: <span><AssetTag>{item.assetTag}</AssetTag></span> })) }
-  }, [request])
 
   function clearPending(id: string) {
     try {
@@ -356,11 +350,8 @@ function SubmissionForm({ back }: { back: { href: string; label: string } }) {
     <form className="form panel" noValidate onSubmit={submit}>
       <fieldset disabled={busy}>
         <div className="fields">
-          <Combobox {...equipmentField} wide label="Equipment" load={loadEquipment} placeholder="Search by name or asset tag"
-            hint={picked ? <>Selected: {picked.detail}</> : 'Choose the machine that needs attention.'}
-            onChange={value => { setPicked(undefined); equipmentField.onChange(value) }}
-            onPick={option => { setPicked(option); form.accept('equipment', option.text) }}
-            onBlur={undefined} />
+          <EquipmentPicker field={form.field('equipment')} picked={picked} setPicked={setPicked}
+            accept={text => form.accept('equipment', text)} hint="Choose the machine that needs attention." />
           <TextField {...form.field('description')} label="Description" rows={6} limit={2000}
             hint="Say what happens, when it started and whether the machine is safe to use." />
         </div>

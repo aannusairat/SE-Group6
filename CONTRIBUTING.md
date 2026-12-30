@@ -107,7 +107,24 @@ Write the activity event in the same transaction as the change it records. Add n
 | POST /api/work-orders/{id}/reassign | Supervisor | Send expectedVersion, technicianId, reason and `confirmed: true` |
 | POST /api/work-orders/{id}/review | Supervisor | Send expectedVersion |
 
+Each order has a `source`, Corrective or Preventive, and a `description` from its request or schedule. The details add `requestId`, or `scheduleId` and `scheduledDueDate`.
+
 The [security controls](docs/security.md#v050-controls) list the 409 problem types. In development, the running API also serves its [OpenAPI document](https://localhost:7180/openapi/v1.json).
+
+## Schedule API
+
+Supervisors only.
+
+| Route | Behavior |
+|---|---|
+| GET /api/schedules | List schedules in pages, most urgent first. Filter by search and status (`Overdue`, `Upcoming` or `Inactive`) |
+| GET /api/schedules/summary | Count schedules by the same statuses |
+| GET /api/schedules/{id} | Return one schedule with its version and latest work order |
+| POST /api/schedules | Send equipmentId, task, intervalDays and nextDueDate (`YYYY-MM-DD`). Return the scheduleId |
+| PUT /api/schedules/{id} | Send expectedVersion, task, intervalDays, nextDueDate and isActive. The equipment is fixed |
+| POST /api/schedules/{id}/work-order | Send expectedVersion, expectedDueDate, technicianId and priority. Return the workOrderId and advance the due date |
+
+The [security controls](docs/security.md#v060-controls) list the 409 problem types.
 
 ## Review and release
 

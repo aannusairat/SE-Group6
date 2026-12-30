@@ -73,11 +73,11 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 | FR-05 | UC03 | Equipment | v0.3.0 | [Equipment API](../src/backend/Controllers/EquipmentController.cs), [list and details](../src/frontend/src/Equipment.tsx) | All roles, empty list and missing ID | Released |
 | FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [Service](../src/backend/Services/MaintenanceService.cs), [Requests](../src/frontend/src/Requests.tsx) | [Submission, ownership and tracking](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) | Released |
 | FR-07 | UC09, D09; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [API](../src/backend/Controllers/MaintenanceRequestsController.cs), [domain](../src/backend/Domain/MaintenanceRequest.cs), [Requests](../src/frontend/src/Requests.tsx) | [Decisions, conflicts and validation](testing.md#v040-maintenance-requests) | Released |
-| FR-08 | UC12; SD02–04 / AD01–03 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | Pending | Pending | Mapped |
-| FR-09 | UC17, UC18; SD04 / AD03 | WorkOrder, MaintenanceRecord | v0.5.0 | Pending | Pending | Mapped |
-| FR-10 | UC13; SD04 / AD03 | WorkOrder | v0.5.0 | Pending | Pending | Mapped |
-| FR-11 | UC10; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | Pending | Pending | Mapped |
-| FR-12 | UC11; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | Pending | Pending | Mapped |
+| FR-08 | UC12; SD02–04 / AD01–03 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | [Corrective](#v050-implementation), [preventive](#v060-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | Corrective released. Preventive in review |
+| FR-09 | UC17, UC18; SD04 / AD03 | WorkOrder, MaintenanceRecord | v0.5.0 | [v0.5.0](#v050-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) | Released |
+| FR-10 | UC13; SD04 / AD03 | WorkOrder | v0.5.0 | [v0.5.0](#v050-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) | Released |
+| FR-11 | UC10; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | [v0.6.0](#v060-implementation) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | In review |
+| FR-12 | UC11; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | [v0.6.0](#v060-implementation) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | In review |
 | FR-13 | UC08 | SparePart | v0.7.0 | Pending | Pending | Mapped |
 | FR-14 | UC18; SD04 / AD03 | WorkOrderSparePart, SparePart | v0.7.0 | Pending | Pending | Mapped |
 | FR-15 | UC18; SD04 / AD03 | WorkOrder, WorkOrderSparePart | v0.7.0 | Pending | Pending | Mapped |
@@ -291,7 +291,7 @@ The browser checks named above are the tests in [tests/browser](../tests/README.
 
 ## v0.5.0 implementation
 
-The [test record](testing.md#v050-work-orders) covers the state before the merge. The [checklist](enhancement_checklist.md#v050-implementation) holds the review status. Preventive orders (FR-08) follow in v0.6.0, and parts and total cost (BR-09) in v0.7.0.
+The [test record](testing.md#v050-work-orders) covers the state before the merge. The [checklist](enhancement_checklist.md#v050-implementation) holds the review status. Preventive orders (FR-08) follow in [v0.6.0](#v060-implementation), and parts and total cost (BR-09) in v0.7.0.
 
 | Requirement | Design | Implementation | Evidence |
 |---|---|---|---|
@@ -307,3 +307,16 @@ The [test record](testing.md#v050-work-orders) covers the state before the merge
 | FR-04/09/10, D18, D19 | Decisions, SD04 | WorkOrder, WorkOrderService | WorkOrderTests: transitions refuse further changes. Completion writes no equipment row |
 | NFR-02, NFR-06 expired session | [Security](security.md#v050-controls) | [Auth](../src/frontend/src/Auth.tsx), WorkOrders | work-orders.spec: same user, other user, no browser storage |
 | NFR-04 | Section 12 bounds | Work order list and totals | [Measurement](testing.md#v050-work-orders) |
+
+## v0.6.0 implementation
+
+The [test record](testing.md#v060-preventive-maintenance) states which checks are still open.
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-11 | UC10, SD03, AD02, CD02 | [MaintenanceService](../src/backend/Services/MaintenanceService.Schedules.cs), [schedule](../src/backend/Domain/PreventiveMaintenanceSchedule.cs), [Schedules](../src/frontend/src/Schedules.tsx) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs): create, edit, deactivate, invalid input, stale edits |
+| FR-12 | UC11, SD03 | MaintenanceService, Schedules | ScheduleTests: overdue, due today, order, filters, search, totals, local day |
+| FR-08 preventive, BR-04 | UC12, SD03, AD02 | [WorkOrder](../src/backend/Domain/WorkOrder.cs), [WorkOrderService](../src/backend/Services/WorkOrderService.cs) | ScheduleTests: both sources in lists and details, execution, reassignment |
+| BR-07, NFR-05 | SD03, AD02 | MaintenanceService | ScheduleTests: one order per due date, competing creations, edit against creation, rollback |
+| BR-12, NFR-01, NFR-02 | [Security](security.md#v060-controls) | [SchedulesController](../src/backend/Controllers/SchedulesController.cs), MaintenanceService | ScheduleTests: every route by role, with and without the controller |
+| NFR-06, NFR-07 | [Design system](design_system.md) | Schedules, [Shell](../src/frontend/src/Shell.tsx) | [schedules.spec](../tests/browser/specs/schedules.spec.ts), navigation, search, accessibility and keyboard tests |

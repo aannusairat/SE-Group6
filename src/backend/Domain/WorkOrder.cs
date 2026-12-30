@@ -51,6 +51,30 @@ public sealed class WorkOrder
         };
     }
 
+    // Takes the current due date of the schedule. Advance the schedule in the same transaction (BR-07).
+    public static WorkOrder CreatePreventive(ActiveUser supervisor, PreventiveMaintenanceSchedule schedule, User technician,
+        Priority priority, DateTime utcNow)
+    {
+        RequireRole(supervisor, UserRole.Supervisor);
+        RequireTechnician(technician);
+        if (!schedule.IsActive)
+            throw new InvalidOperationException("Only an active schedule can create work orders.");
+        if (!Enum.IsDefined(priority))
+            throw new ArgumentOutOfRangeException(nameof(priority));
+        RequireTime(utcNow, DateTime.MinValue);
+
+        return new WorkOrder
+        {
+            ScheduleId = schedule.ScheduleId,
+            ScheduledDueDate = schedule.NextDueDate,
+            CreatedBy = supervisor.UserId,
+            AssignedTo = technician.UserId,
+            Priority = priority,
+            Status = WorkOrderStatus.Assigned,
+            CreatedAt = utcNow
+        };
+    }
+
     public void Start(ActiveUser technician, DateTime utcNow)
     {
         RequireAssignee(technician);

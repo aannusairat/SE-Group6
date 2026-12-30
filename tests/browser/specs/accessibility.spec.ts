@@ -28,6 +28,13 @@ const pages: Record<Role, Page[]> = {
     { route: 'requests/23', open: ({ page }) => page.getByRole('button', { name: 'Create work order' }).click() },
     { route: 'work-orders' }, { route: 'work-orders/1' }, { route: 'work-orders?search=zzz' },
     { route: 'work-orders/6', open: ({ page }) => page.getByRole('button', { name: 'Reassign' }).click() },
+    { route: 'work-orders/7' }, { route: 'schedules' }, { route: 'schedules?search=zzz' },
+    { route: 'schedules/1', open: ({ page }) => page.getByRole('button', { name: 'Create work order' }).click() },
+    { route: 'schedules/new', open: ({ page }) => page.getByRole('button', { name: 'Add schedule' }).click() },
+    { route: 'schedules/1/edit', open: async ({ page }) => {
+      await page.getByLabel('Schedule status').selectOption('Inactive')
+      await page.getByRole('button', { name: 'Save changes' }).click()
+    } },
   ],
   technician: [
     { route: 'work-orders' }, { route: 'work-orders/1' }, { route: 'work-orders/99999' },

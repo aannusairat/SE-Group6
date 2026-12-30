@@ -136,6 +136,8 @@ public abstract class MmsApiTest : IAsyncLifetime
     protected sealed class TestClock : TimeProvider
     {
         public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
+        public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Local;
+        public override TimeZoneInfo LocalTimeZone => Zone;
         public override DateTimeOffset GetUtcNow() => Now;
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
         public override long GetTimestamp() => Now.UtcTicks;

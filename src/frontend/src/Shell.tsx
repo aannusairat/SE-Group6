@@ -16,6 +16,7 @@ export const destinations: Destination[] = [
   { section: 'requests', label: 'Maintenance requests', icon: 'requests', group: 'Operations', roles: ['Supervisor'] },
   { section: 'requests', label: 'My maintenance requests', icon: 'requests', group: 'Operations', roles: ['Technician'] },
   { section: 'work-orders', label: 'Work orders', icon: 'wrench', group: 'Operations', roles: ['Supervisor'] },
+  { section: 'schedules', label: 'Preventive maintenance', icon: 'calendar', group: 'Operations', roles: ['Supervisor'] },
   { section: 'equipment', label: 'Equipment', icon: 'equipment', group: 'Operations', roles: everyone },
   { section: 'users', label: 'Users', icon: 'users', group: 'Administration', roles: ['Administrator'] },
   { section: 'activity', label: 'Activity log', icon: 'activity', group: 'Administration', roles: ['Administrator'] },
@@ -144,7 +145,7 @@ export function Shell({ user, section, signOut, busy, children }: {
   }
 
   const trail = path.slice(1).map((step, index) => ({
-    label: steps[step] ?? (['requests', 'work-orders'].includes(section) ? '#' + step : 'Details'),
+    label: steps[step] ?? (['requests', 'work-orders', 'schedules'].includes(section) ? '#' + step : 'Details'),
     href: '#' + path.slice(0, index + 2).join('/'),
   }))
 

@@ -19,6 +19,7 @@ The automated tests use xUnit. Integration tests send real HTTP requests to the 
 | [UnchangedUpdateTests](Mms.Api.Tests/UnchangedUpdateTests.cs) | Saving without changes writes nothing and still passes every check | FR-02, FR-03, FR-04, FR-21 |
 | [ListSupportTests](Mms.Api.Tests/ListSupportTests.cs) | List totals, search in any letter case, status counts and suggestions, with role limits | FR-02, FR-05, FR-06, UX-028 |
 | [WorkOrderTests](Mms.Api.Tests/WorkOrderTests.cs) | Work order creation, access, execution, reassignment, review and competing changes | FR-08, FR-09, FR-10, BR-04, BR-05, BR-06, BR-10 |
+| [ScheduleTests](Mms.Api.Tests/ScheduleTests.cs) | Preventive schedules, overdue rules, one order per due date, both work order sources and competing changes | FR-08, FR-11, FR-12, BR-04, BR-07 |
 | [WorkOrderMigrationTests](Mms.Api.Tests/WorkOrderMigrationTests.cs) | Extension of a populated activity log, rollback, downgrade | FR-21, NFR-05 |
 
 [MmsApiTest](Mms.Api.Tests/MmsApiTest.cs) is the shared setup for the API tests. It contains no test cases.
@@ -55,6 +56,7 @@ The script builds MMS, fills a new isolated database with synthetic records, ins
 | [equipment](browser/specs/equipment.spec.ts), [facility](browser/specs/facility.spec.ts), [users](browser/specs/users.spec.ts) | Forms, lists, unchanged saves, conflicts and the unsaved changes guard |
 | [requests](browser/specs/requests.spec.ts), [activity](browser/specs/activity.spec.ts) | Submission, lost responses, decisions, reopening, log filters and details |
 | [work-orders](browser/specs/work-orders.spec.ts) | Creation, work, completion, review, reassignment, lost responses and conflicts |
+| [schedules](browser/specs/schedules.spec.ts) | Schedules, preventive orders, deactivation, conflicts and lost responses |
 | [search](browser/specs/search.spec.ts) | Search in any letter case on every list |
 | [states](browser/specs/states.spec.ts), [recovery](browser/specs/recovery.spec.ts) | Loading, errors and defects found by the Batch 5 review |
 | [accessibility](browser/specs/accessibility.spec.ts), [keyboard](browser/specs/keyboard.spec.ts) | axe scans, tab order, zoom and reduced motion |

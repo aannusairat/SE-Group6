@@ -135,6 +135,27 @@ await supervisor.send(moved + '/reassign', 'POST', { expectedVersion: 2, technic
   reason: 'Sara is needed for the chiller. القراءة 85°C' })
 await addOrder(20, sara, 'High')
 
+// Preventive schedules in every state. The fourth already has a work order, so its due date has moved on.
+const day = offset => {
+  const date = new Date()
+  date.setDate(date.getDate() + offset)
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
+}
+const plans = [
+  [0, 'Grease both pump bearings and check the shaft seal.', 30, day(-12)],
+  [1, 'Change the oil and the air filter.', 90, day(5)],
+  [8, 'تنظيف المرشحات وفحص حزام المروحة.', 60, day(0)],
+  [4, 'Annual safety valve test. Isolate the boiler first.', 365, day(20)],
+  [2, 'Check the belt tension and tracking.', 14, day(-3)],
+]
+const schedules = []
+for (const [index, task, intervalDays, nextDueDate] of plans)
+  schedules.push((await supervisor.send('schedules', 'POST', { equipmentId: equipment[index].equipmentId, task, intervalDays, nextDueDate })).scheduleId)
+await supervisor.send('schedules/' + schedules[3] + '/work-order', 'POST',
+  { expectedVersion: 1, expectedDueDate: plans[3][3], technicianId: yousef, priority: 'Medium' })
+await supervisor.send('schedules/' + schedules[4], 'PUT',
+  { expectedVersion: 1, task: plans[4][1], intervalDays: 14, nextDueDate: plans[4][3], isActive: false })
+
 const khaled = (await admin.send('users?search=khaled')).items[0]
 await admin.send('users/' + khaled.userId + '/deactivate', 'POST', { expectedVersion: khaled.version })
-console.log('Seeded 13 accounts, 50 equipment records, 34 requests and 6 work orders.')
+console.log('Seeded 13 accounts, 50 equipment records, 34 requests, 7 work orders and 5 schedules.')
