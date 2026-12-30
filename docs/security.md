@@ -61,10 +61,10 @@ The [domain](../src/backend/Domain/MaintenanceRequest.cs) validates required tex
 
 ## Approved controls pending implementation
 
-The preceding sections describe the released baseline. Apply [BR-13?15](requirements.md#5-business-rules) and the [ActivityLog contract](data_model.md#activitylog) in the enhancement batches.
+The preceding sections describe the released baseline. Apply [BR-13-15](requirements.md#5-business-rules) and the [ActivityLog contract](data_model.md#activitylog) in the enhancement batches.
 
 - Administrator-only activation preserves identity, role and history. Never restore old sessions. Recheck the last active administrator and open assignments inside the write transaction. Reject client-supplied activation flags on ordinary profile edits.
-- Self-change uses the authenticated principal, current-password verification, the existing 12?128 character policy, CSRF and bounded attempts. Recheck the credential and version inside the transaction. Commit the hash and event before revoking every session under the existing session gate. Apply the same revocation to administrator resets. Never log passwords, hashes, tokens, cookies, secrets or raw request bodies.
+- Self-change uses the authenticated principal, current-password verification, the existing 12-128 character policy, CSRF and bounded attempts. Recheck the credential and version inside the transaction. Commit the hash and event before revoking every session under the existing session gate. Apply the same revocation to administrator resets. Never log passwords, hashes, tokens, cookies, secrets or raw request bodies.
 - Expose general activity only to administrators. Return event ID, type, actor display name, UTC time and authorized target identifiers. Exclude request events. Supervisors see request history and technicians see only their own. Return cycle, action, actor display name, time and reason. Apply ownership before filtering or paging. Use 404 for foreign request IDs and 403 for excluded roles. Preserve no-store and React text escaping.
 - Reject stale mutations with typed 409 responses. Reopening and order creation check the same request version and cycle. Deny an old assignee access after reassignment. Batch 2 implements the account counter and IP protection described below.
 
