@@ -1,8 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { api, ApiError, errorMessage, type User } from './api'
 import { Button } from './ui/Button'
 import { Notice } from './ui/Feedback'
 import { Wordmark } from './ui/Icon'
+
+interface FormDraft { userId: number; key: string; values: Record<string, string> }
 
 interface AuthState {
   user: User | null
@@ -13,6 +15,9 @@ interface AuthState {
   refresh: (ended?: string) => Promise<void>
   passwordChanged: () => void
   request: typeof api
+  // The changed form on screen, and the one that an expired session removed. Both stay in memory only.
+  openDraft: RefObject<FormDraft | undefined>
+  keptDraft: RefObject<FormDraft | undefined>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -28,11 +33,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<AuthState['notice']>({ text: '' })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const openDraft = useRef<FormDraft>(undefined)
+  const keptDraft = useRef<FormDraft>(undefined)
 
   const refresh = useCallback(async (ended?: string) => {
     setError('')
     try {
-      setUser(await api<User>('auth/me'))
+      const found = await api<User>('auth/me')
+      // Another person must never receive the draft.
+      if (keptDraft.current?.userId !== found.userId) keptDraft.current = undefined
+      setUser(found)
     } catch (error) {
       setUser(null)
       if (error instanceof ApiError && error.status === 401) {
@@ -52,6 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return await api(path, method, body, signal)
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
+        // A second refused call must not clear the draft that the first one kept.
+        keptDraft.current = openDraft.current ?? keptDraft.current
         setUser(null)
         setNotice({ text: error.message })
       }
@@ -72,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     await request<void>('auth/logout', 'POST')
+    keptDraft.current = undefined
     setUser(null)
     setNotice({ text: 'You have signed out.', success: true })
   }
@@ -82,7 +95,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <Notice>{error}</Notice>
     <Button kind="primary" icon="refresh" onClick={() => refresh('')}>Try again</Button>
   </main>
-  return <AuthContext.Provider value={{ user, notice, signIn, signOut, refresh, request, passwordChanged }}>
+  return <AuthContext.Provider value={{ user, notice, signIn, signOut, refresh, request, passwordChanged, openDraft, keptDraft }}>
     {children}
   </AuthContext.Provider>
+}
+
+// Returns the entries that an expired session removed from this form, for the same user only.
+export function useKeptDraft(key: string) {
+  const { user, keptDraft } = useAuth()
+  const [kept] = useState(() => {
+    const draft = keptDraft.current
+    return draft?.key === key && draft.userId === user?.userId ? draft.values : undefined
+  })
+  useEffect(() => { if (kept) keptDraft.current = undefined }, [kept, keptDraft])
+  return kept
+}
+
+// Offers the current entries for keeping while the form is on screen and has changes.
+export function useKeepDraft(key: string, values: Record<string, string>, dirty: boolean) {
+  const { user, openDraft } = useAuth()
+  const userId = user?.userId
+  useEffect(() => {
+    if (!dirty || !userId) return
+    openDraft.current = { userId, key, values }
+    return () => { openDraft.current = undefined }
+  }, [key, values, dirty, userId, openDraft])
 }

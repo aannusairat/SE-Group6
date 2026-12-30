@@ -12,8 +12,10 @@ const everyone: Role[] = ['Administrator', 'Supervisor', 'Technician']
 
 // One list drives the navigation, breadcrumbs and access messages. The server enforces access.
 export const destinations: Destination[] = [
+  { section: 'work-orders', label: 'My work orders', icon: 'wrench', group: 'Operations', roles: ['Technician'] },
   { section: 'requests', label: 'Maintenance requests', icon: 'requests', group: 'Operations', roles: ['Supervisor'] },
   { section: 'requests', label: 'My maintenance requests', icon: 'requests', group: 'Operations', roles: ['Technician'] },
+  { section: 'work-orders', label: 'Work orders', icon: 'wrench', group: 'Operations', roles: ['Supervisor'] },
   { section: 'equipment', label: 'Equipment', icon: 'equipment', group: 'Operations', roles: everyone },
   { section: 'users', label: 'Users', icon: 'users', group: 'Administration', roles: ['Administrator'] },
   { section: 'activity', label: 'Activity log', icon: 'activity', group: 'Administration', roles: ['Administrator'] },
@@ -21,7 +23,7 @@ export const destinations: Destination[] = [
   { section: 'account', label: 'My account', icon: 'user', group: 'Settings', roles: everyone },
 ]
 
-export const landing: Record<Role, string> = { Administrator: 'equipment', Supervisor: 'requests', Technician: 'requests' }
+export const landing: Record<Role, string> = { Administrator: 'equipment', Supervisor: 'requests', Technician: 'work-orders' }
 
 export const destinationFor = (role: Role, section: string) =>
   destinations.find(item => item.section === section && item.roles.includes(role))
@@ -105,7 +107,7 @@ function AccountMenu({ user, signOut, busy }: { user: User; signOut: () => void;
   </div>
 }
 
-const steps: Record<string, string> = { new: 'New', edit: 'Edit', password: 'Change password' }
+const steps: Record<string, string> = { new: 'New', edit: 'Edit', password: 'Change password', complete: 'Complete' }
 const narrowKey = 'mms:narrow-navigation'
 
 function storedNarrow() {
@@ -142,7 +144,7 @@ export function Shell({ user, section, signOut, busy, children }: {
   }
 
   const trail = path.slice(1).map((step, index) => ({
-    label: steps[step] ?? (section === 'requests' ? '#' + step : 'Details'),
+    label: steps[step] ?? (['requests', 'work-orders'].includes(section) ? '#' + step : 'Details'),
     href: '#' + path.slice(0, index + 2).join('/'),
   }))
 

@@ -159,7 +159,7 @@
           <mxGeometry x="12" y="375" width="796" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_WorkOrderService" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="935" y="760" width="650" height="290" as="geometry" />
+          <mxGeometry x="935" y="760" width="650" height="320" as="geometry" />
         </mxCell>
         <mxCell id="header_class_WorkOrderService" parent="class_WorkOrderService" vertex="1" value="«service»&lt;br&gt;WorkOrderService" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="650" height="60" as="geometry" />
@@ -187,6 +187,9 @@
         </mxCell>
         <mxCell id="class_WorkOrderService_listActiveTechnicians" parent="class_WorkOrderService" vertex="1" value="+ listActiveTechnicians() : TechnicianSummary[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="255" width="626" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="class_WorkOrderService_countWorkOrders" parent="class_WorkOrderService" vertex="1" value="+ countWorkOrders() : WorkOrderCounts" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="285" width="626" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_ReportingService" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
           <mxGeometry x="1645" y="760" width="560" height="170" as="geometry" />

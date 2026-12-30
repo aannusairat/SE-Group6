@@ -138,11 +138,11 @@ npm.cmd --prefix src/frontend ci
 npm.cmd --prefix src/frontend run build
 ```
 
-The migrations create or upgrade `%LOCALAPPDATA%\MMS\mms.db` with one sample facility and empty `USERS`, `EQUIPMENT` and `MAINTENANCE_REQUEST` tables on a fresh install. `AddMaintenanceRequests` upgrades v0.3.0 with request history, retaining the facility, users and equipment. To override the path, set `$env:Database__Path` to an absolute file path in the migration, bootstrap and API shells. `AddReliabilityControls` adds record versions and submission IDs. `AddProfiles` adds the facility, user and equipment profile fields. `AddActivityLog` adds the `ACTIVITY_LOG` table and moves existing request decisions into it. The API opens an existing database. Health returns 503 for a missing file.
+The migrations create or upgrade `%LOCALAPPDATA%\MMS\mms.db` with one sample facility and empty `USERS`, `EQUIPMENT` and `MAINTENANCE_REQUEST` tables on a fresh install. `AddMaintenanceRequests` upgrades v0.3.0 with request history, retaining the facility, users and equipment. To override the path, set `$env:Database__Path` to an absolute file path in the migration, bootstrap and API shells. `AddReliabilityControls` adds record versions and submission IDs. `AddProfiles` adds the facility, user and equipment profile fields. `AddActivityLog` adds the `ACTIVITY_LOG` table and moves existing request decisions into it. `AddWorkOrders` adds the work order tables and extends the log. The API opens an existing database. Health returns 503 for a missing file.
 
 #### Back up before upgrading
 
-`AddProfiles` rebuilds SQLite tables. If it is interrupted, the database can be left partly upgraded. `AddActivityLog` runs in one transaction. It stops without changes if an existing decision is incomplete. Stop the API, then copy the database and any `-wal` and `-shm` files beside it.
+`AddProfiles` rebuilds SQLite tables. If it is interrupted, the database can be left partly upgraded. `AddActivityLog` and `AddWorkOrders` each run in one transaction. `AddActivityLog` stops without changes if an existing decision is incomplete. Stop the API, then copy the database and any `-wal` and `-shm` files beside it.
 
 ```powershell
 $mmsDb = if ($env:Database__Path) { $env:Database__Path } else { Join-Path $env:LOCALAPPDATA "MMS\mms.db" }
@@ -202,12 +202,13 @@ Open [MMS](https://localhost:5173/) and sign in. Each role starts on its main pa
 | Role | Starts on | Can do |
 |---|---|---|
 | Administrator | Equipment | Register and edit equipment, manage users and the facility, and search recorded changes in the Activity log |
-| Supervisor | Maintenance requests | Approve, reject with a reason or reopen a request, and view equipment |
-| Technician | My maintenance requests | Submit a request for registered equipment, follow its decisions, and view equipment |
+| Supervisor | Maintenance requests | Approve, reject with a reason or reopen a request, create, reassign and review work orders, and view equipment |
+| Technician | My work orders | Start and complete assigned work orders, submit a request for registered equipment, follow its decisions, and view equipment |
 
 - Click a total above a list to filter by that status. Lists show 10 records per page, or 25 or 50.
 - MMS generates each asset tag at registration. The tag never changes.
 - Request details show every decision. If two supervisors act on the same request, the second sees the saved decision.
+- Create a work order from an approved request. The request can then no longer be reopened. Reassign the open orders of a technician before deactivating the account.
 - Every user can view their profile and change their password from the profile menu. A password change ends all their sessions.
 - Sign out from the sidebar or the profile menu.
 
@@ -229,7 +230,7 @@ The MMS will be developed through design checkpoints and functional increments, 
 | `v0.2.1-design`, `v0.3.0-design` | `465ca8b` | Documentation fixes and structural milestone |
 | `v0.4.0-design` | `66baca2` | Complete revised requirements, design and traceability |
 
-The working releases are v0.1.0 foundation, v0.2.0 authentication and accounts, v0.3.0 facility and equipment, and v0.4.0 requests (PR #5, merge `0bb1382`). The [approved enhancements](docs/enhancement_checklist.md) precede Work Orders. Batches 1 and 2 are approved. Batch 3 has technical approval and its manual acceptance is pending. Batch 4 has technical approval with manual acceptance deferred. Batch 5 redesigns the interface and awaits student review. Setup above describes the current branch with all five batches. Batches 3 and 4 will be released together.
+The working releases are v0.1.0 foundation, v0.2.0 authentication and accounts, v0.3.0 facility and equipment, and v0.4.0 requests (PR #5, merge `0bb1382`). The [approved enhancements](docs/enhancement_checklist.md) in Batches 1 to 5 form the v0.4.1 baseline (PR #6, merge `91ad913`). Setup above describes the current branch, which adds v0.5.0 work orders. v0.5.0 awaits student review. Manual acceptance of Batches 3 to 5 and v0.5.0 is pending.
 
 ## 6. Contributions
 

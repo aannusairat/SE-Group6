@@ -66,6 +66,22 @@ Every list response contains `items`, `page`, `pageSize`, `hasNext` and `totalCo
 
 Write the activity event in the same transaction as the change it records. Add no update or delete route for events. A stale version or cycle returns 409 with `urn:mms:stale-version`. Reviewing a decided request returns `urn:mms:request-reviewed`. Reopening a pending request returns `urn:mms:request-pending`. A server clock behind the last event returns `urn:mms:server-clock`.
 
+## Work order API
+
+| Route | Access | Behavior |
+|---|---|---|
+| POST /api/requests/{id}/work-order | Supervisor | Send expectedVersion, expectedCycle, technicianId and priority (`Low`, `Medium` or `High`). Return the workOrderId |
+| GET /api/work-orders | Supervisor, Technician | List orders in pages. Filter by search, status and priority. A technician lists only their own |
+| GET /api/work-orders/summary | Supervisor, Technician | Count the same orders by status |
+| GET /api/work-orders/technicians | Supervisor | List the ID and name of active technicians |
+| GET /api/work-orders/{id} | Supervisor, assigned technician | Return one order with its version |
+| POST /api/work-orders/{id}/start | Assigned technician | Send expectedVersion |
+| POST /api/work-orders/{id}/complete | Assigned technician | Send expectedVersion, maintenanceDescription and otherCost. After a shutdown also send downtimeStart and downtimeEnd in UTC |
+| POST /api/work-orders/{id}/reassign | Supervisor | Send expectedVersion, technicianId, reason and `confirmed: true` |
+| POST /api/work-orders/{id}/review | Supervisor | Send expectedVersion |
+
+The [security controls](docs/security.md#v050-controls) list the 409 problem types.
+
 ## Review and release
 
 1. Run `dotnet build MMS.slnx --no-restore`, `dotnet test MMS.slnx --no-build`, `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` and `npm.cmd --prefix src/frontend run build`. Check role boundaries, SQLite concurrency, failure paths and keyboard flows at 360, 390, 768, 1280 and 1920 px. The [visual review script](tests/README.md#review-the-interface) starts MMS with sample records. For interface changes, also run the [browser tests](tests/README.md#run-the-browser-tests).

@@ -20,13 +20,24 @@ const pages: Record<Role, Page[]> = {
     } },
     { route: 'facility/edit' },
     { route: 'account', open: ({ page }) => page.getByRole('button', { name: /^Profile menu/ }).click() },
-    { route: 'account/password' }, { route: 'requests' }, { route: 'nothing' }, { route: 'equipment/99999' },
+    { route: 'account/password' }, { route: 'work-orders' }, { route: 'nothing' }, { route: 'equipment/99999' },
   ],
   supervisor: [
     { route: 'requests' }, { route: 'requests/new' }, { route: 'equipment' },
     { route: 'requests/5', open: ({ page }) => page.getByRole('button', { name: /^(Reject|Reopen)/ }).first().click() },
+    { route: 'requests/23', open: ({ page }) => page.getByRole('button', { name: 'Create work order' }).click() },
+    { route: 'work-orders' }, { route: 'work-orders/1' }, { route: 'work-orders?search=zzz' },
+    { route: 'work-orders/6', open: ({ page }) => page.getByRole('button', { name: 'Reassign' }).click() },
   ],
-  technician: [{ route: 'requests' }, { route: 'requests/new' }, { route: 'requests/34' }, { route: 'equipment/1' }],
+  technician: [
+    { route: 'work-orders' }, { route: 'work-orders/1' }, { route: 'work-orders/99999' },
+    { route: 'work-orders/4', open: ({ page }) => page.getByRole('button', { name: 'Start work' }).click() },
+    { route: 'work-orders/3/complete', open: async ({ page }) => {
+      await page.getByLabel('Was the equipment shut down?').selectOption('yes')
+      await page.getByRole('button', { name: 'Complete work' }).click()
+    } },
+    { route: 'requests' }, { route: 'requests/new' }, { route: 'requests/34' }, { route: 'equipment/1' },
+  ],
 }
 
 async function scan({ page }: Mms) {

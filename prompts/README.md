@@ -22,6 +22,7 @@ This folder stores the instructions given to the AI agents. The [AI development 
 | v0.2.0 | [Authentication and users](v0.2.0-authentication-user-management.md) | [Authentication review](v0.2.0-authentication-review.md) |
 | v0.3.0 | [Facility and equipment](v0.3.0-facility-equipment-management.md) | [Equipment review](v0.3.0-facility-equipment-review.md) |
 | v0.4.0 | [Maintenance requests](v0.4.0-maintenance-requests.md) | [Request review](v0.4.0-maintenance-requests-review.md), [UI refinement](v0.4.0-maintenance-requests-ui-refinement.md) |
+| v0.5.0 | [Work orders](v0.5.0-work-orders.md) | None |
 
 ## Enhancement prompts after v0.4.0
 

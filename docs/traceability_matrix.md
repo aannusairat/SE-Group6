@@ -241,10 +241,10 @@ The student approved the corrections and the design baseline. Manual acceptance 
 | Decision | Requirement and design | Implementation | Evidence |
 |---|---|---|---|
 | D11 | FR-01/02, BR-02/15, UC05, UC20, CD02, SD01, SD06 | [AdministrationService](../src/backend/Services/AdministrationService.cs), [UsersController](../src/backend/Controllers/UsersController.cs), [Users](../src/frontend/src/Users.tsx) | [AccountSecurityTests](../tests/Mms.Api.Tests/AccountSecurityTests.cs), [browser check](testing.md#final-design-corrections) |
-| D12 | FR-21, BR-13, CD01, ERD, [stages](data_model.md#staged-schema-delivery) | First stage in [Batch 4](#batch-4-implementation). v0.5.0 planned | [Populated upgrade](testing.md#batch-4-migration). v0.5.0 comparison planned |
+| D12 | FR-21, BR-13, CD01, ERD, [stages](data_model.md#staged-schema-delivery) | [Batch 4](#batch-4-implementation) and [v0.5.0](#v050-implementation) | [Batch 4 upgrade](testing.md#batch-4-migration), [v0.5.0 upgrade](testing.md#v050-work-orders) |
 | D13 | FR-21, BR-13, UC21 | Implemented in Batch 4 | [ActivityLogTests](../tests/Mms.Api.Tests/ActivityLogTests.cs) |
-| D14 | FR-08/11/19, BR-04/11, UC10, UC12, UC19, ERD | Planned for v0.5.0 and v0.9.0 | Migration order and repeated setup run planned |
-| M2 lookups | FR-08/14, BR-05/08/12, UC08, UC12, UC18, CD02 | Planned for v0.5.0 and v0.7.0 | Role, resource and field exposure tests planned |
+| D14 | FR-08/11/19, BR-04/11, UC10, UC12, UC19, ERD | Schedule table in [v0.5.0](#v050-implementation). Sensor setup planned for v0.9.0 | [WorkOrderMigrationTests](../tests/Mms.Api.Tests/WorkOrderMigrationTests.cs). Repeated setup run planned |
+| M2 lookups | FR-08/14, BR-05/08/12, UC08, UC12, UC18, CD02 | Technician lookup in [v0.5.0](#v050-implementation). Parts lookup planned for v0.7.0 | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) for technicians. Parts tests planned |
 | L7 | FR-17, UC14, SD07 | Planned for v0.8.0 | Separate downtime and cost totals planned |
 
 ## Batch 4 implementation
@@ -260,10 +260,10 @@ The [test record](testing.md#batch-4-activity-log-and-reopening) covers the loca
 | FR-17, D05 metrics | UC14, SD07 | Calculated in [request DTOs](../src/backend/Dtos/MaintenanceRequests.cs) | First response and cycle durations across three cycles |
 | NFR-05, A01 | ERD, [migration](data_model.md#batch-4-physical-migration) | [AddActivityLog](../src/backend/Data/Migrations/20261230113211_AddActivityLog.cs) | [ActivityMigrationTests](../tests/Mms.Api.Tests/ActivityMigrationTests.cs), populated upgrade |
 | FR-02/03/04, FR-21, BR-15 unchanged updates | UC05, UC06, UC07, SD06 | [User](../src/backend/Domain/User.cs), [Facility](../src/backend/Domain/Facility.cs), [Equipment](../src/backend/Domain/Equipment.cs) and AdministrationService | [UnchangedUpdateTests](../tests/Mms.Api.Tests/UnchangedUpdateTests.cs), browser checks |
-| BR-05, FR-02/08/09, A02 stranded orders | UC05, UC12, SD04, SD06 | Planned for v0.5.0 with D02 and D07 | Reassignment and account races planned |
+| BR-05, FR-02/08/09, A02 stranded orders | UC05, UC12, SD04, SD06 | [v0.5.0](#v050-implementation) | Reassignment and account races |
 | FR-16, BR-12, UX-020 equipment history | UC04, UC18, SD04 | Planned for v0.8.0 | Planned |
 | NFR-09, A09 final report and contributions | [Plan](incremental_development_plan.md) | Baseline reconciled in Batch 1. Report and contributions planned for v1.0.0 | Clean setup check planned |
-| BR-04 linked-order limit | UC12, SD02 | Planned for v0.5.0 | [Mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050) |
+| BR-04 linked-order limit | UC12, SD02 | [v0.5.0](#v050-implementation) | [Mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050) passed |
 | D15, D16 | FR-13/14/19, UC08, UC18, UC19 | Planned for v0.7.0 and v0.9.0 | Role and repeated-setup tests planned |
 
 ## Batch 5 implementation
@@ -288,3 +288,22 @@ The [test record](testing.md#batch-5-interface-redesign) covers the local candid
 | NFR-06, UX-010 branding | [Signature](design_system.md#wordmark-and-sign-in-panel) | [Wordmark](../src/frontend/src/ui/Icon.tsx), [Login](../src/frontend/src/Login.tsx) | [sign-in.spec](../tests/browser/specs/sign-in.spec.ts), [navigation.spec](../tests/browser/specs/navigation.spec.ts) |
 
 The browser checks named above are the tests in [tests/browser](../tests/README.md#run-the-browser-tests).
+
+## v0.5.0 implementation
+
+The [test record](testing.md#v050-work-orders) covers the local candidate. Student review and manual acceptance are pending. Preventive orders (FR-08) follow in v0.6.0, and parts and total cost (BR-09) in v0.7.0.
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-08 corrective, BR-04, BR-15 | UC12, SD02, AD01, CD02, ERD | [MaintenanceService](../src/backend/Services/MaintenanceService.cs), [WorkOrder](../src/backend/Domain/WorkOrder.cs), [Requests](../src/frontend/src/Requests.tsx) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs): eligible requests, one order, competing creations |
+| BR-03 reopening gate | UC09, SD02 | MaintenanceService | WorkOrderTests: refusal, creation racing with reopening |
+| FR-02/08, BR-05, D02, D07, A02 | UC05, UC12, SD04, SD06, AD03 | [WorkOrderService](../src/backend/Services/WorkOrderService.cs), [AdministrationService](../src/backend/Services/AdministrationService.cs) | WorkOrderTests: eligibility, handoff, former assignee, account races |
+| FR-09, BR-06, BR-09 cost, BR-10, D08 | UC17, UC18, SD04, AD03 | WorkOrder, [MaintenanceRecord](../src/backend/Domain/MaintenanceRecord.cs), [WorkOrders](../src/frontend/src/WorkOrders.tsx) | WorkOrderTests: transitions, invalid input, zero and actual downtime |
+| FR-10 | UC13, SD04 | WorkOrderService, WorkOrders | WorkOrderTests: totals, filters, review |
+| BR-12, NFR-01, NFR-02 | [Security](security.md#v050-controls) | [WorkOrdersController](../src/backend/Controllers/WorkOrdersController.cs), WorkOrderService | WorkOrderTests: every route by role and owner, with and without the controller |
+| FR-21, BR-13, D12, D14, NFR-05 | ERD, [migration](data_model.md#v050-physical-migration) | [AddWorkOrders](../src/backend/Data/Migrations/20261230143015_AddWorkOrders.cs), [ActivityLog](../src/backend/Domain/ActivityLog.cs) | [WorkOrderMigrationTests](../tests/Mms.Api.Tests/WorkOrderMigrationTests.cs), rollback of a failed event |
+| NFR-06, NFR-07, D09, UX-023 | [Design system](design_system.md) | [Shell](../src/frontend/src/Shell.tsx), WorkOrders, [Commands](../src/frontend/src/Commands.tsx) | [work-orders.spec](../tests/browser/specs/work-orders.spec.ts), navigation, accessibility and keyboard tests |
+| BR-09 currency, D17 | [Decisions](enhancement_checklist.md#approved-decisions-for-v050) | [Money](../src/frontend/src/ui/Format.tsx), WorkOrders | work-orders.spec: confirmation and details show JOD |
+| FR-04/09/10, D18, D19 | Decisions, SD04 | WorkOrder, WorkOrderService | WorkOrderTests: transitions refuse further changes. Completion writes no equipment row |
+| NFR-02, NFR-06 expired session | [Security](security.md#v050-controls) | [Auth](../src/frontend/src/Auth.tsx), WorkOrders | work-orders.spec: same user, other user, no browser storage |
+| NFR-04 | Section 12 bounds | Work order list and totals | [Measurement](testing.md#v050-work-orders) |

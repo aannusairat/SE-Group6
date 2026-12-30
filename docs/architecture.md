@@ -92,7 +92,7 @@ Reviewed all documentation, course instructions, 18 Draw.io sources and their SV
 
 Keep the existing three tiers. Controllers validate explicit DTOs and expected versions. AuthService owns credential changes. AdministrationService owns profiles, activation and tag allocation. MaintenanceService owns request cycles and order creation. WorkOrderService owns reassignment and execution. Each service appends its own events through the same scoped EF context and transaction. General audit queries belong to AdministrationService. MaintenanceService projects owner-scoped decision history. ReportingService derives first and cycle durations. See [data model](data_model.md), [security](security.md) and [delivery order](enhancement_checklist.md).
 
-The approved design supersedes the baseline table count and review rules. The released v0.4.0 application uses four tables. The current branch adds the fifth, ACTIVITY_LOG. The in-process sensor worker and transient sessions retain their existing boundaries.
+The approved design supersedes the baseline table count and review rules. The released v0.4.0 application uses four tables. Batch 4 adds ACTIVITY_LOG and v0.5.0 adds three more. The in-process sensor worker and transient sessions retain their existing boundaries.
 
 ## 11. Final design decisions
 
@@ -118,13 +118,13 @@ The student approved D11 to D14 on 30 December 2026. The [decision record](enhan
 
 | Topic | Implemented now | Final design |
 |---|---|---|
-| Tables | Five, including the first stage of ACTIVITY_LOG | 13, added in [stages](data_model.md#staged-schema-delivery) |
+| Tables | Eight, with the complete ACTIVITY_LOG | 13, added in [stages](data_model.md#staged-schema-delivery) |
 | Own password | Blocked in user management and changed under My account | Same. ActivityLog records both |
-| Services | Auth, Administration and Maintenance | Adds WorkOrder, Reporting, Monitoring, scheduler and sensor worker |
+| Services | Auth, Administration, Maintenance and WorkOrder | Adds Reporting, Monitoring, scheduler and sensor worker |
 
 AuthService and AdministrationService both use the transient session store. AdministrationService revokes a user's sessions after a password reset, role change or deactivation.
 
-Two lookups are design contracts for later releases. Neither is implemented.
+Two lookups have fixed contracts. The first is implemented.
 
 | Operation | Release | Access and result |
 |---|---|---|
@@ -173,3 +173,21 @@ The browser uses these additions, which leave every existing route and field unc
 - The API default stays at 50 records per page. The interface always sends 10, 25 or 50.
 - Every search ignores the case of English letters. [SearchPattern](../src/backend/Services/SearchPattern.cs) builds one escaped `LIKE` pattern for lists, options and suggestions. SQLite still distinguishes the case of accented letters, such as É and é. Arabic has no letter case.
 - Totals and rows are separate reads, so a change between them can show for a moment.
+
+## 16. v0.5.0 implementation
+
+Corrective work orders use the existing tiers and packages. [MaintenanceService](../src/backend/Services/MaintenanceService.cs) creates an order from its request. [WorkOrderService](../src/backend/Services/WorkOrderService.cs) runs every later step. [WorkOrder](../src/backend/Domain/WorkOrder.cs) enforces the transitions.
+
+| Route | Access | Behavior |
+|---|---|---|
+| POST /api/requests/{id}/work-order | Supervisor | Creates one order from an approved request. Checks the request version and cycle |
+| GET /api/work-orders, /summary, /{id} | Supervisor, assigned technician | Page with search, `status` and `priority`, counts by status, and one order |
+| GET /api/work-orders/technicians | Supervisor | ID and name of active technicians |
+| POST /api/work-orders/{id}/start, /complete | Assigned technician | Starts the work, then records details, additional cost and any shutdown |
+| POST /api/work-orders/{id}/reassign, /review | Supervisor | Moves an open order with a reason, and closes a completed one |
+
+- Every write checks the user, the current assignee, version and status after it holds the SQLite writer. Reopening, account changes and progress therefore run one after the other.
+- `CanReceiveWork` in [User](../src/backend/Domain/User.cs) is the one eligibility rule for the technician list, creation and reassignment.
+- An order does not change the version of its request or the status of the equipment.
+- The browser uses one hook, [useCommands](../src/frontend/src/Commands.tsx), for request decisions and work order commands. It reads the record back after every write.
+- CD02 shows the counts by status. The single list route serves both list operations.

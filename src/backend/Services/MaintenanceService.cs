@@ -6,9 +6,12 @@ using Mms.Api.Dtos;
 
 namespace Mms.Api.Services;
 
-public enum RequestResult { Saved, Unauthorized, Missing, AlreadyReviewed, AlreadyPending, Stale, ClockBehind, SubmissionConflict }
+public enum RequestResult { Saved, Unauthorized, Missing, AlreadyReviewed, AlreadyPending, Stale, ClockBehind, SubmissionConflict,
+    NotApproved, OrderExists, TechnicianUnavailable }
 
 public sealed record SubmissionResult(RequestResult Result, int? RequestId = null);
+
+public sealed record OrderResult(RequestResult Result, int? WorkOrderId = null);
 
 public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimeProvider clock)
 {
@@ -19,6 +22,8 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
         if (user is null)
             return null;
 
+        // Technicians reach work orders only through their own assignments (BR-12).
+        var showOrder = user.Role == UserRole.Supervisor;
         var requests = VisibleTo(user);
         if (page.Status != null)
         {
@@ -42,7 +47,9 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
             .Select(x => new RequestSummary(x.request.RequestId, x.equipment.AssetTag, x.equipment.Name,
                 x.equipment.Status.ToString(), x.FullName, x.request.Description, x.request.SubmittedAt,
                 (DateTime?)x.decision!.OccurredAt, x.request.Status.ToString(), x.decision.Reason,
-                x.request.Version, x.request.ReviewCycle));
+                x.request.Version, x.request.ReviewCycle,
+                showOrder ? db.WorkOrders.Where(o => o.RequestId == x.request.RequestId)
+                    .Select(o => (int?)o.WorkOrderId).SingleOrDefault() : null));
         return await page.ReadAsync(summaries, cancellationToken);
     }
 
@@ -64,6 +71,7 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
         if (user is null)
             return null;
 
+        var showOrder = user.Role == UserRole.Supervisor;
         var details = from request in VisibleTo(user)
                       where request.RequestId == id
                       join equipment in db.Equipment on request.EquipmentId equals equipment.EquipmentId
@@ -76,7 +84,9 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
                           equipment.Name, equipment.Status.ToString(), request.SubmittedBy, technician.FullName,
                           (int?)decision!.ActorId, request.Description, request.SubmittedAt, (DateTime?)decision.OccurredAt,
                           request.Status.ToString(), decision.Reason, request.Version, request.ReviewCycle,
-                          (DateTime?)first!.OccurredAt);
+                          (DateTime?)first!.OccurredAt,
+                          showOrder ? db.WorkOrders.Where(o => o.RequestId == request.RequestId)
+                              .Select(o => (int?)o.WorkOrderId).SingleOrDefault() : null);
         return await details.SingleOrDefaultAsync(cancellationToken);
     }
 
@@ -144,20 +154,61 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
 
     public Task<RequestResult> RespondAsync(ClaimsPrincipal actor, int id, int expectedVersion,
         int expectedCycle, string? rejectionReason, CancellationToken cancellationToken) =>
-        TransitionAsync(actor, id, expectedVersion, expectedCycle, request => request.Status == RequestStatus.Pending
-            ? null : RequestResult.AlreadyReviewed, (request, supervisor, lastChange, now) => rejectionReason is null
+        TransitionAsync(actor, id, expectedVersion, expectedCycle, request => Task.FromResult<RequestResult?>(
+            request.Status == RequestStatus.Pending ? null : RequestResult.AlreadyReviewed), (request, supervisor, lastChange, now) => rejectionReason is null
             ? request.Approve(supervisor, lastChange, now)
             : request.Reject(supervisor, lastChange, now, rejectionReason), cancellationToken);
 
-    // v0.5.0 must also reject a request with a linked work order here, inside the same transaction.
+    // A linked work order keeps its approval. The check shares the writer with order creation (BR-03, BR-15).
     public Task<RequestResult> ReopenAsync(ClaimsPrincipal actor, int id, int expectedVersion,
         int expectedCycle, string reason, CancellationToken cancellationToken) =>
-        TransitionAsync(actor, id, expectedVersion, expectedCycle, request => request.Status != RequestStatus.Pending
-            ? null : RequestResult.AlreadyPending, (request, supervisor, lastChange, now) =>
+        TransitionAsync(actor, id, expectedVersion, expectedCycle, async request =>
+            request.Status == RequestStatus.Pending ? RequestResult.AlreadyPending
+                : await HasOrderAsync(id, cancellationToken) ? RequestResult.OrderExists : null, (request, supervisor, lastChange, now) =>
             request.Reopen(supervisor, lastChange, now, reason), cancellationToken);
 
+    public async Task<OrderResult> CreateCorrectiveOrderAsync(ClaimsPrincipal actor, int id, int expectedVersion,
+        int expectedCycle, int technicianId, Priority priority, CancellationToken cancellationToken)
+    {
+        // The same writer serializes reopening, account changes and other orders for this request.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var supervisor = await auth.AuthorizeAsync(actor, cancellationToken);
+        if (supervisor?.Role != UserRole.Supervisor)
+            return new(RequestResult.Unauthorized);
+
+        var request = await db.MaintenanceRequests.AsNoTracking().SingleOrDefaultAsync(r => r.RequestId == id, cancellationToken);
+        if (request is null)
+            return new(RequestResult.Missing);
+        if (request.Version != expectedVersion || request.ReviewCycle != expectedCycle)
+            return new(RequestResult.Stale);
+        if (request.Status != RequestStatus.Approved)
+            return new(RequestResult.NotApproved);
+        if (await HasOrderAsync(id, cancellationToken))
+            return new(RequestResult.OrderExists);
+        var technician = await db.Users.AsNoTracking().Where(User.CanReceiveWork)
+            .SingleOrDefaultAsync(u => u.UserId == technicianId, cancellationToken);
+        if (technician is null)
+            return new(RequestResult.TechnicianUnavailable);
+        var now = clock.GetUtcNow().UtcDateTime;
+        if (now < await LastChangeAsync(request, cancellationToken))
+            return new(RequestResult.ClockBehind);
+
+        var order = WorkOrder.CreateCorrective(supervisor, request, technician, priority, now);
+        db.WorkOrders.Add(order);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return new(RequestResult.Saved, order.WorkOrderId);
+    }
+
+    private Task<bool> HasOrderAsync(int requestId, CancellationToken cancellationToken) =>
+        db.WorkOrders.AnyAsync(o => o.RequestId == requestId, cancellationToken);
+
+    private async Task<DateTime> LastChangeAsync(MaintenanceRequest request, CancellationToken cancellationToken) =>
+        await db.ActivityLogs.Where(a => a.RequestId == request.RequestId)
+            .MaxAsync(a => (DateTime?)a.OccurredAt, cancellationToken) ?? request.SubmittedAt;
+
     private async Task<RequestResult> TransitionAsync(ClaimsPrincipal actor, int id, int expectedVersion,
-        int expectedCycle, Func<MaintenanceRequest, RequestResult?> refuse,
+        int expectedCycle, Func<MaintenanceRequest, Task<RequestResult?>> refuse,
         Func<MaintenanceRequest, ActiveUser, DateTime, DateTime, ActivityLog> apply, CancellationToken cancellationToken)
     {
         // SQLite acquires the writer before checking the reviewed version and cycle.
@@ -171,11 +222,10 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
             return RequestResult.Missing;
         if (request.Version != expectedVersion || request.ReviewCycle != expectedCycle)
             return RequestResult.Stale;
-        if (refuse(request) is { } refused)
+        if (await refuse(request) is { } refused)
             return refused;
 
-        var lastChange = await db.ActivityLogs.Where(a => a.RequestId == id)
-            .MaxAsync(a => (DateTime?)a.OccurredAt, cancellationToken) ?? request.SubmittedAt;
+        var lastChange = await LastChangeAsync(request, cancellationToken);
         var now = clock.GetUtcNow().UtcDateTime;
         if (now < lastChange)
             return RequestResult.ClockBehind;

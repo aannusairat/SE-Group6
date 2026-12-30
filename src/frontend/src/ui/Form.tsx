@@ -5,9 +5,10 @@ import { trimText, type Rule } from './validate'
 
 type Values = Record<string, string>
 
-export function useForm<T extends Values>(initial: T, rules: { [K in keyof T]?: Rule }) {
+// A draft fills the form with unsaved entries, so they still count as changes.
+export function useForm<T extends Values>(initial: T, rules: { [K in keyof T]?: Rule }, draft?: Values) {
   const [base, setBase] = useState(initial)
-  const [values, setValues] = useState(initial)
+  const [values, setValues] = useState<T>({ ...initial, ...draft })
   const [errors, setErrors] = useState<{ [K in keyof T]?: string }>({})
   const [target, setTarget] = useState<{ name: string }>()
   const names = Object.keys(initial) as (keyof T & string)[]
@@ -87,14 +88,16 @@ const described = (name: string, error?: string, hint?: ReactNode) => ({
   'aria-describedby': [hint && name + '-hint', error && name + '-error'].filter(Boolean).join(' ') || undefined,
 })
 
-export function TextField({ name, value, error, onChange, onBlur, label, hint, optional, type = 'text', rows, limit, autoComplete = 'off' }:
-  FieldProps & { type?: 'text' | 'email' | 'tel' | 'date'; rows?: number; limit?: number; autoComplete?: string }) {
+export function TextField({ name, value, error, onChange, onBlur, label, hint, optional, type = 'text', rows, limit, autoComplete = 'off', inputMode }:
+  FieldProps & { type?: 'text' | 'email' | 'tel' | 'date' | 'datetime-local'; inputMode?: 'decimal'; rows?: number; limit?: number; autoComplete?: string }) {
   const length = trimText(value).length
   const props = {
     id: name, name, value, autoComplete, onBlur, required: !optional, className: 'control', ...described(name, error, hint),
     // Phone numbers, emails and dates always read left to right.
-    dir: type === 'text' ? 'auto' : 'ltr',
+    dir: type === 'text' && !inputMode ? 'auto' : 'ltr',
   }
+  // Four-digit years only.
+  const time = type === 'datetime-local' ? 'T00:00' : ''
   return <Field name={name} label={label} error={error} optional={optional} wide={!!rows}
     hint={hint}>
     {rows ? <>
@@ -102,7 +105,8 @@ export function TextField({ name, value, error, onChange, onBlur, label, hint, o
       {limit && length > limit * .8 && <span className={'counter' + (length > limit ? ' counter-over' : '')} aria-hidden="true">
         {length.toLocaleString('en')} / {limit.toLocaleString('en')}
       </span>}
-    </> : <input {...props} type={type} min={type === 'date' ? '1900-01-01' : undefined} max={type === 'date' ? '9999-12-31' : undefined}
+    </> : <input {...props} type={type} inputMode={inputMode} min={type.startsWith('date') ? '1900-01-01' + time : undefined}
+      max={type.startsWith('date') ? '9999-12-31' + time : undefined}
       onChange={event => onChange(event.target.value)} />}
   </Field>
 }

@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 namespace Mms.Api.Domain;
 
 public sealed record UserProfile(string? PhoneNumber, string? Specialization);
@@ -16,6 +18,9 @@ public sealed class User
     public string? Specialization { get; private set; }
     public DateTime? CreatedAt { get; init; }
     public DateTime? LastLoginAt { get; private set; }
+
+    // One rule for the technician list, order creation and reassignment.
+    public static readonly Expression<Func<User, bool>> CanReceiveWork = u => u.IsActive && u.Role == UserRole.Technician;
 
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 

@@ -63,6 +63,8 @@ public sealed class UsersController(AdministrationService administration) : Cont
         AccountResult.OwnPassword => Problem(statusCode: 400, title: "Change your own password under My account.",
             type: "urn:mms:own-password"),
         AccountResult.DuplicateEmail => Problem(statusCode: 409, title: "Email already in use."),
+        AccountResult.OpenAssignments => Problem(statusCode: 409, title: "Reassign the open work orders of this technician first.",
+            type: "urn:mms:open-assignments"),
         AccountResult.LastAdministrator => Problem(statusCode: 409, title: "Keep at least one active administrator.",
             type: "urn:mms:last-administrator"),
         _ => throw new InvalidOperationException()

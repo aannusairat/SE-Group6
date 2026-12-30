@@ -54,7 +54,7 @@ The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhanc
 | v0.4.0-design | Design | Complete MMS design | Revised requirements, UML, C4, ERD and traceability | FR-01–FR-20, NFR-01–NFR-09, BR-01–BR-12 |
 | v0.4.0 | Working | Maintenance request management | [MaintenanceService](../src/backend/Services/MaintenanceService.cs), [Requests](../src/frontend/src/Requests.tsx), [tests](testing.md#v040-maintenance-requests) | FR-06–FR-07, BR-03, BR-12 · UC16, UC09, SD02, AD01 |
 | v0.5.0-design | Design | Work order management | Work order lifecycle and assignment design | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
-| v0.5.0 | Working | Work order management | Work order creation, assignment, progress, and completion | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
+| v0.5.0 | Working | Work order management | Corrective work order creation, assignment, progress, completion and review · [evidence](testing.md#v050-work-orders). Awaits student review | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
 | v0.6.0-design | Design | Preventive maintenance | Maintenance scheduling and workflow design | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
 | v0.6.0 | Working | Preventive maintenance | Schedule creation, upcoming maintenance display, and related work orders | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
 | v0.7.0-design | Design | Spare parts and maintenance costs | Spare parts and cost data design | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
@@ -321,7 +321,7 @@ PR #5 merged v0.4.0 at `0bb1382` with submission, ownership and one-time review.
 
 Follow [Batches 1–5](enhancement_checklist.md) in dependency order. Review the design before executable work. Complete the design system and existing-module redesign before Work Orders. Deliver integrated history in v0.8.0 and reserve optional animation for v1.0.0. No new release tag is assigned here.
 
-Apply migrations in the [approved order](data_model.md#staged-schema-delivery) (D12, D14). Batch 4 created ACTIVITY_LOG without its work order columns or reassignment event. Keep one migration owner at a time because parallel branches conflict in the EF snapshot. Release Batches 3 and 4 together so that sensitive changes are recorded. Batch 4 has technical approval and its manual acceptance is deferred. Batch 5 is implemented and awaits student review and manual acceptance.
+Apply migrations in the [approved order](data_model.md#staged-schema-delivery) (D12, D14). Batch 4 created ACTIVITY_LOG without its work order columns or reassignment event. Keep one migration owner at a time because parallel branches conflict in the EF snapshot. Release Batches 3 and 4 together so that sensitive changes are recorded. Batches 1 to 5 are merged and tagged `v0.4.1`. Their manual acceptance is pending.
 
 ### Increment 5 — Work Order Management
 

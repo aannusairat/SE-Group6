@@ -25,7 +25,7 @@ PR #1 merged the design at `66baca2`, tagged `v0.4.0-design`.
 
 ## Approved enhancements after v0.4.0
 
-All work is on `feature/core-workflow-enhancements`. It has no pull request or version tag yet.
+All work was on `feature/core-workflow-enhancements`. PR #6 merged it at `91ad913`, tagged `v0.4.1`.
 
 | Batch | Agent and prompt | Changed modules | Issues and corrections | Student review |
 |---|---|---|---|---|
@@ -43,9 +43,22 @@ Choices in Batches 4 and 5 for student review:
 - Two open-license fonts are stored in the repository. Only the base layer of Bootstrap is loaded.
 - Narrow lists show cards instead of tables, with the same data and actions.
 
+## Work orders
+
+| Version | Agent and prompt | Changed modules | Issues and corrections | Student review |
+|---|---|---|---|---|
+| v0.5.0, no pull request yet | Claude Code · [Brief](../prompts/v0.5.0-work-orders.md) | [Domain](../src/backend/Domain/WorkOrder.cs), [service](../src/backend/Services/WorkOrderService.cs), [AddWorkOrders](../src/backend/Data/Migrations/20261230143015_AddWorkOrders.cs), [pages](../src/frontend/src/WorkOrders.tsx), [shared commands](../src/frontend/src/Commands.tsx), request and account checks, CD02 | Regression tests found an activity log query that SQLite could not run. Browser tests and screenshots found three layout defects. The review found one Medium and two Low issues, all [fixed](refactoring_log.md#v050-work-orders). | Student approved D17 to D19. Technical review and manual acceptance pending |
+| v0.5.0 closure | Claude Code · [Follow-up](../prompts/v0.5.0-work-orders.md#follow-up-targeted-closure) | [Auth](../src/frontend/src/Auth.tsx), completion form, [Money](../src/frontend/src/ui/Format.tsx), decisions | An expired session erased a typed completion. A failing test reproduced it. CD02 already matched the code and design, so it is unchanged. | Student requested the closure. Review pending |
+
+Choices for student review:
+
+- Of the work order actions, only reassignment is written to the Activity log, as approved. The order itself stores the other names and times.
+- Technicians see the reported problem but not who reported it. Administrators have no work order page.
+- Completion needs an explicit yes or no about a shutdown. A shutdown cannot end in the future. The API sets no earliest date.
+
 ## Skills and independent review
 
-Claude Code ran as Opus 5.6. Each independent reviewer was a separate read-only agent. Claude Code reviewers read code and did not run the tests.
+Claude Code ran as Opus 5.6. Each independent reviewer was a separate read-only agent. Claude Code reviewers read code and did not run the tests, except in v0.5.0.
 
 | Task | Skills used | Independent review |
 |---|---|---|
@@ -60,3 +73,5 @@ Claude Code ran as Opus 5.6. Each independent reviewer was a separate read-only 
 | Batch 4 | `engineering:documentation`, loaded earlier | Yes. None for the unchanged updates correction |
 | Batch 5 | `frontend-design:frontend-design`, `ui-motion-kit:design-tokens`, `ui-motion-kit:motion-system`, `ui-motion-kit:ui-states`, `dataviz`, `design:accessibility-review` | Yes, with a closing check of the refinements |
 | Quality gate and corrections | None newly invoked | None requested |
+| v0.5.0 | `engineering:testing-strategy`, `ui-motion-kit:ui-states`, `design:ux-copy` | Yes, with a closing check of the corrections. This reviewer also ran the backend tests in a separate copy |
+| v0.5.0 closure | None newly invoked | None requested |

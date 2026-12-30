@@ -1,8 +1,10 @@
 import { useCallback, useRef, useState, type FormEvent } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
+import { useCommands, type DialogProps } from './Commands'
 import type { EquipmentStatus } from './Equipment'
 import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
+import { CreateOrderDialog } from './WorkOrders'
 import { useListState, useMounted, useRouter, useUnsaved } from './router'
 import { Button, IconButton, LinkButton } from './ui/Button'
 import { DataTable, Facts, FilterSelect, Metrics, focusHeading, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
@@ -28,6 +30,8 @@ interface MaintenanceRequest {
   respondedAt: string | null
   rejectionReason: string | null
   firstResponseSeconds?: number | null
+  // Supervisors only.
+  workOrderId: number | null
 }
 
 interface DecisionEvent {
@@ -50,112 +54,47 @@ const actions = {
 }
 
 type Action = keyof typeof actions
-interface Decision { item: MaintenanceRequest; action: Action; reason?: string; error?: string }
-interface Refresh { decision: Decision; outcome: 'saved' | 'conflict' | 'unknown' }
+interface Decision extends DialogProps { item: MaintenanceRequest; action: Action }
 
-function DecisionDialog({ decision, busy, cancel, confirm }: {
-  decision: Decision
-  busy: boolean
-  cancel: () => void
-  confirm: (reason: string) => void
-}) {
-  const { item, action } = decision
+function DecisionDialog({ item, action, draft, busy, error, onCancel, onConfirm }: Decision) {
   const { label, note, reason } = actions[action]
-  const form = useForm({ reason: decision.reason ?? '' }, {
+  const form = useForm({ reason: draft.reason ?? '' }, {
     reason: reason ? text('a reason', 2000, { required: true, multiline: true }) : undefined,
   })
 
   return <ConfirmDialog title={<>{label} request <RecordId>{item.requestId}</RecordId>?</>} confirm={label} danger={action === 'reject'}
-    busy={busy} error={decision.error} onCancel={cancel} onConfirm={() => { if (form.validate()) confirm(trimText(form.values.reason)) }}>
+    busy={busy} error={error} onCancel={onCancel} onConfirm={() => { if (form.validate()) onConfirm({ reason: trimText(form.values.reason) }) }}>
     <p><AssetTag>{item.assetTag}</AssetTag> <UserText>{item.equipmentName}</UserText></p>
     <p>{note}</p>
     {reason && <TextField {...form.field('reason')} label={reason} rows={4} limit={2000} />}
   </ConfirmDialog>
 }
 
-// Runs one decision at a time and always reads the saved request back before allowing another.
 function useReview(updated: (item: MaintenanceRequest) => void) {
-  const { request } = useAuth()
-  const toast = useToast()
-  const [decision, setDecision] = useState<Decision>()
-  const [busy, setBusy] = useState(false)
-  const [pendingRefresh, setPendingRefresh] = useState<Refresh>()
-  const [error, setError] = useState('')
-  const [refreshError, setRefreshError] = useState('')
-  const locked = busy || !!pendingRefresh
-
-  function start(item: MaintenanceRequest, action: Action) {
-    if (locked) return
-    setError('')
-    setDecision({ item, action })
-  }
-
-  async function review(reason: string) {
-    if (!decision || locked) return
-    const { item, action } = decision
-    setBusy(true)
-    setError('')
-    let outcome: Refresh['outcome'] = 'saved'
-    try {
-      const expected = { expectedVersion: item.version, expectedCycle: item.reviewCycle }
-      const body = action === 'approve' ? expected : action === 'reject' ? { ...expected, reason } : { ...expected, reason, confirmed: true }
-      await request<void>('requests/' + item.requestId + '/' + action, 'POST', body)
-      toast('Request #' + item.requestId + ' ' + actions[action].saved + '.')
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 409 && error.type !== 'urn:mms:server-clock') {
-        outcome = 'conflict'
-        setError('The request changed. Check its latest status and decision history.')
-      } else if (error instanceof ApiError && error.status < 500 && error.status !== 408) {
-        // Keep the dialog open for a refusal the user can correct. The typed reason stays.
-        if ([400, 409, 429].includes(error.status)) setDecision({ item, action, reason, error: errorMessage(error) })
-        else {
-          setDecision(undefined)
-          setError(errorMessage(error))
-        }
-        setBusy(false)
-        return
-      } else {
-        outcome = 'unknown'
-        setError('The outcome is not confirmed yet.')
-      }
-    }
-    setDecision(undefined)
-    await refresh({ decision: { item, action, reason }, outcome })
-  }
-
-  async function refresh(next: Refresh) {
-    setBusy(true)
-    setPendingRefresh(next)
-    setRefreshError('')
-    const { decision, outcome } = next
-    try {
-      const latest = await request<MaintenanceRequest>('requests/' + decision.item.requestId)
-      setPendingRefresh(undefined)
-      if (outcome === 'unknown') {
-        setError('')
-        // An unchanged version proves that no action was saved when this read ran.
-        if (latest.version === decision.item.version) setDecision({ ...decision, item: latest,
-          error: 'This action was not saved. The request is still ' + latest.status + '. Try again or cancel.' })
-        else toast('Latest saved status: ' + latest.status + '. The decision history shows who made the change.', 'info')
-      }
-      updated(latest)
-    } catch (error) {
-      setRefreshError('Refresh failed. Check the saved decision before continuing. ' + errorMessage(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-
+  const { start, ...commands } = useCommands<MaintenanceRequest>({
+    record: item => 'requests/' + item.requestId,
+    changed: 'The request changed. Check its latest status and decision history.',
+    unsaved: latest => 'The request is still ' + latest.status + '.',
+    resolved: latest => latest.workOrderId ? 'Latest saved status: ' + latest.status + ' with work order #' + latest.workOrderId + '.'
+      : 'Latest saved status: ' + latest.status + '. The decision history shows who made the change.',
+    updated,
+  })
+  const expected = (item: MaintenanceRequest) => ({ expectedVersion: item.version, expectedCycle: item.reviewCycle })
   return {
-    start, locked,
-    feedback: <>
-      <Notice>{error}</Notice>
-      {pendingRefresh && refreshError && <Notice action={<Button small icon="refresh" busy={busy} onClick={() => refresh(pendingRefresh)}>Retry refresh</Button>}>
-        {refreshError}
-      </Notice>}
-      {decision && <DecisionDialog key={decision.item.requestId + decision.action} decision={decision} busy={busy}
-        cancel={() => setDecision(undefined)} confirm={review} />}
-    </>,
+    ...commands,
+    decide: (item: MaintenanceRequest, action: Action) => start({
+      item, path: 'requests/' + item.requestId + '/' + action, saved: 'Request #' + item.requestId + ' ' + actions[action].saved + '.',
+      body: ({ reason }) => action === 'approve' ? expected(item) : action === 'reject' ? { ...expected(item), reason }
+        : { ...expected(item), reason, confirmed: true },
+      dialog: props => <DecisionDialog {...props} item={item} action={action} />,
+    }),
+    order: (item: MaintenanceRequest) => start({
+      item, path: 'requests/' + item.requestId + '/work-order', saved: 'Work order created for request #' + item.requestId + '.',
+      body: ({ technicianId, priority }) => ({ ...expected(item), technicianId: Number(technicianId), priority }),
+      // Creating an order does not change the request itself.
+      unsaved: latest => latest.version === item.version && !latest.workOrderId,
+      dialog: props => <CreateOrderDialog {...props} requestId={item.requestId} assetTag={item.assetTag} equipmentName={item.equipmentName} />,
+    }),
   }
 }
 
@@ -166,7 +105,7 @@ function RequestList({ technician }: { technician: boolean }) {
   const page = usePage<MaintenanceRequest>('requests', { page: list.page, pageSize: list.pageSize, search, status }, list.setPage)
   const { counts, error, reload } = useCounts<Counts>('requests/summary')
   const results = useRef<HTMLElement>(null)
-  const { start, locked, feedback } = useReview(() => {
+  const { decide, order, locked, feedback } = useReview(() => {
     page.reload()
     reload()
     // The decided row may leave the filtered list, so keep the focus on the list itself.
@@ -200,19 +139,22 @@ function RequestList({ technician }: { technician: boolean }) {
           {technician ? 'Report a problem with any registered equipment and follow the decision here.' : 'Requests appear here when technicians submit them.'}
         </EmptyState>}>
         <DataTable caption="Maintenance requests" rows={page.items ?? []} busy={page.busy} rowKey={item => item.requestId} columns={[
-          { header: 'Request', kind: 'title', width: '32%', cell: item => <>
+          { header: 'Request', kind: 'title', width: technician ? '32%' : '28%', cell: item => <>
             <a className="row-title" href={'#requests/' + item.requestId} aria-label={'Request ' + item.requestId}><RecordId>{item.requestId}</RecordId></a>
             <span className="row-note clamp" dir="auto">{item.description}</span>
           </> },
           { header: 'Equipment', cell: item => <span><AssetTag>{item.assetTag}</AssetTag><span className="row-note"><UserText>{item.equipmentName}</UserText></span></span> },
           { header: 'Submitted', width: '11.5rem', cell: item => technician ? <DateTime value={item.submittedAt} />
             : <span><UserText>{item.technicianName}</UserText><span className="row-note"><DateTime value={item.submittedAt} /></span></span> },
-          { header: 'Status', width: '7.75rem', cell: item => <StatusBadge status={item.status} /> },
-          { header: 'Actions', kind: 'actions', width: technician ? '7rem' : '12.5rem', cell: item => <span className="row-actions">
+          { header: 'Status', width: technician ? '7.75rem' : '9.5rem', cell: item => <span><StatusBadge status={item.status} />
+            {item.workOrderId && <span className="row-note"><a href={'#work-orders/' + item.workOrderId}>Work order <RecordId>{item.workOrderId}</RecordId></a></span>}</span> },
+          { header: 'Actions', kind: 'actions', width: technician ? '7rem' : '11.5rem', cell: item => <span className="row-actions">
             {!technician && item.status === 'Pending' && <>
-              <IconButton icon="check" className="approve" label={'Approve request ' + item.requestId} disabled={locked} onClick={() => start(item, 'approve')} />
-              <IconButton icon="close" className="reject" label={'Reject request ' + item.requestId} disabled={locked} onClick={() => start(item, 'reject')} />
+              <IconButton icon="check" className="approve" label={'Approve request ' + item.requestId} disabled={locked} onClick={() => decide(item, 'approve')} />
+              <IconButton icon="close" className="reject" label={'Reject request ' + item.requestId} disabled={locked} onClick={() => decide(item, 'reject')} />
             </>}
+            {!technician && item.status === 'Approved' && !item.workOrderId && <IconButton icon="wrench"
+              label={'Create work order for request ' + item.requestId} disabled={locked} onClick={() => order(item)} />}
             <LinkButton small kind="quiet" icon="eye" href={'#requests/' + item.requestId} label={'Details for request ' + item.requestId}>Details</LinkButton>
           </span> },
         ]} />
@@ -264,17 +206,23 @@ function RequestDetails({ item, technician, back, updated }: {
   back: { href: string; label: string }
   updated: (item: MaintenanceRequest) => void
 }) {
-  const { start, locked, feedback } = useReview(item => {
+  const mounted = useMounted()
+  const { decide, order, locked, feedback } = useReview(item => {
     updated(item)
     // The used button is gone, so continue from the top of the updated page.
-    focusHeading()
+    if (mounted.current) focusHeading()
   })
-  const choices: Action[] = technician ? [] : item.status === 'Pending' ? ['reject', 'approve'] : ['reopen']
+  // A linked work order keeps its approval, so the request can no longer be reopened.
+  const choices: Action[] = technician || item.workOrderId ? [] : item.status === 'Pending' ? ['reject', 'approve'] : ['reopen']
   return <>
     <PageHeader back={back} title={<>Request <RecordId>{item.requestId}</RecordId></>} status={<StatusBadge status={item.status} />}
-      actions={choices.length > 0 && choices.map(action => <Button key={action} disabled={locked} onClick={() => start(item, action)}
-        kind={action === 'approve' ? 'primary' : 'secondary'} icon={action === 'approve' ? 'check' : action === 'reject' ? 'close' : 'reopen'}
-        aria-label={actions[action].label + ' request ' + item.requestId}>{actions[action].label}</Button>)} />
+      actions={(choices.length > 0 || item.workOrderId) && <>
+        {choices.map(action => <Button key={action} disabled={locked} onClick={() => decide(item, action)}
+          kind={action === 'approve' ? 'primary' : 'secondary'} icon={action === 'approve' ? 'check' : action === 'reject' ? 'close' : 'reopen'}
+          aria-label={actions[action].label + ' request ' + item.requestId}>{actions[action].label}</Button>)}
+        {choices.length > 0 && item.status === 'Approved' && <Button kind="primary" icon="wrench" disabled={locked} onClick={() => order(item)}>Create work order</Button>}
+        {item.workOrderId && <LinkButton icon="wrench" href={'#work-orders/' + item.workOrderId}>{'View work order #' + item.workOrderId}</LinkButton>}
+      </>} />
     {feedback}
     <div className="columns">
       <div>

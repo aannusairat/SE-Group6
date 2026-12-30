@@ -29,6 +29,8 @@ test('a lost answer is retried without a second request', async ({ as }) => {
   await page.getByLabel('Description').fill(description)
   await page.route('**/api/requests', async route => { await route.fetch(); await route.abort() }, { times: 1 })
   await mms.button('Submit request').click()
+  // The notice appears before the request is sent. Wait for the lost answer, or the reload cancels the request.
+  await expect(page.getByText(/Submission unconfirmed/)).toBeVisible()
   await expect(page.getByText(/A submission is awaiting confirmation/)).toBeVisible()
 
   page.once('dialog', dialog => dialog.accept())

@@ -4,8 +4,8 @@ import { expect, sessionFile, test, type Role } from '../mms'
 const routes: Record<Role, string[]> = {
   admin: ['equipment', 'equipment/1', 'equipment/1/edit', 'users', 'users/2', 'activity', 'facility', 'facility/edit',
     'account', 'account/password'],
-  supervisor: ['requests', 'requests/5'],
-  technician: ['requests', 'requests/new', 'requests/34'],
+  supervisor: ['requests', 'requests/5', 'work-orders', 'work-orders/6'],
+  technician: ['work-orders', 'work-orders/3', 'work-orders/3/complete', 'requests', 'requests/new', 'requests/34'],
 }
 const all = (Object.entries(routes) as [Role, string[]][]).flatMap(([role, list]) => list.map(route => ({ role, route })))
 

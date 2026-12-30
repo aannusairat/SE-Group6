@@ -17,6 +17,13 @@ export function text(label: string, limit: number, { required = false, multiline
   }
 }
 
+// Mirrors WorkOrder.IsValidCost on the server.
+export const cost: Rule = value => {
+  const trimmed = trimText(value)
+  if (!trimmed) return 'Enter the cost, or 0 if there was none.'
+  return /^\d{1,9}(\.\d{1,3})?$/.test(trimmed) ? '' : 'Enter a number from 0 to 999,999,999.999 without separators, with up to 3 decimals.'
+}
+
 export function email(required = true): Rule {
   return value => {
     const trimmed = trimText(value)

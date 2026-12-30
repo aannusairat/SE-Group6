@@ -6,6 +6,14 @@ const number = new Intl.NumberFormat('en')
 
 export const formatNumber = (value: number) => number.format(value)
 
+// MMS uses one currency, the Jordanian dinar, which has three decimals.
+export const currency = 'JOD'
+const amount = new Intl.NumberFormat('en', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+
+export function Money({ children }: { children: number }) {
+  return <span className="figures">{amount.format(children)}{'\u00a0'}{currency}</span>
+}
+
 const formatDateTime = (value: string) => dateTime.format(new Date(value))
 
 // A stored UTC instant in local time. The tooltip gives the exact UTC value.
@@ -54,6 +62,10 @@ const statuses = {
   Pending: ['Pending', 'caution', 'clock'],
   Approved: ['Approved', 'good', 'check'],
   Rejected: ['Rejected', 'danger', 'close'],
+  Assigned: ['Assigned', 'quiet', 'user'],
+  InProgress: ['In progress', 'caution', 'wrench'],
+  Completed: ['Completed', 'good', 'check'],
+  Reviewed: ['Reviewed', 'quiet', 'lock'],
   Active: ['Active', 'good', 'check'],
   Inactive: ['Inactive', 'quiet', 'minus'],
 } as const satisfies Record<string, readonly [string, Tone, IconName]>
@@ -66,6 +78,11 @@ export const statusLabel = (status: StatusName) => statuses[status][0]
 export function StatusBadge({ status }: { status: StatusName }) {
   const [label, tone, icon] = statuses[status]
   return <span className={'status tone-' + tone}><Icon name={icon} size={13} />{label}</span>
+}
+
+// The word carries the meaning. High only stands out more.
+export function Priority({ children }: { children: string }) {
+  return <span className={'priority' + (children === 'High' ? ' priority-high' : '')}>{children}</span>
 }
 
 // A round icon for timelines and service state. Text beside it carries the meaning.

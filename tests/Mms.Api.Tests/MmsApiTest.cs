@@ -116,6 +116,15 @@ public abstract class MmsApiTest : IAsyncLifetime
     protected object Account(string email = StaffEmail, string role = "Technician") =>
         new { fullName = "Staff", email, role, password };
 
+    // Creates an account and signs it in. The administrator must be signed in.
+    protected async Task<HttpClient> Staff(string email, string role)
+    {
+        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "users", Account(email, role))).StatusCode);
+        var client = Client();
+        await Login(client, email);
+        return client;
+    }
+
     protected async Task<int> AddStaff(string role = "Technician")
     {
         using var response = await Write(admin, "users", Account(role: role));

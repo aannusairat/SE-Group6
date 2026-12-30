@@ -29,8 +29,13 @@ public sealed partial class AdministrationService
                    join user in db.Users on entry.ActorId equals user.UserId
                    from target in db.Users.Where(u => u.UserId == entry.TargetUserId).DefaultIfEmpty()
                    from facility in db.Facilities.Where(f => f.FacilityId == entry.FacilityId).DefaultIfEmpty()
-                   from equipment in db.Equipment.Where(e => e.EquipmentId == entry.EquipmentId).DefaultIfEmpty()
-                   select new { entry, user, target, facility, equipment };
+                   from order in db.WorkOrders.Where(o => o.WorkOrderId == entry.WorkOrderId).DefaultIfEmpty()
+                   from source in db.MaintenanceRequests.Where(r => r.RequestId == order!.RequestId).DefaultIfEmpty()
+                   join item in db.Equipment on entry.EquipmentId ?? (int?)source!.EquipmentId equals item.EquipmentId into items
+                   from equipment in items.DefaultIfEmpty()
+                   from previous in db.Users.Where(u => u.UserId == entry.PreviousAssigneeId).DefaultIfEmpty()
+                   from next in db.Users.Where(u => u.UserId == entry.NewAssigneeId).DefaultIfEmpty()
+                   select new { entry, user, target, facility, equipment, previous, next };
         if (SearchPattern.Contains(page.Actor) is { } actorPattern)
             rows = rows.Where(x => EF.Functions.Like(x.user.FullName, actorPattern, SearchPattern.Escape)
                 || EF.Functions.Like(x.user.Email, actorPattern, SearchPattern.Escape));
@@ -44,8 +49,9 @@ public sealed partial class AdministrationService
         var activity = rows.OrderByDescending(x => x.entry.OccurredAt).ThenByDescending(x => x.entry.ActivityId)
             .Select(x => new ActivityResponse(x.entry.ActivityId, x.entry.EventType.ToString(), x.entry.OccurredAt,
                 x.entry.ActorId, x.user.FullName,
-                (x.entry.TargetUserId ?? x.entry.FacilityId ?? x.entry.EquipmentId)!.Value,
-                x.target!.FullName ?? x.facility!.Name ?? x.equipment!.Name, x.equipment!.AssetTag));
+                (x.entry.TargetUserId ?? x.entry.FacilityId ?? x.entry.EquipmentId ?? x.entry.WorkOrderId)!.Value,
+                x.target!.FullName ?? x.facility!.Name ?? x.equipment!.Name, x.equipment!.AssetTag, x.entry.Reason,
+                x.previous!.FullName, x.next!.FullName));
         return await page.ReadAsync(activity, cancellationToken);
     }
 }

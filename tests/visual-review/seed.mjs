@@ -108,6 +108,33 @@ for (let index = 0; index < 34; index++) {
     reason: 'The fault returned after the first visit.', confirmed: true })
 }
 
+// Six work orders in every status. Requests 23, 28, 30 and 33 stay approved without one.
+const [yousef, sara] = (await supervisor.send('work-orders/technicians')).filter(item => ['Yousef Nasser', 'سارة الخطيب'].includes(item.fullName))
+  .sort((a, b) => a.userId - b.userId).map(item => item.userId)
+const ago = hours => new Date(Date.now() - hours * 3600000).toISOString()
+async function addOrder(request, technicianId, priority) {
+  const { version, reviewCycle } = await supervisor.send('requests/' + request)
+  const { workOrderId } = await supervisor.send('requests/' + request + '/work-order', 'POST',
+    { expectedVersion: version, expectedCycle: reviewCycle, technicianId, priority })
+  return 'work-orders/' + workOrderId
+}
+const reviewed = await addOrder(3, yousef, 'High')
+await technicians[0].send(reviewed + '/start', 'POST', { expectedVersion: 1 })
+await technicians[0].send(reviewed + '/complete', 'POST', { expectedVersion: 2, otherCost: 145.5, downtimeStart: ago(30), downtimeEnd: ago(27.25),
+  maintenanceDescription: 'Replaced the coupling insert and aligned the shaft.\nTest run for 30 minutes at 1,450 rpm without vibration.' })
+await supervisor.send(reviewed + '/review', 'POST', { expectedVersion: 3 })
+const completed = await addOrder(8, sara, 'Medium')
+await technicians[1].send(completed + '/start', 'POST', { expectedVersion: 1 })
+await technicians[1].send(completed + '/complete', 'POST', { expectedVersion: 2, otherCost: 0,
+  maintenanceDescription: 'تم تنظيف المرشح وضبط الحساس دون إيقاف الجهاز.' })
+await technicians[0].send(await addOrder(10, yousef, 'High') + '/start', 'POST', { expectedVersion: 1 })
+await addOrder(13, yousef, 'Low')
+const moved = await addOrder(18, sara, 'Medium')
+await technicians[1].send(moved + '/start', 'POST', { expectedVersion: 1 })
+await supervisor.send(moved + '/reassign', 'POST', { expectedVersion: 2, technicianId: yousef, confirmed: true,
+  reason: 'Sara is needed for the chiller. القراءة 85°C' })
+await addOrder(20, sara, 'High')
+
 const khaled = (await admin.send('users?search=khaled')).items[0]
 await admin.send('users/' + khaled.userId + '/deactivate', 'POST', { expectedVersion: khaled.version })
-console.log('Seeded 13 accounts, 50 equipment records and 34 requests.')
+console.log('Seeded 13 accounts, 50 equipment records, 34 requests and 6 work orders.')
