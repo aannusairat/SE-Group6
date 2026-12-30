@@ -321,7 +321,7 @@ PR #5 merged v0.4.0 at `0bb1382` with submission, ownership and one-time review.
 
 Follow [Batches 1–5](enhancement_checklist.md) in dependency order. Review the design before executable work. Complete the design system and existing-module redesign before Work Orders. Deliver integrated history in v0.8.0 and reserve optional animation for v1.0.0. No new release tag is assigned here.
 
-Apply migrations in the [approved order](data_model.md#staged-schema-delivery) (D12, D14). Batch 4 created ACTIVITY_LOG without its work order columns or reassignment event. Keep one migration owner at a time because parallel branches conflict in the EF snapshot. Release Batches 3 and 4 together so that sensitive changes are recorded. Batch 4 has technical approval and its manual acceptance is deferred. Batch 5 has not started.
+Apply migrations in the [approved order](data_model.md#staged-schema-delivery) (D12, D14). Batch 4 created ACTIVITY_LOG without its work order columns or reassignment event. Keep one migration owner at a time because parallel branches conflict in the EF snapshot. Release Batches 3 and 4 together so that sensitive changes are recorded. Batch 4 has technical approval and its manual acceptance is deferred. Batch 5 is implemented and awaits student review and manual acceptance.
 
 ### Increment 5 — Work Order Management
 

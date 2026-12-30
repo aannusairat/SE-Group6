@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from 'react'
-import { PageButtons, PageLoading, usePage } from './Pages'
-import { Conflict, useVersion } from './Conflict'
-import { useAuth } from './Auth'
 import { ApiError, errorMessage } from './api'
-import { Notice, ProfileField, LocalTime } from './Shared'
+import { useAuth } from './Auth'
+import { Conflict, isStale, saveRecord, type Difference } from './Conflict'
+import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
+import { useListState, useMounted, useRouter, useUnsaved } from './router'
+import { Button, LinkButton } from './ui/Button'
+import { DataTable, Facts, FilterSelect, Metrics, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
+import { EmptyState, Notice, useToast } from './ui/Feedback'
+import { Combobox, SelectField, TextField, useForm } from './ui/Form'
+import { AssetTag, CalendarDate, DateTime, StatusBadge, statusLabel, UserText } from './ui/Format'
+import { text, trimText } from './ui/validate'
 
-const statuses = {
-  Operational: 'Operational',
-  UnderMaintenance: 'Under maintenance',
-  OutOfService: 'Out of service',
-}
+export type EquipmentStatus = 'Operational' | 'UnderMaintenance' | 'OutOfService'
 
-export interface Item {
+interface Item {
   version: number
   equipmentId: number
   name: string
@@ -24,164 +26,206 @@ export interface Item {
   installationDate: string | null
   location: string | null
   registeredAt: string | null
-  status: keyof typeof statuses
+  status: EquipmentStatus
 }
 
-export function Status({ status }: { status: Item['status'] }) {
-  const color = status === 'Operational' ? 'success' : status === 'UnderMaintenance' ? 'warning' : 'danger'
-  return <span className={'badge text-bg-' + color}>{statuses[status]}</span>
+type Row = Pick<Item, 'equipmentId' | 'name' | 'assetTag' | 'status' | 'version' | 'location'>
+interface Counts { total: number; operational: number; underMaintenance: number; outOfService: number }
+
+const statuses: EquipmentStatus[] = ['Operational', 'UnderMaintenance', 'OutOfService']
+const statusOptions = statuses.map(status => [status, statusLabel(status)] as const)
+
+function EquipmentList() {
+  const admin = useAuth().user?.role === 'Administrator'
+  const list = useListState()
+  const search = list.get('search')
+  const status = statuses.find(value => value === list.get('status')) ?? ''
+  const page = usePage<Row>('equipment', { page: list.page, pageSize: list.pageSize, search, status }, list.setPage)
+  const { counts, error, reload } = useCounts<Counts>('equipment/summary')
+
+  return <>
+    <PageHeader title="Equipment" actions={admin && <LinkButton kind="primary" icon="plus" href="#equipment/new">Register equipment</LinkButton>} />
+    <Metrics label="Equipment by status" active={status} error={error} retry={reload} onSelect={value => list.change({ status: value })} items={[
+      { key: '', label: 'All equipment', value: counts?.total },
+      { key: 'Operational', label: 'Operational', value: counts?.operational, tone: 'good' },
+      { key: 'UnderMaintenance', label: 'Under maintenance', value: counts?.underMaintenance, tone: 'caution' },
+      { key: 'OutOfService', label: 'Out of service', value: counts?.outOfService, tone: 'danger' },
+    ]} />
+    <ListPanel label="Equipment list">
+      <div className="toolbar">
+        <SearchField label="Search equipment" placeholder="Search by name or asset tag" value={search} onSearch={value => list.change({ search: value })} />
+        <FilterSelect label="Status" value={status} options={[['', 'All statuses'], ...statusOptions]} onChange={value => list.change({ status: value })} />
+        {(search || status) && <Button kind="quiet" icon="close" onClick={() => list.clear('search', 'status')}>Clear filters</Button>}
+      </div>
+      <ListBody label="equipment" page={page} empty={search || status
+        ? <EmptyState title="No equipment matches" action={<Button onClick={() => list.clear('search', 'status')}>Clear filters</Button>}>
+          {search ? 'Try another name or asset tag.' : 'No equipment has this status.'}
+        </EmptyState>
+        : <EmptyState title="No equipment registered yet" action={admin && <LinkButton kind="primary" icon="plus" href="#equipment/new">Register equipment</LinkButton>}>
+          {admin ? 'Register the first machine. MMS assigns its asset tag.' : 'An administrator registers equipment.'}
+        </EmptyState>}>
+        <DataTable caption="Equipment" rows={page.items ?? []} busy={page.busy} rowKey={row => row.equipmentId} columns={[
+          { header: 'Asset tag', width: '10rem', cell: row => <AssetTag>{row.assetTag}</AssetTag> },
+          { header: 'Name', kind: 'title', cell: row => <a className="row-title" href={'#equipment/' + row.equipmentId}><UserText>{row.name}</UserText></a> },
+          { header: 'Location', cell: row => <UserText>{row.location}</UserText> },
+          { header: 'Status', width: '11.5rem', cell: row => <StatusBadge status={row.status} /> },
+          { header: 'Actions', kind: 'actions', width: admin ? '11.5rem' : '7rem', cell: row => <span className="row-actions">
+            {admin && <LinkButton small kind="quiet" icon="edit" href={'#equipment/' + row.equipmentId + '/edit'} label={'Edit ' + row.assetTag}>Edit</LinkButton>}
+            <LinkButton small kind="quiet" icon="eye" href={'#equipment/' + row.equipmentId} label={'Details for ' + row.assetTag}>Details</LinkButton>
+          </span> },
+        ]} />
+        <Pagination label="Equipment" page={list.page} pageSize={list.pageSize} total={page.total} onPage={list.setPage} onPageSize={list.setPageSize} />
+      </ListBody>
+    </ListPanel>
+  </>
 }
 
-function Details({ item }: { item: Item }) {
-  return <dl className="account text-break">
-    <dt>Asset tag</dt><dd>{item.assetTag}</dd>
-    <dt>Equipment name</dt><dd>{item.name}</dd>
-    <dt>Status</dt><dd><Status status={item.status} /></dd>
-    <dt>Category</dt><dd>{item.category || 'Unknown'}</dd>
-    <dt>Location</dt><dd>{item.location || 'Unknown'}</dd>
-    <dt>Manufacturer</dt><dd>{item.manufacturer || '—'}</dd>
-    <dt>Model</dt><dd>{item.model || '—'}</dd>
-    <dt>Serial number</dt><dd>{item.serialNumber || '—'}</dd>
-    <dt>Installation date</dt><dd>{item.installationDate || 'Unknown'}</dd>
-    <dt>Registered</dt><dd><LocalTime value={item.registeredAt} /></dd>
-    <dt>Description</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{item.description || 'No description'}</dd>
-  </dl>
+function EquipmentDetails({ item, back }: { item: Item; back: { href: string; label: string } }) {
+  const admin = useAuth().user?.role === 'Administrator'
+  return <>
+    <PageHeader back={back} title={<UserText>{item.name}</UserText>}
+      status={<><AssetTag>{item.assetTag}</AssetTag><StatusBadge status={item.status} /></>}
+      actions={admin && <LinkButton kind="primary" icon="edit" href={'#equipment/' + item.equipmentId + '/edit'}>Edit equipment</LinkButton>} />
+    <div className="columns">
+      <div>
+        <Panel title="Identification">
+          <Facts items={[
+            ['Category', <UserText>{item.category}</UserText>],
+            ['Location', <UserText>{item.location}</UserText>],
+            ['Manufacturer', <UserText>{item.manufacturer}</UserText>],
+            ['Model', <UserText>{item.model}</UserText>],
+            ['Serial number', <UserText>{item.serialNumber}</UserText>],
+          ]} />
+        </Panel>
+        <Panel title="Description"><UserText block>{item.description}</UserText></Panel>
+      </div>
+      <Panel title="Record">
+        <Facts items={[
+          ['Asset tag', <><AssetTag>{item.assetTag}</AssetTag><p className="field-hint">Assigned by MMS. It never changes.</p></>, 'wide'],
+          ['Installation date', <CalendarDate value={item.installationDate} />, 'wide'],
+          ['Registered', <DateTime value={item.registeredAt} />, 'wide'],
+        ]} />
+      </Panel>
+    </div>
+  </>
 }
 
-function EquipmentForm({ item: initial, close }: { item?: Item; close: (message: string) => void }) {
+const draftOf = (item?: Item) => ({
+  name: item?.name ?? '', status: item?.status ?? 'Operational', category: item?.category ?? '', location: item?.location ?? '',
+  manufacturer: item?.manufacturer ?? '', model: item?.model ?? '', serialNumber: item?.serialNumber ?? '',
+  installationDate: item?.installationDate ?? '', description: item?.description ?? '',
+})
+
+const labels: [keyof ReturnType<typeof draftOf>, string][] = [
+  ['name', 'Equipment name'], ['status', 'Status'], ['category', 'Category'], ['location', 'Location'], ['manufacturer', 'Manufacturer'],
+  ['model', 'Model'], ['serialNumber', 'Serial number'], ['installationDate', 'Installation date'], ['description', 'Description'],
+]
+
+function EquipmentForm({ item, back }: { item?: Item; back: { href: string; label: string } }) {
   const { request } = useAuth()
-  const { record: item, stale, handleError, accept } = useVersion(initial)
+  const { navigate } = useRouter()
+  const mounted = useMounted()
+  const toast = useToast()
+  const [version, setVersion] = useState(item?.version ?? 0)
+  const [stale, setStale] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Records from before v0.4.0 may have no category or location. Do not force a guess.
+  const categoryRequired = !item || !!item.category
+  const locationRequired = !item || !!item.location
+  const form = useForm(draftOf(item), {
+    name: text('the equipment name', 150, { required: true }),
+    category: text('the category', 100, { required: categoryRequired }), location: text('the location', 200, { required: locationRequired }),
+    manufacturer: text('the manufacturer', 100), model: text('the model', 100), serialNumber: text('the serial number', 100),
+    description: text('the description', 2000, { multiline: true }),
+  })
+  useUnsaved(form.dirty)
 
-  async function save(event: FormEvent<HTMLFormElement>) {
+  const suggest = (field: string) => async (search: string, signal: AbortSignal) => {
+    const values = await request<string[]>('equipment/suggestions?' + new URLSearchParams({ field, search }), 'GET', undefined, signal)
+    return { options: values.map(value => ({ key: value, text: value })) }
+  }
+
+  async function save(event: FormEvent) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    const name = String(fields.get('name')).trim()
-    if (!name) {
-      setError('Enter an equipment name.')
-      return
-    }
-    const changes = {
-      name, description: fields.get('description'), status: fields.get('status'),
-      category: fields.get('category'), location: fields.get('location'), manufacturer: fields.get('manufacturer'),
-      model: fields.get('model'), serialNumber: fields.get('serialNumber'), installationDate: fields.get('installationDate') || null,
-    }
-    setBusy(true)
     setError('')
+    if (stale || !form.validate()) return
+    const values = Object.fromEntries(Object.entries(form.values).map(([name, value]) => [name, trimText(value) || null]))
+    setBusy(true)
     try {
       if (item) {
-        await request<void>('equipment/' + item.equipmentId, 'PUT', { ...changes, expectedVersion: item.version })
-        close('Equipment updated.')
+        const path = 'equipment/' + item.equipmentId
+        const { unchanged } = await saveRecord<Item>(request, path, version, values)
+        toast(unchanged ? 'No changes to save. ' + item.assetTag + ' is unchanged.' : item.assetTag + ' updated.', unchanged ? 'info' : 'success')
+        if (mounted.current) navigate(path, { saved: true })
       } else {
-        const registered = await request<Item>('equipment', 'POST', changes)
-        close('Equipment registered with asset tag ' + registered.assetTag + '.')
+        const saved = await request<Item>('equipment', 'POST', values)
+        toast('Equipment registered with asset tag ' + saved.assetTag + '.')
+        if (mounted.current) navigate('equipment/' + saved.equipmentId, { saved: true, replace: true })
       }
     } catch (error) {
       const uncertain = !item && (!(error instanceof ApiError) || error.status >= 500)
-      setError(uncertain ? 'The registration may have completed. Check the equipment list before trying again.' : handleError(error))
-    } finally {
+      if (isStale(error)) setStale(true)
+      else setError(uncertain ? 'The registration may have completed. Check the equipment list before trying again.' : errorMessage(error))
       setBusy(false)
     }
   }
 
-  return <section className="editor">
-    <h1>{item ? 'Edit equipment' : 'Register equipment'}</h1>
-    <Notice message={error} />
-    {stale && <Conflict<Item> path={'equipment/' + item!.equipmentId}
-      show={latest => <Details item={latest} />}
-      accept={latest => { accept(latest); setError('') }} />}
-    <form className="border rounded-3 p-4" onSubmit={save}>
+  const compare = (latest: Item): Difference[] => labels.map(([name, label]) => {
+    const show = (value: string) => name === 'status' ? statusLabel(value as EquipmentStatus) : trimText(value)
+    return [label, show(draftOf(latest)[name]), show(form.values[name])]
+  })
+
+  return <>
+    <PageHeader back={back} title={item ? 'Edit equipment' : 'Register equipment'} status={item && <AssetTag>{item.assetTag}</AssetTag>} />
+    <Notice>{error}</Notice>
+    {stale && item && <Conflict<Item> path={'equipment/' + item.equipmentId} compare={compare}
+      keepDraft={latest => { setVersion(latest.version); form.rebase(draftOf(latest)); setStale(false) }}
+      useSaved={latest => { setVersion(latest.version); form.reset(draftOf(latest)); setStale(false) }} />}
+    <form className="form panel" noValidate onSubmit={save}>
       <fieldset disabled={busy}>
-        <p>{item ? 'Asset tag ' + item.assetTag : 'An asset tag will be assigned on registration.'}</p>
-        <label className="form-label" htmlFor="name">Equipment name</label>
-        <input className="form-control mb-3" id="name" name="name" required maxLength={150}
-          autoFocus defaultValue={item?.name} />
-        <ProfileField name="category" label="Category" limit={100} value={item?.category} required={!item || !!item.category} />
-        <ProfileField name="location" label="Location" limit={200} value={item?.location} required={!item || !!item.location} />
-        <ProfileField name="manufacturer" label="Manufacturer" limit={100} value={item?.manufacturer} />
-        <ProfileField name="model" label="Model" limit={100} value={item?.model} />
-        <ProfileField name="serialNumber" label="Serial number" limit={100} value={item?.serialNumber} />
-        <ProfileField name="installationDate" type="date" label="Installation date" value={item?.installationDate} />
-        <label className="form-label" htmlFor="description">Description (optional)</label>
-        <textarea className="form-control mb-3" id="description" name="description" rows={3}
-          maxLength={2000} defaultValue={item?.description ?? ''} />
-        <label className="form-label" htmlFor="status">Status</label>
-        <select className="form-select mb-4" id="status" name="status" defaultValue={item?.status}>
-          {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
-        <div className="d-flex gap-2 flex-wrap">
-          <button className="btn btn-primary" type="submit" disabled={stale}>{busy ? 'Saving…' : 'Save equipment'}</button>
-          <button className="btn btn-outline-secondary" type="button" onClick={() => close('')}>Cancel</button>
+        <div className="fields">
+          <TextField {...form.field('name')} label="Equipment name"
+            hint={item ? 'The asset tag and registration time are set by MMS and cannot change.' : 'MMS assigns the asset tag when you register.'} />
+          <SelectField {...form.field('status')} label="Status" options={statusOptions} />
+          <Combobox {...form.field('category')} label="Category" optional={!categoryRequired} allowCustom load={suggest('category')}
+            hint="Choose a saved category or type a new one." />
+          <Combobox {...form.field('location')} label="Location" optional={!locationRequired} allowCustom load={suggest('location')}
+            hint="Choose a saved location or type a new one." />
+          <TextField {...form.field('manufacturer')} label="Manufacturer" optional />
+          <TextField {...form.field('model')} label="Model" optional />
+          <TextField {...form.field('serialNumber')} label="Serial number" optional />
+          <TextField {...form.field('installationDate')} label="Installation date" type="date" optional />
+          <TextField {...form.field('description')} label="Description" rows={4} limit={2000} optional />
+        </div>
+        <div className="form-actions">
+          <Button type="submit" kind="primary" busy={busy} disabled={stale}>{item ? 'Save changes' : 'Register equipment'}</Button>
+          <Button onClick={() => navigate(back.href)}>Cancel</Button>
         </div>
       </fieldset>
     </form>
-  </section>
+  </>
+}
+
+function EquipmentRecord({ id, editing }: { id: string; editing: boolean }) {
+  const source = useRecord<Item>('equipment', id)
+  const { listHref } = useRouter()
+  const back = editing ? { href: '#equipment/' + id, label: 'Equipment details' } : { href: listHref('equipment'), label: 'Equipment' }
+  return <RecordPage source={source} title={editing ? 'Edit equipment' : 'Equipment details'} name="equipment record" back={back}>
+    {item => editing ? <EquipmentForm item={item} back={back} /> : <EquipmentDetails item={item} back={back} />}
+  </RecordPage>
 }
 
 export function Equipment() {
-  const { user, request } = useAuth()
+  const { user } = useAuth()
+  const { path, listHref } = useRouter()
   const admin = user?.role === 'Administrator'
-  const page = usePage<Pick<Item, 'equipmentId' | 'name' | 'assetTag' | 'status' | 'version'>>('equipment')
-  const items = page.items
-  const [opening, setOpening] = useState(false)
-  const [selected, setSelected] = useState<Item>()
-  const [editing, setEditing] = useState(false)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
-
-  async function open(id: number) {
-    setOpening(true)
-    setError('')
-    setMessage('')
-    try {
-      setSelected(await request<Item>('equipment/' + id))
-    } catch (error) {
-      setError(errorMessage(error))
-    } finally {
-      setOpening(false)
-    }
-  }
-
-  function close(message: string) {
-    setEditing(false)
-    setMessage(message)
-    page.load()
-    setSelected(undefined)
-  }
-
-  if (editing) return <EquipmentForm item={selected} close={close} />
-  if (selected) return <section className="editor">
-    <h1>Equipment details</h1>
-    <div className="border rounded-3 p-4">
-      <Details item={selected} />
-      <div className="d-flex flex-wrap gap-2">
-        {admin && <button className="btn btn-primary" onClick={() => setEditing(true)}>Edit equipment</button>}
-        <button className="btn btn-outline-secondary" onClick={() => setSelected(undefined)}>Back to equipment</button>
-      </div>
-    </div>
-  </section>
-
-  return <>
-    <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
-      <h1 className="mb-0">Equipment</h1>
-      {admin && <button className="btn btn-primary" disabled={!items || opening} onClick={() => setEditing(true)}>Register equipment</button>}
-    </div>
-    <Notice message={message} success />
-    <Notice message={error} />
-    {!items ? <PageLoading error={page.error} retry={page.load} label="equipment" />
-      : !items.length ? <p>No equipment registered.</p>
-      : <div className="border rounded-3 overflow-hidden">
-        <table className="table align-middle mb-0">
-          <thead><tr><th>Equipment</th><th>Status</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
-          <tbody>{items.map(item => <tr key={item.equipmentId}>
-            <td><strong>{item.name}</strong><small className="d-block text-secondary">{item.assetTag}</small></td>
-            <td><Status status={item.status} /></td>
-            <td className="text-end"><button className="btn btn-outline-secondary btn-sm" aria-label={`Details for ${item.assetTag}`}
-              disabled={opening} onClick={() => open(item.equipmentId)}>Details</button></td>
-          </tr>)}</tbody>
-        </table>
-      </div>}
-    <PageButtons {...page} disabled={opening} />
+  const [, id, action] = path
+  if (!id) return <EquipmentList />
+  if ((id === 'new' || action === 'edit') && !admin) return <>
+    <PageHeader title="No access to this page" back={{ href: listHref('equipment'), label: 'Equipment' }} />
+    <Notice>Only administrators can register or edit equipment.</Notice>
   </>
+  if (id === 'new') return <EquipmentForm back={{ href: listHref('equipment'), label: 'Equipment' }} />
+  return <EquipmentRecord id={id} editing={action === 'edit'} />
 }

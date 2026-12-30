@@ -1,8 +1,15 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Conflict, useVersion } from './Conflict'
-import { useAuth } from './Auth'
+import { useState, type FormEvent } from 'react'
 import { errorMessage } from './api'
-import { Notice, ProfileField } from './Shared'
+import { useAuth } from './Auth'
+import { Conflict, isStale, saveRecord, type Difference } from './Conflict'
+import { RecordPage, useRecord } from './Pages'
+import { useMounted, useRouter, useUnsaved } from './router'
+import { Button, LinkButton } from './ui/Button'
+import { Facts, PageHeader, Panel } from './ui/Data'
+import { Notice, useToast } from './ui/Feedback'
+import { TextField, useForm } from './ui/Form'
+import { UserText } from './ui/Format'
+import { email, text, trimText } from './ui/validate'
 
 interface FacilityInfo {
   version: number
@@ -13,84 +20,89 @@ interface FacilityInfo {
   contactPhone: string | null
 }
 
-function Details({ facility }: { facility: FacilityInfo }) {
-  return <dl className="account text-break">
-    <dt>Facility name</dt><dd>{facility.name}</dd>
-    <dt>Location</dt><dd>{facility.location}</dd>
-    <dt>Description</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{facility.description || '—'}</dd>
-    <dt>Contact email</dt><dd>{facility.contactEmail || '—'}</dd>
-    <dt>Contact phone</dt><dd>{facility.contactPhone || '—'}</dd>
-  </dl>
-}
+const back = { href: '#facility', label: 'Facility' }
 
-export function Facility() {
+const draftOf = (facility: FacilityInfo) => ({
+  name: facility.name, location: facility.location, contactEmail: facility.contactEmail ?? '',
+  contactPhone: facility.contactPhone ?? '', description: facility.description ?? '',
+})
+
+function FacilityForm({ facility }: { facility: FacilityInfo }) {
   const { request } = useAuth()
-  const { record: facility, stale, handleError, accept: setFacility } = useVersion<FacilityInfo>()
-  const [editing, setEditing] = useState(false)
+  const { navigate } = useRouter()
+  const mounted = useMounted()
+  const toast = useToast()
+  const [version, setVersion] = useState(facility.version)
+  const [stale, setStale] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
+  const form = useForm(draftOf(facility), {
+    name: text('the facility name', 150, { required: true }), location: text('the location', 200, { required: true }),
+    contactEmail: email(false), contactPhone: text('the contact phone', 30), description: text('the description', 2000, { multiline: true }),
+  })
+  useUnsaved(form.dirty)
 
-  useEffect(() => {
-    if (facility || error) return
-    const controller = new AbortController()
-    request<FacilityInfo>('facility', 'GET', undefined, controller.signal)
-      .then(setFacility)
-      .catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)) })
-    return () => controller.abort()
-  }, [request, facility, error, setFacility])
-
-  async function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    const details = {
-      name: String(fields.get('name')).trim(), location: String(fields.get('location')).trim(),
-      description: String(fields.get('description')).trim(), contactEmail: String(fields.get('contactEmail')).trim(),
-      contactPhone: String(fields.get('contactPhone')).trim(),
-    }
-    if (!details.name || !details.location) {
-      setError('Enter the facility name and location.')
-      return
-    }
     setError('')
+    if (stale || !form.validate()) return
     setBusy(true)
     try {
-      await request<void>('facility', 'PUT', { ...details, expectedVersion: facility!.version })
-      setFacility({ ...details, version: facility!.version + 1 })
-      setEditing(false)
-      setSaved(true)
+      const values = Object.fromEntries(Object.entries(form.values).map(([name, value]) => [name, trimText(value)]))
+      const { unchanged } = await saveRecord<FacilityInfo>(request, 'facility', version, values)
+      toast(unchanged ? 'No changes to save. The facility is unchanged.' : 'Facility updated.', unchanged ? 'info' : 'success')
+      if (mounted.current) navigate('facility', { saved: true })
     } catch (error) {
-      setError(handleError(error))
-    } finally {
+      if (isStale(error)) setStale(true)
+      else setError(errorMessage(error))
       setBusy(false)
     }
   }
 
-  return <section className="editor">
-    <h1>Facility</h1>
-    <Notice message={error} />
-    <Notice message={saved ? 'Facility updated.' : ''} success />
-    {!facility ? (error ? <button className="btn btn-primary" onClick={() => setError('')}>Retry</button>
-      : <p role="status">Loading facility…</p>) :
-      <div className="border rounded-3 p-4">
-        {stale && <Conflict<FacilityInfo> path="facility" show={latest => <Details facility={latest} />}
-          accept={latest => { setFacility(latest); setError('') }} />}
-        {editing ? <form onSubmit={save}>
-          <fieldset disabled={busy}>
-            <label className="form-label" htmlFor="name">Facility name</label>
-            <input autoFocus className="form-control mb-3" id="name" name="name" required maxLength={150} defaultValue={facility.name} />
-            <label className="form-label" htmlFor="location">Location</label>
-            <input className="form-control mb-4" id="location" name="location" required maxLength={200} defaultValue={facility.location} />
-            <ProfileField name="description" label="Description" limit={2000} type="textarea" value={facility.description} />
-            <ProfileField name="contactEmail" label="Contact email" limit={254} type="email" value={facility.contactEmail} />
-            <ProfileField name="contactPhone" label="Contact phone" limit={30} type="tel" value={facility.contactPhone} />
-            <button className="btn btn-primary me-2" type="submit" disabled={stale}>{busy ? 'Saving…' : 'Save facility'}</button>
-            <button className="btn btn-outline-secondary" type="button" onClick={() => { setEditing(false); setError(''); if (stale) setFacility(undefined) }}>Cancel</button>
-          </fieldset>
-        </form> : <>
-          <Details facility={facility} />
-          <button className="btn btn-primary" onClick={() => { setEditing(true); setSaved(false) }}>Edit facility</button>
-        </>}
-      </div>}
-  </section>
+  const compare = (latest: FacilityInfo): Difference[] => ([
+    ['Facility name', 'name'], ['Location', 'location'], ['Contact email', 'contactEmail'], ['Contact phone', 'contactPhone'], ['Description', 'description'],
+  ] as const).map(([label, name]) => [label, draftOf(latest)[name], trimText(form.values[name])])
+
+  return <>
+    <PageHeader title="Edit facility" back={back} />
+    <Notice>{error}</Notice>
+    {stale && <Conflict<FacilityInfo> path="facility" compare={compare}
+      keepDraft={latest => { setVersion(latest.version); form.rebase(draftOf(latest)); setStale(false) }}
+      useSaved={latest => { setVersion(latest.version); form.reset(draftOf(latest)); setStale(false) }} />}
+    <form className="form panel" noValidate onSubmit={save}>
+      <fieldset disabled={busy}>
+        <div className="fields">
+          <TextField {...form.field('name')} label="Facility name" />
+          <TextField {...form.field('location')} label="Location" />
+          <TextField {...form.field('contactEmail')} label="Contact email" type="email" optional />
+          <TextField {...form.field('contactPhone')} label="Contact phone" type="tel" optional />
+          <TextField {...form.field('description')} label="Description" rows={4} limit={2000} optional />
+        </div>
+        <div className="form-actions">
+          <Button type="submit" kind="primary" busy={busy} disabled={stale}>Save changes</Button>
+          <Button onClick={() => navigate('facility')}>Cancel</Button>
+        </div>
+      </fieldset>
+    </form>
+  </>
+}
+
+export function Facility() {
+  const { path } = useRouter()
+  const source = useRecord<FacilityInfo>('facility')
+  const editing = path[1] === 'edit'
+  return <RecordPage source={source} title={editing ? 'Edit facility' : 'Facility'} name="facility" back={back}>
+    {facility => editing ? <FacilityForm facility={facility} /> : <>
+      <PageHeader title="Facility" actions={<LinkButton kind="primary" icon="edit" href="#facility/edit">Edit facility</LinkButton>} />
+      <Panel>
+        <Facts items={[
+          ['Facility name', <UserText>{facility.name}</UserText>],
+          ['Location', <UserText>{facility.location}</UserText>],
+          ['Contact email', facility.contactEmail ? <bdi dir="ltr">{facility.contactEmail}</bdi> : <UserText>{null}</UserText>],
+          ['Contact phone', facility.contactPhone ? <bdi dir="ltr" className="figures">{facility.contactPhone}</bdi> : <UserText>{null}</UserText>],
+          ['Description', <UserText block>{facility.description}</UserText>, 'wide'],
+        ]} />
+      </Panel>
+    </>}
+  </RecordPage>
 }

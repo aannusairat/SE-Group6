@@ -1,8 +1,10 @@
 import { createRoot } from 'react-dom/client'
-import 'bootstrap/dist/css/bootstrap.min.css'
+import 'bootstrap/dist/css/bootstrap-reboot.min.css'
+import './ui/tokens.css'
+import './ui/components.css'
+import './ui/shell.css'
 import { App } from './App'
 import { SystemStatus } from './SystemStatus'
-import './app.css'
 
 createRoot(document.getElementById('root')!).render(
   location.pathname === '/status' ? <SystemStatus /> : <App />,

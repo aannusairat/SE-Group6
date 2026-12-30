@@ -19,6 +19,19 @@ public sealed class EquipmentController(AdministrationService administration) : 
         return Ok(result);
     }
 
+    [HttpGet("summary")]
+    public async Task<ActionResult<EquipmentCounts>> Summary(CancellationToken cancellationToken) =>
+        Ok(await administration.CountEquipmentAsync(cancellationToken));
+
+    [HttpGet("options")]
+    public async Task<ActionResult<PageResult<EquipmentOption>>> Options([FromQuery] PageQuery query, CancellationToken cancellationToken) =>
+        Ok(await administration.ListEquipmentOptionsAsync(query, cancellationToken));
+
+    [HttpGet("suggestions")]
+    [Authorize(Roles = nameof(UserRole.Administrator))]
+    public async Task<ActionResult<List<string>>> Suggestions([FromQuery] SuggestionQuery query, CancellationToken cancellationToken) =>
+        Ok(await administration.SuggestEquipmentValuesAsync(query, cancellationToken));
+
     [HttpGet("{id:int:min(1)}")]
     public async Task<ActionResult<EquipmentResponse>> Get(int id, CancellationToken cancellationToken)
     {

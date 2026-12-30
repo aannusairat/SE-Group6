@@ -1,0 +1,153 @@
+/* MMS design tokens. See docs/design_system.md. Components use the role names, never raw values. */
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('./fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('./fonts/hanken-grotesk-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+19D, U+1A0-1A1, U+1AF-1B0, U+1CD-1D4, U+1E6-1E7, U+1EA-1EB, U+1FC-1FF, U+218-21B, U+232-233, U+237, U+259, U+272, U+2C7, U+2DD, U+1E20-1E21, U+1E44-1E45, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20AB, U+20B4, U+20BD;
+}
+
+/* Reserved for stamped identifiers: asset tags and record numbers. */
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('./fonts/barlow-semi-condensed-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Approved palette */
+  --navy: #172b3a;
+  --steel: #365b70;
+  --amber: #c58b35;
+  --gray: #f4f6f8;
+  --white: #ffffff;
+  --charcoal: #263442;
+
+  /* Surfaces and lines */
+  --background: var(--gray);
+  --surface: var(--white);
+  --surface-sunken: #f9fafb;
+  --surface-hover: #f1f4f7;
+  --line: #dfe4e9;
+  --line-strong: #c5ced6;
+  --control-line: #7c8b98;
+  --scrim: rgb(23 43 58 / 48%);
+
+  /* Text */
+  --text: var(--charcoal);
+  --text-strong: var(--navy);
+  --text-muted: #52616f;
+  --text-faint: #617080;
+
+  /* Actions */
+  --action: var(--steel);
+  --action-hover: #2b4a5c;
+  --action-pressed: #223c4b;
+  --action-soft: #eaf0f4;
+  --focus: var(--steel);
+
+  /* Navigation */
+  --nav: var(--navy);
+  --nav-hover: #213a4c;
+  --nav-active: #294659;
+  --nav-line: #2c4557;
+  --nav-text: #c3d0da;
+  --nav-faint: #91a5b4;
+
+  /* Status: ink and soft fill for badges, mark for bars and icons */
+  --good: #1c6548;
+  --good-soft: #e4f1ea;
+  --good-mark: #2c8560;
+  --caution: #7a5012;
+  --caution-soft: #faf0dc;
+  --caution-mark: #bd8426;
+  --danger: #992d28;
+  --danger-soft: #fae9e7;
+  --danger-mark: #a8322f;
+  --danger-fill: #a5332d;
+  --danger-fill-hover: #872822;
+  --quiet: #4a5966;
+  --quiet-soft: #e9edf0;
+  --quiet-mark: #7c8b98;
+
+  /* Type */
+  --font: 'Hanken Grotesk', 'Segoe UI', system-ui, -apple-system, 'Noto Sans Arabic', sans-serif;
+  --font-tag: 'Barlow Semi Condensed', 'Bahnschrift', 'Segoe UI', sans-serif;
+  --size-caption: .8125rem;
+  --size-body: .9375rem;
+  --size-lead: 1.0625rem;
+  --size-section: 1.125rem;
+  --size-page: 1.625rem;
+  --size-figure: 1.75rem;
+
+  /* Space: 4 px steps */
+  --s1: .25rem;
+  --s2: .5rem;
+  --s3: .75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --s10: 2.5rem;
+  --s12: 3rem;
+
+  /* Shape: plates are tight, controls softer, surfaces softest */
+  --r-plate: 3px;
+  --r-control: 6px;
+  --r-surface: 10px;
+  --shadow-float: 0 1px 2px rgb(23 43 58 / 8%), 0 12px 32px -8px rgb(23 43 58 / 24%);
+  --control: 2.375rem;
+  --control-small: 2rem;
+
+  /* Motion */
+  --fast: 140ms;
+  --base: 220ms;
+  --slow: 420ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* Bootstrap reboot and utilities */
+  --bs-body-font-family: var(--font);
+  --bs-body-font-size: var(--size-body);
+  --bs-body-line-height: 1.5;
+  --bs-body-color: var(--text);
+  --bs-body-bg: var(--background);
+  --bs-heading-color: var(--text-strong);
+  --bs-link-color-rgb: 54, 91, 112;
+  --bs-link-hover-color-rgb: 34, 60, 75;
+  --bs-border-color: var(--line);
+}
+
+/* Touch input needs larger targets. */
+@media (pointer: coarse), (max-width: 719px) {
+  :root {
+    --control: 2.75rem;
+    --control-small: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 0ms;
+    --base: 0ms;
+    --slow: 0ms;
+  }
+
+  *, ::before, ::after {
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

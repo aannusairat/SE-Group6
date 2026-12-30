@@ -32,9 +32,11 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
                    from decision in Decisions().Where(d => d.RequestId == request.RequestId
                        && d.ReviewCycle == request.ReviewCycle).DefaultIfEmpty()
                    select new { request, equipment, technician.FullName, decision };
-        if (page.Search?.Trim() is { Length: > 0 } search)
-            rows = rows.Where(x => x.request.Description.Contains(search) || x.equipment.AssetTag.Contains(search)
-                || x.equipment.Name.Contains(search) || x.FullName.Contains(search));
+        if (SearchPattern.Contains(page.Search) is { } pattern)
+            rows = rows.Where(x => EF.Functions.Like(x.request.Description, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(x.equipment.AssetTag, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(x.equipment.Name, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(x.FullName, pattern, SearchPattern.Escape));
 
         var summaries = rows.OrderByDescending(x => x.request.RequestId)
             .Select(x => new RequestSummary(x.request.RequestId, x.equipment.AssetTag, x.equipment.Name,
@@ -42,6 +44,18 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
                 (DateTime?)x.decision!.OccurredAt, x.request.Status.ToString(), x.decision.Reason,
                 x.request.Version, x.request.ReviewCycle));
         return await page.ReadAsync(summaries, cancellationToken);
+    }
+
+    public async Task<RequestCounts?> CountAsync(ClaimsPrincipal actor, CancellationToken cancellationToken)
+    {
+        var user = await auth.AuthorizeAsync(actor, cancellationToken);
+        if (user is null)
+            return null;
+
+        var counts = await VisibleTo(user).GroupBy(r => r.Status).Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
+        return new(counts.Values.Sum(), counts.GetValueOrDefault(RequestStatus.Pending),
+            counts.GetValueOrDefault(RequestStatus.Approved), counts.GetValueOrDefault(RequestStatus.Rejected));
     }
 
     public async Task<RequestResponse?> GetAsync(ClaimsPrincipal actor, int id, CancellationToken cancellationToken)

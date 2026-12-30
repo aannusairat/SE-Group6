@@ -25,11 +25,13 @@ This folder stores the instructions given to the AI agents. The [AI development 
 
 ## Enhancement prompts after v0.4.0
 
-| Batch | Prompt |
-|---|---|
-| Batch 1 | [Design alignment](v0.4.0-batch-1-design-alignment.md) |
-| Batch 1 | [Final design closure](v0.4.0-batch-1-final-design-closure.md) |
-| Batch 1 | [UML and ERD correction](v0.4.0-batch-1-uml-erd-correction.md) |
-| Batch 1 | [UML notation recovery](v0.4.0-batch-1-uml-notation-recovery.md) |
-| Batch 1 | [Targeted consistency check](v0.4.0-batch-1-targeted-consistency.md) |
-| Batch 2 | [Core reliability and security](v0.4.0-batch-2-core-reliability-security.md) |
+One file per batch. Follow-up briefs are sections of the same file.
+
+| Batch | Prompt | Follow-ups included |
+|---|---|---|
+| 1 | [Design alignment](v0.4.0-batch-1-design-alignment.md) | Design closure, UML and ERD correction, notation recovery, consistency check |
+| 2 | [Core reliability and security](v0.4.0-batch-2-core-reliability-security.md) | None |
+| 3 | [Profiles, accounts and asset tags](v0.4.0-batch-3-profiles-accounts-asset-tags.md) | Corrections and closure |
+| Design | [Final design review and corrections](v0.4.0-final-design-corrections.md) | None |
+| 4 | [Activity log and reopening](v0.4.0-batch-4-activity-log-reopening.md) | Unchanged updates |
+| 5 | [Interface redesign](v0.4.0-batch-5-ui-redesign.md) | Final refinements, quality gate and final corrections |

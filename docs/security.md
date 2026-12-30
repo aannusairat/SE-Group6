@@ -118,3 +118,13 @@ Activation and self-service password change above are now implemented. [Batch 4]
 - **Uncertain results.** After a conflict or lost response the browser reads the saved request before allowing another action. It never repeats the write by itself. If nothing was saved, the dialog returns with the typed reason and the user decides.
 
 **Remaining limits.** Reasons are free text, so a supervisor could type personal data. The log grows for the life of the system. The linked-order check cannot exist until v0.5.0 adds work orders and is a [mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050).
+
+## Batch 5 controls
+
+- **New reads.** Each summary, option and suggestion route checks the session and role in the controller, like the existing lists. The service also limits a technician's totals to their own requests. Administrators receive 403 for request totals. Suggestions are for administrators, because only they edit equipment.
+- **Exposure.** Location was already visible to every signed-in user in the equipment details. The picker returns the ID, tag, name and location only.
+- **Search input.** Limits match the existing lists. Search ignores the case of English letters. Role and ownership limits apply before it. The `%`, `_` and escape characters are matched literally.
+- **Navigation.** The interface hides pages by role for clarity only. The API still refuses direct access.
+- **Browser storage.** Local storage holds one layout preference, the collapsed sidebar. Session storage keeps the submission recovery entry described in Batch 2. No account data or token is stored.
+- **Fonts.** They are served by MMS. The browser contacts no other server.
+- **Review data.** The [review script](../tests/README.md#review-the-interface) refuses folders inside the repository, creates its own database and writes a random local password outside Git. The [browser tests](../tests/README.md#run-the-browser-tests) read that password from the environment. Their session files are ignored by Git.

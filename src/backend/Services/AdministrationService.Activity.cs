@@ -31,12 +31,15 @@ public sealed partial class AdministrationService
                    from facility in db.Facilities.Where(f => f.FacilityId == entry.FacilityId).DefaultIfEmpty()
                    from equipment in db.Equipment.Where(e => e.EquipmentId == entry.EquipmentId).DefaultIfEmpty()
                    select new { entry, user, target, facility, equipment };
-        if (page.Actor?.Trim() is { Length: > 0 } name)
-            rows = rows.Where(x => x.user.FullName.Contains(name) || x.user.Email.Contains(name));
-        if (page.Search?.Trim() is { Length: > 0 } search)
-            rows = rows.Where(x => x.target!.FullName.Contains(search) || x.target.Email.Contains(search)
-                || x.facility!.Name.Contains(search)
-                || x.equipment!.Name.Contains(search) || x.equipment.AssetTag.Contains(search));
+        if (SearchPattern.Contains(page.Actor) is { } actorPattern)
+            rows = rows.Where(x => EF.Functions.Like(x.user.FullName, actorPattern, SearchPattern.Escape)
+                || EF.Functions.Like(x.user.Email, actorPattern, SearchPattern.Escape));
+        if (SearchPattern.Contains(page.Search) is { } pattern)
+            rows = rows.Where(x => EF.Functions.Like(x.target!.FullName, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(x.target.Email, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(x.facility!.Name, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(x.equipment!.Name, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(x.equipment.AssetTag, pattern, SearchPattern.Escape));
 
         var activity = rows.OrderByDescending(x => x.entry.OccurredAt).ThenByDescending(x => x.entry.ActivityId)
             .Select(x => new ActivityResponse(x.entry.ActivityId, x.entry.EventType.ToString(), x.entry.OccurredAt,

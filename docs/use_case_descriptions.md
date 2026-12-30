@@ -214,6 +214,6 @@ Approval/rejection, starting versus viewing, administrative CRUD operations and 
 
 These diagrams model the core behavior; CRUD and reporting remain covered by their existing use cases. Service operations are represented in the [application service class diagram](../uml/Class%20Diagram/CD02_application_services.drawio), while persistent domain entities and invariants are represented in the [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio) and [ERD](../uml/ERD/erd_diagram.drawio). The [traceability matrix](traceability_matrix.md) records which use cases are implemented.
 
-### Planned B5 list behavior
+### List behavior
 
-UX-015 applies to user accounts, equipment, the technician’s own requests and the supervisor’s review queue. Apply authorization before paging. Return bounded summaries with a stable ID tie-breaker and expose details separately. CD02 uses a page argument for these lists. SD02 shows the two request calls.
+UX-015 applies to user accounts, equipment, the technician’s own requests and the supervisor’s review queue. Apply authorization before paging. Return bounded summaries with a stable ID tie-breaker and expose details separately. CD02 uses a page argument for these lists. SD02 shows the two request calls. Batch 5 implements these lists with totals and numbered pages (UX-028).

@@ -19,6 +19,13 @@ public sealed class MaintenanceRequestsController(MaintenanceService maintenance
         return result is null ? Unauthorized() : Ok(result);
     }
 
+    [HttpGet("summary")]
+    public async Task<ActionResult<RequestCounts>> Summary(CancellationToken cancellationToken)
+    {
+        var counts = await maintenance.CountAsync(User, cancellationToken);
+        return counts is null ? Unauthorized() : Ok(counts);
+    }
+
     [HttpGet("{id:int:min(1)}")]
     public async Task<ActionResult<RequestResponse>> Get(int id, CancellationToken cancellationToken)
     {

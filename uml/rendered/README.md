@@ -1,6 +1,6 @@
 # Rendered diagrams
 
-**The student approved the Batch 1 design. Student review of the later updates below is pending.** Draw.io Desktop 33.0.9 exported all 20 SVGs with editable diagrams. Each embedded model matches its source by cell ID, text, style, geometry and connections. All rendered cell IDs match. Visual checks used native PNG previews of the same sources. Browser rendering of the SVG files awaits student review.
+Draw.io Desktop 33.0.9 exported all 20 SVGs with editable diagrams inside. Each embedded model matches its source in text, geometry and connections. PNG previews of the changed diagrams were inspected. The student approved the Batch 1 design and the final design corrections. Student review of the later CD02 and SD02 updates is pending. The [AI log](../../docs/ai_development_log.md) records the changes.
 
 ## Native export checklist
 
@@ -41,25 +41,5 @@ For an existing Windows desktop installation, the official [CLI](https://github.
 $drawio = 'C:\Program Files\draw.io\draw.io.exe'
 & $drawio --disable-update -x -f svg -e -u --theme light -b 12 -o ".\AD01_corrective_maintenance.svg" 'uml\Activity Diagram\AD01_corrective_maintenance.drawio'
 ```
-
-The focused UX-015 check updated CD02 and SD02. Both were re-exported with Draw.io Desktop 33.0.9, matched against their sources and inspected in native PNG previews.
-
-## Batch 3 update
-
-CD01, ERD and SD06 were re-exported with native Draw.io after the approved removal of EmployeeId, JobTitle, FacilityType and Address. Embedded cells match their sources. Draw.io omitted the redundant fallback endpoints on a few connected edges. Native PNG previews were inspected. Student review of these three diagrams is pending.
-
-## Final design corrections
-
-Ten diagrams were corrected and re-exported with native Draw.io on 30 December 2026. The source and embedded model of all 20 diagrams match in cells, text, geometry and connections. Native PNG previews of the ten were inspected.
-
-| Diagram | Change |
-|---|---|
-| CD01 | Removed four ActivityLog attributes that repeated associations. All associations and multiplicities remain. |
-| CD02 | Added the password argument, session dependency, two lookups and page arguments. |
-| SD03, SD04, SD05 | Added page arguments to match CD02. |
-| SD06 | Shows password resets, the own-password rejection and session revocation. |
-| SD07 | Aligned the frame with its export. Reports downtime and repair costs by source. |
-| AD03 | Separated the review flow from the incoming arrow. |
-| C4L2, C4L3 | Named the technologies. |
 
 The ERD shows the complete final design. The [data model](../../docs/data_model.md#staged-schema-delivery) lists the tables that exist today.

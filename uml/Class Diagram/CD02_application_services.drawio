@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" version="24.7.17">
   <diagram id="CD02_application_services" name="CD02_application_services">
-    <mxGraphModel dx="2260" dy="1280" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2260" pageHeight="1280" math="0" shadow="0">
+    <mxGraphModel dx="2260" dy="1430" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2260" pageHeight="1430" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -57,7 +57,7 @@
           <mxGeometry x="12" y="165" width="476" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_AdministrationService" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="1515" y="135" width="690" height="470" as="geometry" />
+          <mxGeometry x="1515" y="135" width="690" height="590" as="geometry" />
         </mxCell>
         <mxCell id="header_class_AdministrationService" parent="class_AdministrationService" vertex="1" value="«service»&lt;br&gt;AdministrationService" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="690" height="60" as="geometry" />
@@ -93,19 +93,31 @@
           <mxGeometry x="12" y="315" width="666" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_AdministrationService_op8" parent="class_AdministrationService" vertex="1" value="+ listEquipment(page) : Equipment[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
-          <mxGeometry x="12" y="345.0" width="666" height="30" as="geometry" />
-        </mxCell>
-        <mxCell id="class_AdministrationService_listSpareParts" parent="class_AdministrationService" vertex="1" value="+ listSpareParts(page) : SparePart[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="375" width="666" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_AdministrationService_op9" parent="class_AdministrationService" vertex="1" value="+ listActivity(filters, page) : ActivityLog[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_AdministrationService_listSpareParts" parent="class_AdministrationService" vertex="1" value="+ listSpareParts(page) : SparePart[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="495" width="666" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="class_AdministrationService_countUsers" parent="class_AdministrationService" vertex="1" value="+ countUsers() : UserCounts" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="345" width="666" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="class_AdministrationService_countEquipment" parent="class_AdministrationService" vertex="1" value="+ countEquipment() : EquipmentCounts" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="405" width="666" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_AdministrationService_op10" parent="class_AdministrationService" vertex="1" value="- checkOpenAssignments(userId : int) : void" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_AdministrationService_listEquipmentOptions" parent="class_AdministrationService" vertex="1" value="+ listEquipmentOptions(page) : EquipmentOption[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="435" width="666" height="30" as="geometry" />
         </mxCell>
+        <mxCell id="class_AdministrationService_suggestEquipmentValues" parent="class_AdministrationService" vertex="1" value="+ suggestEquipmentValues(field, search?) : string[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="465" width="666" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="class_AdministrationService_op9" parent="class_AdministrationService" vertex="1" value="+ listActivity(filters, page) : ActivityLog[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="525" width="666" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="class_AdministrationService_op10" parent="class_AdministrationService" vertex="1" value="- checkOpenAssignments(userId : int) : void" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="555" width="666" height="30" as="geometry" />
+        </mxCell>
         <mxCell id="class_MaintenanceService" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="55" y="640" width="820" height="380" as="geometry" />
+          <mxGeometry x="55" y="760" width="820" height="410" as="geometry" />
         </mxCell>
         <mxCell id="header_class_MaintenanceService" parent="class_MaintenanceService" vertex="1" value="«service»&lt;br&gt;MaintenanceService" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="820" height="60" as="geometry" />
@@ -122,29 +134,32 @@
         <mxCell id="class_MaintenanceService_op2" parent="class_MaintenanceService" vertex="1" value="+ listRequests(page) : MaintenanceRequest[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="135" width="796" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_MaintenanceService_op3" parent="class_MaintenanceService" vertex="1" value="+ decisionHistory(request, page) : ActivityLog[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_MaintenanceService_countRequests" parent="class_MaintenanceService" vertex="1" value="+ countRequests() : RequestCounts" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="165" width="796" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_MaintenanceService_op4" parent="class_MaintenanceService" vertex="1" value="+ respond(request, cycle, version, decision, reason?) : void" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_MaintenanceService_op3" parent="class_MaintenanceService" vertex="1" value="+ decisionHistory(request, page) : ActivityLog[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="195" width="796" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_MaintenanceService_op5" parent="class_MaintenanceService" vertex="1" value="+ reopen(request, cycle, version, confirmed, reason) : void" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_MaintenanceService_op4" parent="class_MaintenanceService" vertex="1" value="+ respond(request, cycle, version, decision, reason?) : void" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="225" width="796" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_MaintenanceService_op6" parent="class_MaintenanceService" vertex="1" value="+ saveSchedule(equipment, task, interval, dueDate, active, id?, version?) : PreventiveMaintenanceSchedule" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;fontSize=14;">
+        <mxCell id="class_MaintenanceService_op5" parent="class_MaintenanceService" vertex="1" value="+ reopen(request, cycle, version, confirmed, reason) : void" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="255" width="796" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_MaintenanceService_op7" parent="class_MaintenanceService" vertex="1" value="+ listPreventiveActivities(page) : PreventiveMaintenanceSchedule[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;fontSize=14;">
+        <mxCell id="class_MaintenanceService_op6" parent="class_MaintenanceService" vertex="1" value="+ saveSchedule(equipment, task, interval, dueDate, active, id?, version?) : PreventiveMaintenanceSchedule" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;fontSize=14;">
           <mxGeometry x="12" y="285" width="796" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_MaintenanceService_op8" parent="class_MaintenanceService" vertex="1" value="+ createCorrectiveOrder(request, cycle, version, technician, priority) : WorkOrder" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;fontSize=14;">
+        <mxCell id="class_MaintenanceService_op7" parent="class_MaintenanceService" vertex="1" value="+ listPreventiveActivities(page) : PreventiveMaintenanceSchedule[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;fontSize=14;">
           <mxGeometry x="12" y="315" width="796" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="class_MaintenanceService_op9" parent="class_MaintenanceService" vertex="1" value="+ createPreventiveOrder(schedule, expectedDueDate, version, technician, priority) : WorkOrder" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;fontSize=14;">
+        <mxCell id="class_MaintenanceService_op8" parent="class_MaintenanceService" vertex="1" value="+ createCorrectiveOrder(request, cycle, version, technician, priority) : WorkOrder" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;fontSize=14;">
           <mxGeometry x="12" y="345" width="796" height="30" as="geometry" />
         </mxCell>
+        <mxCell id="class_MaintenanceService_op9" parent="class_MaintenanceService" vertex="1" value="+ createPreventiveOrder(schedule, expectedDueDate, version, technician, priority) : WorkOrder" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;fontSize=14;">
+          <mxGeometry x="12" y="375" width="796" height="30" as="geometry" />
+        </mxCell>
         <mxCell id="class_WorkOrderService" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="935" y="640" width="650" height="290" as="geometry" />
+          <mxGeometry x="935" y="760" width="650" height="290" as="geometry" />
         </mxCell>
         <mxCell id="header_class_WorkOrderService" parent="class_WorkOrderService" vertex="1" value="«service»&lt;br&gt;WorkOrderService" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="650" height="60" as="geometry" />
@@ -174,7 +189,7 @@
           <mxGeometry x="12" y="255" width="626" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_ReportingService" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="1645" y="640" width="560" height="170" as="geometry" />
+          <mxGeometry x="1645" y="760" width="560" height="170" as="geometry" />
         </mxCell>
         <mxCell id="header_class_ReportingService" parent="class_ReportingService" vertex="1" value="«service»&lt;br&gt;ReportingService" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="560" height="60" as="geometry" />
@@ -192,7 +207,7 @@
           <mxGeometry x="12" y="135" width="536" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_InternalScheduler" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="55" y="1060" width="660" height="110" as="geometry" />
+          <mxGeometry x="55" y="1210" width="660" height="110" as="geometry" />
         </mxCell>
         <mxCell id="header_class_InternalScheduler" parent="class_InternalScheduler" vertex="1" value="«internal»&lt;br&gt;InternalScheduler" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="660" height="60" as="geometry" />
@@ -204,7 +219,7 @@
           <mxGeometry x="12" y="75" width="636" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_SensorWorker" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="865" y="1060" width="610" height="140" as="geometry" />
+          <mxGeometry x="865" y="1210" width="610" height="140" as="geometry" />
         </mxCell>
         <mxCell id="header_class_SensorWorker" parent="class_SensorWorker" vertex="1" value="«internal»&lt;br&gt;SensorWorker" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="610" height="60" as="geometry" />
@@ -219,7 +234,7 @@
           <mxGeometry x="12" y="105" width="586" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_MonitoringService" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="1625" y="1060" width="580" height="110" as="geometry" />
+          <mxGeometry x="1625" y="1210" width="580" height="110" as="geometry" />
         </mxCell>
         <mxCell id="header_class_MonitoringService" parent="class_MonitoringService" vertex="1" value="«service»&lt;br&gt;MonitoringService" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="580" height="60" as="geometry" />
@@ -244,8 +259,8 @@
         </mxCell>
         <mxCell id="triggers" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.35;startArrow=none;startFill=0;endArrow=open;endFill=0;html=1;jumpStyle=arc;jumpSize=7;dashed=1;dashPattern=6 4;exitX=1.000000;exitY=0.818182;exitPerimeter=0;entryX=0.000000;entryY=0.642857;entryPerimeter=0;labelBackgroundColor=#ffffff;fontSize=14;" value="triggers" source="class_InternalScheduler" target="class_SensorWorker">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="715" y="1150" as="sourcePoint" />
-            <mxPoint x="865" y="1150" as="targetPoint" />
+            <mxPoint x="715" y="1300" as="sourcePoint" />
+            <mxPoint x="865" y="1300" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="guard" parent="1" vertex="1" value="Sensitive writes and activity events commit together.&lt;br&gt;Recheck authorization and versions under the SQLite writer.&lt;br&gt;B5 (UX-015) — Bound user, equipment and request pages. Break ties by ID.&lt;br&gt;saveUser rejects a password for the caller’s own account. TechnicianSummary holds ID and name, for supervisors only." style="shape=note;html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Arial;fontSize=15;fontColor=#24364A;fontStyle=0;strokeColor=#A1B1C0;fillColor=#F4F6F8;strokeWidth=1.4;">

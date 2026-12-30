@@ -52,6 +52,8 @@ public sealed record RequestSummary(int RequestId, string AssetTag, string Equip
     string TechnicianName, string Description, DateTime SubmittedAt, DateTime? RespondedAt, string Status,
     string? RejectionReason, int Version, int ReviewCycle);
 
+public sealed record RequestCounts(int Total, int Pending, int Approved, int Rejected);
+
 // ReviewedBy, RespondedAt and RejectionReason describe the decision of the current cycle.
 public sealed record RequestResponse(int RequestId, int EquipmentId, string AssetTag, string EquipmentName,
     string EquipmentStatus, int SubmittedBy, string TechnicianName, int? ReviewedBy, string Description,

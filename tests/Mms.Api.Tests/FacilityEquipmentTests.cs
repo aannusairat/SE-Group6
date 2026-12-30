@@ -79,7 +79,7 @@ public sealed class FacilityEquipmentTests : MmsApiTest
         using var register = await Write(admin, "equipment", Registration(status));
         Assert.Equal(HttpStatusCode.OK, register.StatusCode);
         var item = Assert.Single(((await admin.GetFromJsonAsync<PageResult<EquipmentSummary>>("/api/equipment"))!.Items)!);
-        Assert.Equal(new EquipmentSummary(item.EquipmentId, "EQP-000001", "Pump", status, 1), item);
+        Assert.Equal(new EquipmentSummary(item.EquipmentId, "EQP-000001", "Pump", status, 1, "Amman"), item);
         var path = $"equipment/{item.EquipmentId}";
         Assert.Equal(new EquipmentResponse(item.EquipmentId, "EQP-000001", "Pump", "Cooling circuit", status, 1,
             "Pumps", null, null, null, null, "Amman", clock.Now.UtcDateTime),

@@ -17,15 +17,20 @@ public class PageQuery
 
     public async Task<PageResult<T>> ReadAsync<T>(IQueryable<T> query, CancellationToken cancellationToken)
     {
-        var items = await query.Skip((Page - 1) * PageSize).Take(PageSize + 1).ToListAsync(cancellationToken);
+        var skipped = (Page - 1) * PageSize;
+        var items = await query.Skip(skipped).Take(PageSize + 1).ToListAsync(cancellationToken);
         var hasNext = items.Count > PageSize;
         if (hasNext)
             items.RemoveAt(PageSize);
-        return new(items, Page, PageSize, hasNext);
+        // The last page already gives the total. Any other page needs a count.
+        var total = !hasNext && (items.Count > 0 || skipped == 0)
+            ? skipped + items.Count
+            : await query.CountAsync(cancellationToken);
+        return new(items, Page, PageSize, hasNext, total);
     }
 }
 
-public sealed record PageResult<T>(List<T> Items, int Page, int PageSize, bool HasNext);
+public sealed record PageResult<T>(List<T> Items, int Page, int PageSize, bool HasNext, int TotalCount);
 
 public sealed class UserQuery : PageQuery
 {

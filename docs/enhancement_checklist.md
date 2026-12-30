@@ -1,14 +1,14 @@
 # Approved implementation checklist
 
-The rows define acceptance checks. See the [Batch 2 results](#batch-2-implementation) for the local implementation status. Retest existing behavior under the redesign. See [requirements](requirements.md), [model](data_model.md), [security](security.md) and [traceability](traceability_matrix.md).
+The rows define acceptance checks. The batch sections below record what is implemented. See [requirements](requirements.md), [model](data_model.md), [security](security.md) and [traceability](traceability_matrix.md).
 
 ## Dependency order
 
-1. B1 design alignment and student review. The student approved the local design for Batch 2.
+1. B1 design alignment. Student-approved.
 2. B2 validation, concurrency, submission recovery, projection, pagination and UI reliability. Student-approved checkpoint 1 at 85fcce2.
 3. B3 profiles, activation, tags and passwords. Release sensitive writes only with B4 audit coverage. Student-approved technically on 30 December 2026. Manual acceptance is pending.
 4. B4 activity history, decision cycles and reopening. Install ActivityLog before enabling B3 sensitive writes. Verify upgrade on isolated copies. Student-approved technically on 30 December 2026. Manual acceptance is deferred.
-5. B5 Industrial Precision and all existing screens. Retest roles, responsive layouts and NFR-04 before v0.5.0.
+5. B5 Industrial Precision and all existing screens. Implemented. Student review and manual acceptance are pending.
 6. v0.5.0 corrective orders and assignee safeguards. Follow with v0.6.0 preventive occurrences, v0.7.0 atomic stock and historical pricing, v0.8.0 history and reports, v0.9.0 simulated readings and alerts, then v1.0.0 integration and optional animations.
 
 ## Functional scope
@@ -46,13 +46,15 @@ Apply NFR-06/07 throughout. Use React, TypeScript and Bootstrap. Map Deep Navy #
 | UX-018 | B5 | FR-04, FE-001 | Explain immutable tags and system-managed timestamps. |
 | UX-019 | B3/B5 | FR-04/05, profiles | Require new category and location. Preserve unknown legacy values. |
 | UX-020 | v0.8.0 | FR-16, BR-12, v0.5.0 records | Integrate completed history into equipment details without private work data. |
-| UX-021 | B5 | FR-04/05, UX-001 | Show tag, name, status, Details and administrator-only Edit in compact rows. |
+| UX-021 | B5 | FR-04/05, UX-001 | Show tag, name, location, status, Details and administrator-only Edit in compact rows. The Batch 5 brief added location. |
 | UX-022 | B5 | NFR-06/08 | Centralize palette, typography, spacing, forms, tables and focus styles. |
 | UX-023 | B5 | NFR-02/06 | Default to Equipment, Maintenance Requests and My Maintenance Requests respectively for Administrator, Supervisor and Technician. Switch to Dashboard for the first two and My Work Orders for technicians when available. No placeholders. |
 | UX-024 | B5 | NFR-07, D03/04 | Share loading, success, error, conflict and uncertain-result feedback with safe retry. |
 | UX-025 | B3/B5 | FR-01, BR-02, FE-003 | Require current password, revoke every session on success and require fresh login. |
 | UX-026 | B2/B5 | NFR-07, UX-004 | Protect dirty forms across navigation, cancellation and sign-out. |
 | UX-027 | B5 | NFR-06, UX-008 | Standardize IDs, dates, empty values and statuses. Extend to costs and durations with reporting. |
+| UX-028 | B5 | FR-02/05/06/07/21, UX-015 | Use one server-side pagination control with 10 records by default, options 10, 25 and 50, numbered pages, previous and next, record range and total. Keep search and filters. |
+| UX-029 | B5 | FR-21, UX-015 | Show Activity, Target, Performed by and Date in compact rows. Open full details by mouse or keyboard. Keep every filter. |
 
 ## Phase 0 findings and dispositions
 
@@ -97,7 +99,7 @@ B5 retains the redesigned filters, responsive tables, full pagination controls a
 
 ## Batch 3 implementation
 
-The [Batch 3 brief](../prompts/v0.4.0-batch-3-profiles-accounts-asset-tags.md) and the [corrections brief](../prompts/v0.4.0-batch-3-corrections-closure.md) define this scope. [Verification](testing.md#batch-3-profiles-accounts-and-asset-tags) and [traceability](traceability_matrix.md#batch-3-implementation) hold the evidence. The student gave technical approval on 30 December 2026. [Manual acceptance](testing.md#batch-3-student-manual-testing) is pending. Release Batch 3 together with B4, which adds its audit coverage.
+The [Batch 3 brief and its corrections](../prompts/v0.4.0-batch-3-profiles-accounts-asset-tags.md) define this scope. [Verification](testing.md#batch-3-profiles-accounts-and-asset-tags) and [traceability](traceability_matrix.md#batch-3-implementation) hold the evidence. The student gave technical approval on 30 December 2026. [Manual acceptance](testing.md#batch-3-student-manual-testing) is pending. Release Batch 3 together with B4, which adds its audit coverage.
 
 | Task | Implemented |
 |---|---|
@@ -119,7 +121,7 @@ The two B4 questions from this batch are resolved by D12 and D13 below.
 
 ## Final design corrections
 
-The [design review](../prompts/v0.4.0-final-design-consistency-review.md) found six medium and eight low issues. The student approved D11 to D14 and the [correction brief](../prompts/v0.4.0-final-design-corrections.md) on 30 December 2026. The student then approved the corrections M1 to M6 and L1 to L8 and the stable design baseline. Manual checks MT-11 and MT-12 are pending.
+The [design review](../prompts/v0.4.0-final-design-corrections.md) found six medium and eight low issues. The student approved D11 to D14 and the correction brief on 30 December 2026. The student then approved the corrections M1 to M6 and L1 to L8 and the stable design baseline. Manual checks MT-11 and MT-12 are pending.
 
 | Decision | Rule | Delivery |
 |---|---|---|
@@ -157,9 +159,36 @@ The [student brief](../prompts/v0.4.0-batch-4-activity-log-reopening.md) defines
 | B4.4 Reopening · FE-002 | Supervisor only, with a reason and confirmation. Starts a new Pending cycle and keeps earlier decisions. |
 | B4.5 Decision history · D05 | Shown in request details to supervisors and the owner. Durations are calculated, never stored. |
 | B4.6 Activity log page | Administrators only, with filters and bounded pages. Uses the current interface style. |
-| Unchanged updates | Saving a user, facility or equipment record with the same normalized data succeeds without a write, version change or event. The student requested this [correction](../prompts/v0.4.0-batch-4-unchanged-updates.md) after approval. |
+| Unchanged updates | Saving a user, facility or equipment record with the same normalized data succeeds without a write, version change or event. The student requested this [correction](../prompts/v0.4.0-batch-4-activity-log-reopening.md#follow-up-unchanged-updates) after approval. |
 
 The approved event list has no submission, login or logout event, so none is recorded. The request row is the evidence of a submission.
+
+## Batch 5 implementation
+
+The [student brief](../prompts/v0.4.0-batch-5-ui-redesign.md) defines this scope. The [design system](design_system.md) documents the result. [Verification](testing.md#batch-5-interface-redesign) and [traceability](traceability_matrix.md#batch-5-implementation) hold the evidence. Student review and [manual acceptance](testing.md#batch-5-student-manual-testing) are pending.
+
+| Task | Implemented |
+|---|---|
+| Design system · UX-010/013/022 | Tokens, components, icons and patterns for every existing page and later modules |
+| Navigation · UX-012/014/023 | Collapsible sidebar, phone drawer, breadcrumb and profile menu. Role menus and starting pages. Sign Out in the sidebar and the profile menu |
+| Lists · UX-001/003/005/006/007/015/021 | Compact tables that become cards when narrow, separate details, labeled statuses, search and filters |
+| Totals · UX-015 | Clickable totals per status from the API, limited by role |
+| Pagination · UX-028 | One control for every list |
+| Activity log · UX-029 | Four columns and a side panel with full details |
+| Equipment form · UX-018/019 | Searchable Category and Location with custom values. Category stays in the details |
+| Forms and feedback · UX-002/004/024/025/026 | Inline validation, confirmation, unsaved changes guard, conflict comparison and accurate messages for unchanged saves |
+| Formats · UX-008/009/016/017/027 | One format for dates, times, numbers and IDs. Mixed Arabic and English text keeps its order |
+
+UX-020 stays in v0.8.0. Costs join UX-027 with reporting.
+
+The student then requested the [final refinements](../prompts/v0.4.0-batch-5-ui-redesign.md#follow-up-final-refinements):
+
+| Task | Implemented |
+|---|---|
+| List search | Ignores the case of English letters in Users, Equipment, Requests and Activity log. This replaces the earlier case-sensitive rule |
+| Sign-in panel | A gauge face, the wordmark, the product name and one sentence |
+| Logo | One MMS wordmark on every page and in the browser tab |
+| Browser tests | Stored in [tests/browser](../tests/README.md#run-the-browser-tests) |
 
 ## Approved decisions for later releases
 

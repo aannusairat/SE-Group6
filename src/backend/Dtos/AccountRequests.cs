@@ -82,6 +82,8 @@ public sealed class AccountEmailAttribute : ValidationAttribute
         value is null || value is string email && (string.IsNullOrWhiteSpace(email) || email.Trim().Length <= 254 && Email.IsMatch(email.Trim()));
 }
 
+public sealed record UserCounts(int Total, int Active, int Inactive);
+
 public sealed record UserResponse(int UserId, string FullName, string Email, string Role, bool IsActive, int Version,
     string? PhoneNumber, string? Specialization, DateTime? CreatedAt, DateTime? LastLoginAt)
 {

@@ -1,36 +1,27 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
-import { Notice } from './Shared'
+import { Button } from './ui/Button'
+import { Notice } from './ui/Feedback'
+import { UserText } from './ui/Format'
 
-export function useVersion<T extends { version: number }>(initial?: T) {
-  const [record, setRecord] = useState(initial)
-  const [stale, setStale] = useState(false)
+export const isStale = (error: unknown) => error instanceof ApiError && error.type === 'urn:mms:stale-version'
 
-  function handleError(error: unknown) {
-    if (error instanceof ApiError && error.type === 'urn:mms:stale-version') setStale(true)
-    return errorMessage(error)
-  }
+export type Difference = [label: string, saved: string, draft: string]
 
-  const accept = useCallback((latest?: T) => {
-    setRecord(latest)
-    setStale(false)
-  }, [])
-
-  return { record, stale, handleError, accept }
-}
-
-export function Conflict<T extends { version: number }>({ path, show, accept }: {
+// Someone saved first. Show what differs, then let the user choose. Nothing is overwritten silently.
+export function Conflict<T extends { version: number }>({ path, compare, keepDraft, useSaved }: {
   path: string
-  show: (record: T) => ReactNode
-  accept: (record: T) => void
+  compare: (latest: T) => Difference[]
+  keepDraft: (latest: T) => void
+  useSaved: (latest: T) => void
 }) {
   const { request } = useAuth()
   const [latest, setLatest] = useState<T>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  async function refresh() {
+  async function load() {
     setBusy(true)
     setError('')
     try {
@@ -42,16 +33,39 @@ export function Conflict<T extends { version: number }>({ path, show, accept }: 
     }
   }
 
-  return <div className="border rounded p-3 mb-3 text-break">
-    <Notice message={error} />
-    {latest ? <>
-      <h2 className="h5">Latest saved values</h2>
-      {show(latest)}
-      <button type="button" className="btn btn-outline-primary" onClick={() => accept(latest)}>
-        Keep my draft and use this version
-      </button>
-    </> : <button type="button" className="btn btn-primary" disabled={busy} onClick={refresh}>
-      {busy ? 'Refreshing…' : 'Refresh saved values'}
-    </button>}
-  </div>
+  const differences = latest && compare(latest).filter(([, saved, draft]) => saved !== draft)
+  return <Notice tone="caution">
+    <strong>This record changed after you opened it.</strong>
+    <div>Your draft is safe. Compare it with the saved values before you save again.</div>
+    {error && <div role="alert">{error}</div>}
+    {!latest || !differences ? <div className="conflict-actions">
+      <Button small icon="refresh" busy={busy} onClick={load}>Compare with saved values</Button>
+    </div> : <>
+      {differences.length ? <table className="compare">
+        <thead><tr><th scope="col">Field</th><th scope="col">Saved value</th><th scope="col">Your draft</th></tr></thead>
+        <tbody>{differences.map(([label, saved, draft]) => <tr key={label}>
+          <th scope="row">{label}</th>
+          <td data-label="Saved value"><UserText>{saved}</UserText></td>
+          <td data-label="Your draft"><UserText>{draft}</UserText></td>
+        </tr>)}</tbody>
+      </table> : <div>Your draft matches the saved values.</div>}
+      <div className="conflict-actions">
+        <Button small kind="primary" onClick={() => keepDraft(latest)}>Keep my draft</Button>
+        <Button small onClick={() => useSaved(latest)}>Use saved values</Button>
+      </div>
+    </>}
+  </Notice>
+}
+
+// Saves, then reads the record back. The version shows whether the server changed anything.
+export async function saveRecord<T extends { version: number }>(request: ReturnType<typeof useAuth>['request'],
+  path: string, version: number, changes: object) {
+  await request<void>(path, 'PUT', { ...changes, expectedVersion: version })
+  try {
+    const record = await request<T>(path)
+    return { record, unchanged: record.version === version }
+  } catch {
+    // The save succeeded. Only the confirmation read failed.
+    return { record: undefined, unchanged: false }
+  }
 }

@@ -1,165 +1,62 @@
 # AI Development Log
 
-| Increment / version | Agent task / prompt | Changed modules | Issues / corrections | Student review |
+One row per significant agent task. Prompts are in [prompts](../prompts/README.md), results in [testing](testing.md), and defects with their fixes in the [refactoring log](refactoring_log.md). "Student" means the student who gave the brief. A reviewer is named only where the record confirms it. Where a row says "Student", the reviewer name is pending confirmation by the team.
+
+## Design
+
+| Version | Agent and prompt | Changed modules | Issues and corrections | Student review |
 |---|---|---|---|---|
-| Requirements revision (untagged) | ChatGPT — [Requirements](../prompts/design-requirements-revision.md) | [Requirements](requirements.md) | Reduced scope to 20 FRs and 9 NFRs; clarified roles, preventive scheduling and internal IoT. | Abdallah Abujamous — scope and scheduling discussed and accepted; final requirements review pending. |
-| Use case design (untagged) | ChatGPT — [Use cases](../prompts/design-use-cases.md) | [Three Draw.io diagrams](../uml/Use%20Case%20Diagram/), SVGs, [descriptions](use_case_descriptions.md), [traceability](traceability_matrix.md) | Improved layout and role associations; clarified internal IoT and periodic trigger. All 20 FR mappings checked. | Abdallah Abujamous — approved diagram style and requested IoT clarification. Final local preview pending. |
-| Behavioral design (untagged) | ChatGPT — [Sequence diagrams](../prompts/design-sequence-diagrams.md), [activity diagrams](../prompts/design-activity-diagrams.md) | [Five sequence diagrams](../uml/Sequence%20Diagram/), [four activity diagrams](../uml/Activity%20Diagram/), [traceability](traceability_matrix.md) | Aligned core workflows with revised requirements; modeled manual preventive orders, atomic completion and internal IoT. Source XML and SVG previews checked. | Abdallah Abujamous — approved scope; diagram review pending. |
-| Structural design (untagged) | ChatGPT — [Class diagram](../prompts/design-class-diagram.md), [ERD](../prompts/design-erd.md) | [Domain and service models](../uml/Class%20Diagram/), [ERD](../uml/ERD/erd_diagram.drawio), [data model](data_model.md), [traceability](traceability_matrix.md) | Reconciled sequence operations, scheduling, atomic completion and internal IoT; normalized persistence and derived calculations. Simplified optional fields, converted class diagrams to Draw.io, and used a shared work order key for the maintenance record. Checked diagram sources and SVG previews. | Abdallah Abujamous — requested sequence/activity alignment and concise Draw.io layout; final review pending. |
-| Architecture revision (untagged) | ChatGPT — [Architecture](../prompts/design-architecture.md) | [Architecture](architecture.md), three C4 Draw.io views and SVGs, project description and README | Aligned backend components with the service class model; moved periodic simulation inside the backend and removed the external simulator. | Abdallah Abujamous — approved internal IoT scope and requested Draw.io conversion; final diagram review pending. |
-| v0.1.0 working candidate | OpenAI Codex — [Application foundation](../prompts/v0.1.0-application-foundation.md) | [API](../src/backend/), [UI](../src/frontend/), [tests](../tests/Mms.Api.Tests/), [plan](incremental_development_plan.md), [security](security.md), [setup](../README.md) | Compared the complete v0.4.0-design with the plan, corrected obsolete mappings and documented the downtime question. Fixed SQLite directory creation, antiforgery registration, API challenges, test isolation and favicon errors. See [results](testing.md) and [traceability](traceability_matrix.md). | Pending student review and pull request. |
-| v0.1.0 foundation review | OpenAI Codex and independent read-only reviewer — [review prompt](../prompts/v0.1.0-foundation-review.md) | [API](../src/backend/), [status page](../src/frontend/src/), [tests](../tests/Mms.Api.Tests/), [guidelines](../AGENTS.md), [review evidence](refactoring_log.md) | Prevented health checks from creating missing paths, isolated SQLite errors, retained keyboard focus and strengthened security checks. Updated plan and traceability. Skills used include `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `systematic-debugging` and `pdf:pdf`. | Student review and pull request pending. |
+| Requirements | ChatGPT · [Requirements](../prompts/design-requirements-revision.md) | [Requirements](requirements.md) | Reduced to 20 FRs and 9 NFRs. Clarified roles, preventive scheduling and internal IoT. | Abdallah Abujamous discussed and accepted scope and scheduling. Final requirements review not recorded. |
+| Use cases | ChatGPT · [Use cases](../prompts/design-use-cases.md) | [Three diagrams](../uml/Use%20Case%20Diagram/), [descriptions](use_case_descriptions.md), [traceability](traceability_matrix.md) | Improved layout and role associations. Clarified internal IoT and the periodic trigger. Checked all 20 FR mappings. | Abdallah Abujamous approved the style and asked for the IoT clarification. Final preview not recorded. |
+| Behavior | ChatGPT · [Sequences](../prompts/design-sequence-diagrams.md), [activities](../prompts/design-activity-diagrams.md) | [Five sequence](../uml/Sequence%20Diagram/) and [four activity diagrams](../uml/Activity%20Diagram/) | Modeled manual preventive orders, atomic completion and internal IoT. | Abdallah Abujamous approved the scope. Diagram review not recorded. |
+| Structure | ChatGPT · [Classes](../prompts/design-class-diagram.md), [ERD](../prompts/design-erd.md) | [Class diagrams](../uml/Class%20Diagram/), [ERD](../uml/ERD/erd_diagram.drawio), [data model](data_model.md) | Normalized the schema. Used a shared work order key for the maintenance record. Converted the diagrams to Draw.io. | Abdallah Abujamous asked for alignment with the behavior diagrams and a concise layout. Final review not recorded. |
+| Architecture | ChatGPT · [Architecture](../prompts/design-architecture.md) | [Architecture](architecture.md), three C4 views | Aligned the components with the services. Moved the simulation inside the backend and removed the external simulator. | Abdallah Abujamous approved the internal IoT scope and asked for Draw.io. Final diagram review not recorded. |
 
-The earlier entries describe work before tagging. The [plan](incremental_development_plan.md) records the merged design tags.
+PR #1 merged the design at `66baca2`, tagged `v0.4.0-design`.
 
-## v0.2.0 working candidate
+## Releases
 
-| Increment | Agent task | Changed modules | Issues and corrections | Student review |
+| Version and PR | Agent and prompt | Changed modules | Issues and corrections | Student review |
 |---|---|---|---|---|
-| v0.2.0 | OpenAI Codex and independent read-only reviewer · [task](../prompts/v0.2.0-authentication-user-management.md) | [API](../src/backend/), [React UI](../src/frontend/src/), [tests](../tests/Mms.Api.Tests/AccountTests.cs), [setup](../README.md), [handoff](../CONTRIBUTING.md) | Compared SD01, UC01, UC02, UC05, CD01, CD02, C4 and ERD against the approved baseline. Resolved NuGet and test logging permissions, fixed five [review findings](refactoring_log.md) and verified [27 tests and two browser widths](testing.md). | Pending student review and pull request |
-
-Skills used were `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `frontend-app-builder` and `systematic-debugging`. The course PDF was read using PDF.js. Image generation supplied a UI reference. The implementation uses native React controls and Bootstrap. Playwright exercised the live application in local Chrome. The only added project dependency is the development-only Node 24 type package for Vite HTTPS configuration.
-
-### v0.2.0 final correction
-
-Codex applied the [student-approved task](../prompts/v0.2.0-authentication-review.md) to BR-02, UC05, CD02, the account service, HTTP conflict response, frontend feedback and tests. Reused the prior independent review and full browser evidence. Skills used for this correction were `react-best-practices`, `frontend-testing-debugging` and `systematic-debugging`. Two failing cases reproduced the defect. The final suite passed 33 cases and the targeted Chrome rerun passed at both widths. See the [compliance matrix](testing.md#original-prompt-compliance-matrix). Final student approval remains pending.
-
-### v0.2.0 student manual smoke test
-
-The student reported overall success. Manual checks covered backend and frontend startup, HTTP sign-in restrictions, HTTPS configuration, migration, invalid and successful administrator bootstrap, login, current account information, user listing, Supervisor and Technician creation, rejection of the last active Administrator’s demotion and deactivation, and clear validation feedback.
-
-Codex recorded the [student’s confirmed scenarios](testing.md#v020-student-manual-smoke-test) in the documentation. Final student approval remains pending.
-
-## v0.3.0 working candidate
-
-Codex implemented the [facility and equipment task](../prompts/v0.3.0-facility-equipment-management.md) on `feature/facility-equipment-management` from `v0.2.0` at `f391a2b`. Compared UC03, UC06, UC07, CD01, CD02 and the ERD with FR-03–FR-05 and BR-01. Added [domain and mapping](../src/backend/Data/MmsDbContext.cs), [administration operations](../src/backend/Services/AdministrationService.Equipment.cs), [controllers](../src/backend/Controllers/), [React pages](../src/frontend/src/) and [integration tests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs). The [test fixture extraction](refactoring_log.md) reused the authenticated setup.
-
-Skills used were `react-best-practices` and `frontend-testing-debugging`. The first fixture extraction command had a JavaScript quoting error before writing files. The corrected extraction built successfully. Both builds passed, tests increased from 33 to 43, and live Chrome checks passed for all three roles at both widths. [Verification and compliance](testing.md#v030-facility-and-equipment) records the partial performance result. Student manual testing and final approval remain pending.
-
-### v0.3.0 review follow-up
-
-Codex applied the [correction prompt](../prompts/v0.3.0-facility-equipment-review.md) after an independent read-only review using `requesting-code-review`. The correction used `systematic-debugging` and `frontend-testing-debugging`. Eight failing cases reproduced invisible-tag acceptance. Registration validation, UI guidance, the Details accessible name and a Markdown typo were corrected. Both builds passed, the focused suite passed 22 cases and the full suite passed 55. [Targeted browser evidence](testing.md#v030-review-corrections) covers both widths. NFR-04 remains partial. Student manual testing and approval are pending.
-
-### v0.3.0 student manual smoke test
-
-The student confirmed Administrator login, viewing facility information, equipment registration and viewing equipment details. The student deferred the remaining manual checks to v1.0.0 final system testing. Codex recorded the [confirmed and deferred scenarios](testing.md#v030-student-manual-smoke-test) for final verification. The 55 automated passes and independent review findings and corrections remain documented above. Final student approval is pending.
-
-## v0.4.0 maintenance requests candidate
-
-Codex implemented the [prompt](../prompts/v0.4.0-maintenance-requests.md) on `feature/maintenance-requests` from `v0.3.0` at `ba3782e`. Checked FR-06, FR-07, BR-03, BR-12, UC16, UC09, D09, SD02, AD01, CD01, CD02, C4 and the ERD against `66baca2`. Added the [domain](../src/backend/Domain/MaintenanceRequest.cs), [service](../src/backend/Services/MaintenanceService.cs), [API](../src/backend/Controllers/MaintenanceRequestsController.cs), [migration](../src/backend/Data/Migrations/20261229155937_AddMaintenanceRequests.cs), [React page](../src/frontend/src/Requests.tsx) and [tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs).
-
-Skills used were `pdf:pdf`, `react-best-practices`, `frontend-testing-debugging` and `systematic-debugging`. Corrected the EF read projection and JSX fragment. Used the explicit build for migration generation and an isolated HTTPS test host for Windows certificate access. [Verification](testing.md#v040-maintenance-requests) records 55 baseline and 65 final passes, both builds, role checks and NFR-04. [Refactoring](refactoring_log.md) records the query correction and shared status component. Student review, manual testing, approval and pull request remain pending.
-
-### v0.4.0 independent review and corrections
-
-An independent read-only reviewer used `requesting-code-review` on the complete diff and untracked files. The review identified stale controls after a lost decision response and inconsistent text length semantics. Codex applied the [correction prompt](../prompts/v0.4.0-maintenance-requests-review.md) using `systematic-debugging`, `react-best-practices` and `frontend-testing-debugging`. Updated the request page, domain validator and integration tests. [Evidence](testing.md#v040-independent-review-corrections) records both reproductions, keyboard focus correction, 68 passes, builds and browser checks. [Security](security.md) documents direct-write limitations. Student review, manual testing and approval remain pending.
-
-### v0.4.0 student-requested UI refinement
-
-After manual smoke testing, Codex applied the [refinement prompt](../prompts/v0.4.0-maintenance-requests-ui-refinement.md) using `react-best-practices`, `frontend-testing-debugging` and `systematic-debugging`. Updated [Requests](../src/frontend/src/Requests.tsx) and [dialog styling](../src/frontend/src/app.css) for supervisor cards, shared confirmations and badges. Corrected Escape focus restoration and stale rejection feedback. The [test record](testing.md#v040-maintenance-request-ui-refinement) distinguishes the student's seven manual passes from Codex's 68 regression passes, frontend build and browser checks at both widths. Final student approval and pull request remain pending.
-
-## Batch 1 — approved design alignment
-
-Codex used [the student prompt](../prompts/v0.4.0-batch-1-design-alignment.md) on `feature/core-workflow-enhancements` from v0.4.0 (PR #5, merge `0bb1382`). The earlier pending PR notes describe pre-merge status. Student approval covers the enhancement scope and six decisions. Batch 1 document review remains pending.
-
-Skills used for the preceding audit were `requesting-code-review`, `react-best-practices` and `frontend-testing-debugging`. Batch 1 used `pdf:pdf` for course guidance and `requesting-code-review` for independent review. Updated the [checklist](enhancement_checklist.md), requirements, architecture, data model, use cases, UML and matching SVGs, security, plan, traceability and evidence. The 13-table design replaces the prior 12-table instruction. InProgress reassignment and preventive downtime were open at initial alignment and resolved at final closure. No executable changes or new runtime results.
-
-## Batch 1 — final closure
-
-The student approved D07–D10 in the [closure prompt](../prompts/v0.4.0-batch-1-final-design-closure.md). Codex used `requesting-code-review` for independent consistency review. Updated the [checklist](enhancement_checklist.md#approved-engineering-decisions), requirements, security, data model, use cases, plan, traceability, tests and diagrams. Separated the UC12 reassignment flow from creation and clarified diagram identifiers. The 150-character name limit requires coordinated B3 changes to the UI, API and SQLite. All implementation remains planned.
-
-Visually inspected all 12 modified diagram pairs using local Chrome, with XML-based previews beside the SVGs. Draw.io desktop was unavailable. Regenerated the changed annotation panels from source geometry and updated existing exports in place. Checked labels, relationships, multiplicities and layouts. Added white backgrounds to sequence guards where lifelines crossed text. The final browser bounding-box check reported zero clipped or overlapping SVG text pairs. Native Draw.io rendering remains unverified. No database, executable, dependency or Git history changes.
-
-## Batch 1 — reopened for UML and ERD correction
-
-Student inspection rejected the earlier annotation-based changes. The [correction prompt](../prompts/v0.4.0-batch-1-uml-erd-correction.md) governs this revision. Codex used `requesting-code-review` for independent read-only review. Rebuilt the entity and class compartments, associations, use-case boundaries and affected workflows. Added SD06 administration and SD07 reporting. Updated all three C4 views and retained AD02, AD04 and SD05. Corrected reversed history extensions, the sensor-alert connector, optional follow-up and review paths, account role guards, and explicit landing and reporting behavior.
-
-Verified 20 diagram pairs. The 14 rebuilt pairs were exported from their editable XML elements, with connector points and labels checked against the SVGs. The ERD has 13 entities, 23 FK relationships, eight ActivityLog links and seven version columns. Inspected Chrome previews and corrected routing and overlaps. Native Draw.io rendering was unavailable. Batch 1 remains open for student inspection. No executable, database, dependency or Git history changes.
-
-## Batch 1 — UML notation recovery and resumed verification
-
-The [student brief](../prompts/v0.4.0-batch-1-uml-notation-recovery.md) reopened visual review. Codex used `requesting-code-review` for an independent read-only review and follow-up against the approved requirements, model and use cases. The earlier session recovered original Draw.io styles from `0bb1382`, restored actor placement and aggregation markers, added execution bars and operator tabs, and attached labels and guards to their connectors. It corrected actor associations, failure branches, role and confirmation checks, reporting, the duplicate reopening operation, and direct review of completed orders.
-
-After resuming, Codex repaired SD01 and SD06 connection coordinates, trimmed the SD01 lifelines to the page and added the missing SD06 registration return to the web application. Rechecked all 20 source models, including the untracked SD06 and SD07. The ERD and CD01 agree on 23 relationships and their multiplicities. The ERD has 13 entities, eight ActivityLog links and seven version columns. Checked actor associations, dependency directions, activity guard attachment, sequence endpoints and activation overlap. The final source checks and Git whitespace checks passed.
-
-The [native export checklist](../uml/rendered/README.md) identifies 17 outdated UML and ERD SVGs. C4L1–3 match source labels and connector counts. Native Draw.io rendering and export remain pending. No tool installation or executable changes. Batch 1 remains open for student inspection.
-
-## Batch 1 \u2014 Native export and verification
-
-The [follow-up brief](../prompts/v0.4.0-batch-1-uml-notation-recovery.md) resumed visual verification. No installed skill was specific to this desktop CLI task. Draw.io Desktop 33.0.9 at `C:\Program Files\draw.io\draw.io.exe` exported all 20 files using `-x -f svg -e -u --theme light -b 12`. The [export checklist](../uml/rendered/README.md) records each pair. All 20 embedded models matched source cell IDs, properties, geometry and endpoints. Rendered SVG cell IDs matched too.
-
-Inspected 20 native PNG previews at 1000 pixels wide. Corrected UCD01 shared actor endpoints, AD02 and AD04 initial fills and final node centers, AD03 merge visibility and SD07 first-response label placement. Re-exported and inspected those five again. Browser-specific SVG rendering remains for student review. Git diff checks passed. All changes remain local. Batch 1 awaits explicit student approval.
-
-## Batch 1 — Targeted consistency check
-
-The [focused brief](../prompts/v0.4.0-batch-1-targeted-consistency.md) covered six observations. No specialized skill was needed for the document comparison and native CLI export. The baseline at 0bb1382 explicitly excludes severity classification. Confirmed mandatory technician ownership, alert-only monitoring, immutable source equipment, ActivityLog constraints and the SD02 and SD06 workflow guards. Clarified ownership in the data model.
-
-UX-015 lacked page inputs for four lists in CD02. Added listUsers(page) and page arguments for equipment and both request lists. Aligned SD02 and documented bounded summaries and stable ID ordering for B5. Draw.io Desktop 33.0.9 exported both SVGs. Embedded models and rendered cell IDs matched CD02 (78 cells) and SD02 (189 cells). Native PNG previews passed. Git diff checks passed. Student approval remains pending.
-
-## Batch 2 — core reliability and security
-
-Codex implemented the [student brief](../prompts/v0.4.0-batch-2-core-reliability-security.md) on `feature/core-workflow-enhancements` at `0bb1382`. The student approved the local Batch 1 design. Reviewed the checklist, D01–D10, A03–A08, FR-01–07, UC01/03/05–07/09/16, C4, CD01/02, SD01/02/06, AD01 and ERD against the v0.4.0 implementation. The [checklist](enhancement_checklist.md#batch-2-implementation) records the approved early delivery of paging and equipment loading.
-
-Skills used were `systematic-debugging`, `requesting-code-review`, `frontend-testing-debugging`, `react-best-practices` and `pdf:pdf`. The course PDF was inspected through its embedded text streams because the local PDF packages were unavailable. The [refactoring record](refactoring_log.md#batch-2-reliability-corrections) describes the reproduced defects and corrections.
-
-Updated [API and domain](../src/backend/), [migration](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs), [React forms](../src/frontend/src/) and [integration tests](../tests/Mms.Api.Tests/). The independent read-only reviewer identified a late-response race, raw length checks and unhandled storage errors. Codex corrected all three and verified them with HTTP and browser checks. The reviewer confirmed the corrected paths with no remaining blocker.
-
-[Verification](testing.md#batch-2-reliability-and-security) records 83 passes, both builds, isolated fresh and upgrade migrations, no pending EF changes, two browser widths and 200 timed calls. [Traceability](traceability_matrix.md#batch-2-implementation) links the implementation and evidence. The student approved Batches 1 and 2 and committed and pushed checkpoint 1 at 85fcce2.
-
-## Batch 3 — profiles, accounts and asset tags
-
-Codex implemented the first local version from the [Batch 3 brief](../prompts/v0.4.0-batch-3-profiles-accounts-asset-tags.md). Claude Code (Opus 5.6) then took over, reviewed the data model and completed the [corrections and closure brief](../prompts/v0.4.0-batch-3-corrections-closure.md).
-
-Claude Code removed the four approved attributes across the code, migration, tests, diagrams and documents. It verified the migration on isolated databases, wrote the browser and workload script, corrected review findings and removed the temporary browser test host. An attempted snapshot before the first edits failed, so the only snapshot dates from after the removals. The edits were count-checked replacements.
-
-**Skills.** `engineering:documentation`, for these records. No other installed skill was invoked by Claude Code. Skills used by Codex for its part of Batch 3 were not recorded.
-
-**Independent review.** A separate read-only Claude Code agent found no blocker. It reported one medium and three low findings. Three were corrected, as listed in the [refactoring log](refactoring_log.md#batch-3-corrections). The fourth is the [open decision](security.md#batch-3-controls) on administrator self-reset. The reviewer did not check the later corrections, diagrams or documents.
-
-**Diagrams.** Updated CD01, ERD and SD06 and exported them with native Draw.io. Preview inspection found one label crossing a connector after the USERS box shrank. Corrected and re-exported.
-
-[Verification](testing.md#batch-3-profiles-accounts-and-asset-tags) records the results. No Git writes were made. Batch 3 awaits student testing and approval. Batch 4 has not started.
-
-## Final design review and corrections
-
-Claude Code (Opus 5.6) first ran a [read-only design review](../prompts/v0.4.0-final-design-consistency-review.md) of the documents and all 20 diagrams. It found no critical or high issue, six medium and eight low. The student approved D11 to D14 and the [corrections](../prompts/v0.4.0-final-design-corrections.md).
-
-Claude Code reproduced the own-password gap with a failing test, corrected it and updated the affected diagrams and documents. The later migrations, lookups and sensor command remain design only. D11 closes the open decision recorded in the Batch 3 entry above.
-
-**Skills.** `engineering:system-design` for the review and `engineering:documentation` for the records. No other installed skill was invoked.
-
-**Independent review.** A separate read-only Claude Code agent reviewed the own-password correction by reading the code. It found no bypass, no regression and no password disclosure. It reported one low test gap, now closed. It did not review the diagrams or documents.
-
-**Corrections during the work.** The first browser script had wrong expectations and was fixed. A draft of the checklist mislabeled findings M2 to M4 and was corrected against the review before saving.
-
-[Verification](testing.md#final-design-corrections) records the results. No Git writes were made. Batch 4 has not started.
-
-## Batch 4 — activity log and controlled request reopening
-
-The student approved the final design corrections (M1 to M6, L1 to L8), the stable design baseline, decisions D01 to D16 and the technical acceptance of Batch 3. Manual acceptance is still pending. Claude Code (Opus 5.6) then implemented the [Batch 4 brief](../prompts/v0.4.0-batch-4-activity-log-reopening.md) on `feature/core-workflow-enhancements` at `85fcce2`.
-
-Claude Code wrote the activity log, the transactional migration, reopening, decision history, the administrator page and the tests. D15 and D16 are recorded as future decisions only.
-
-**Choices for student review.**
-
-- Submissions are not logged because the approved event list has no such event.
-- A save without changes recorded one update event. The student rejected this, and the correction below replaced it.
-- `ClockBehind` and its error type are new. The rule that refuses such an action was already approved.
-
-**Skills.** None newly invoked. The records follow `engineering:documentation`, loaded earlier in the same session.
-
-**Independent review.** A separate read-only Claude Code agent read the code and found no material defect. It reported six minor findings. All were corrected, and its follow-up reading found the corrections sound. It ran no tests and did not review the documents or diagrams. The dialog close fix and the last browser cases came after its follow-up started and were verified by the browser script.
-
-**Diagrams.** CD02 and SD02 now show the page argument of `decisionHistory`. Both were exported with native Draw.io, compared with their sources and inspected.
-
-[Verification](testing.md#batch-4-activity-log-and-reopening) records the results, including the mistakes corrected on the way. No Git writes were made. Batch 4 awaits student review. Batch 5 has not started.
-
-## Batch 4 correction — unchanged updates
-
-The student gave Batch 4 technical approval and deferred manual acceptance. Claude Code (Opus 5.6) implemented the [correction brief](../prompts/v0.4.0-batch-4-unchanged-updates.md) for users, facility and equipment. It wrote the tests first and reproduced the unwanted write.
-
-One Batch 4 test asserted the replaced rule and was updated. A first build failed on a missing parenthesis and one new test used an invalid name. Both were corrected.
-
-**Skills.** None newly invoked. No separate reviewer was requested for this correction.
-
-[Verification](testing.md#batch-4-unchanged-updates) records the results. No Git writes were made. Batch 5 has not started.
+| v0.1.0, PR #2 `e12993e` | OpenAI Codex · [Foundation](../prompts/v0.1.0-application-foundation.md), [review](../prompts/v0.1.0-foundation-review.md) | [API](../src/backend/), [UI](../src/frontend/), [tests](../tests/Mms.Api.Tests/), [plan](incremental_development_plan.md), [security](security.md) | Fixed directory creation, antiforgery registration, API challenges and test isolation. The review found that a health check could create missing paths and that focus was lost on retry. | Merged by pull request. Review findings and reviewer name pending. |
+| v0.2.0, PR #3 `f391a2b` | OpenAI Codex · [Accounts](../prompts/v0.2.0-authentication-user-management.md), [correction](../prompts/v0.2.0-authentication-review.md) | API, UI, [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs), [CONTRIBUTING](../CONTRIBUTING.md) | Corrected five review findings on sessions, HTTPS, login limits, email validation and an unapproved rule. The student then approved the last administrator rule. Two failing tests reproduced the gap first. | Student requested the BR-02 correction and confirmed the [manual smoke test](testing.md#v020-student-manual-smoke-test). |
+| v0.3.0, PR #4 `ba3782e` | OpenAI Codex · [Facility and equipment](../prompts/v0.3.0-facility-equipment-management.md), [correction](../prompts/v0.3.0-facility-equipment-review.md) | API, UI, [FacilityEquipmentTests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs), shared test setup | The review found that invisible asset tags were accepted. Eight failing cases reproduced it. Also corrected a button name and a typo. | Student confirmed [four checks](testing.md#v030-student-manual-smoke-test) and deferred the rest to v1.0.0. |
+| v0.4.0, PR #5 `0bb1382` | OpenAI Codex · [Requests](../prompts/v0.4.0-maintenance-requests.md), [correction](../prompts/v0.4.0-maintenance-requests-review.md), [UI refinement](../prompts/v0.4.0-maintenance-requests-ui-refinement.md) | [Domain](../src/backend/Domain/MaintenanceRequest.cs), [service](../src/backend/Services/MaintenanceService.cs), [page](../src/frontend/src/Requests.tsx), [tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) | Corrected a query that EF could not translate. The review found stale controls after a lost response and inconsistent length checks. The refinement fixed lost focus and a stale message. | Student requested the UI refinement and reported [7 of 7 manual cases](testing.md#v040-maintenance-request-ui-refinement) passed. |
+
+## Approved enhancements after v0.4.0
+
+All work is on `feature/core-workflow-enhancements`. It has no pull request or version tag yet.
+
+| Batch | Agent and prompt | Changed modules | Issues and corrections | Student review |
+|---|---|---|---|---|
+| 1 Design | OpenAI Codex · [Brief and follow-ups](../prompts/v0.4.0-batch-1-design-alignment.md) | [Checklist](enhancement_checklist.md), requirements, data model, use cases, security, plan, 20 [diagrams](../uml/) | The agent first added changes as annotation panels and exported them with its own renderer. The student rejected this. The diagrams were rebuilt with native symbols, SD06 and SD07 were added, and all 20 were exported with Draw.io Desktop. A last check added missing page arguments to CD02 and SD02. | Student inspected the diagrams, reopened the batch, then approved it with D01 to D10. |
+| 2 Reliability | OpenAI Codex · [Brief](../prompts/v0.4.0-batch-2-core-reliability-security.md) | API, domain, [AddReliabilityControls](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs), forms, [ReliabilityTests](../tests/Mms.Api.Tests/ReliabilityTests.cs) | Reproduced five defects before fixing them. The review found a late response race, raw length checks and unhandled storage errors. | Student approved it at checkpoint `85fcce2`. |
+| 3 Profiles and accounts | OpenAI Codex, then Claude Code · [Brief and corrections](../prompts/v0.4.0-batch-3-profiles-accounts-asset-tags.md) | Profiles, reactivation, password change, asset tags, [AddProfiles](../src/backend/Data/Migrations/20261230092850_AddProfiles.cs), CD01, ERD, SD06 | The student removed four redundant attributes (B3-C01 to B3-C04). The review found one Medium and three Low issues. Three were fixed, and D11 later closed the fourth. | Student gave technical approval. Manual acceptance pending. |
+| Design review | Claude Code · [Review and corrections](../prompts/v0.4.0-final-design-corrections.md) | AdministrationService, Users page, ten diagrams, data model | Found six Medium and eight Low issues. An administrator could replace their own password without the current one. A failing test reproduced it. | Student approved D11 to D14 and all corrections. |
+| 4 Activity log and reopening | Claude Code · [Brief and correction](../prompts/v0.4.0-batch-4-activity-log-reopening.md) | [ActivityLog](../src/backend/Domain/ActivityLog.cs), [AddActivityLog](../src/backend/Data/Migrations/20261230113211_AddActivityLog.cs), reopening, history, administrator page, CD02, SD02 | The review found six Low issues, all fixed. The first interruption test proved nothing and was replaced. The agent had logged saves without changes. The student rejected that, and such saves now write nothing. | Student approved D15 and D16 and gave technical approval. Manual acceptance deferred. |
+| 5 Interface | Claude Code · [Brief and follow-ups](../prompts/v0.4.0-batch-5-ui-redesign.md) | Every page, [ui](../src/frontend/src/ui/), [design system](design_system.md), totals, counts and suggestions in the API, [browser tests](../tests/browser/) | The review found five Medium and eight Low issues, then six Low in the refinements. All are fixed. Two of the 13 were corrected without reproducing them. The redesign also fixed a false conflict after an unchanged facility save. | Student gave positive visual feedback and requested the refinements. Technical review and manual acceptance pending. |
+| 5 Quality gate and corrections | Claude Code · [Follow-up](../prompts/v0.4.0-batch-5-ui-redesign.md#follow-up-quality-gate-and-final-corrections) | Traceability, CD02, motion test, document and prompt consolidation, [AGENTS](../AGENTS.md) | No code defect found. Some browser checks were [narrower](testing.md#browser-check-coverage) than before. The reduced-motion test covered only the sign-in page. Six IDs were missing from the matrix and five operations from CD02. | Student requested the corrections. Review pending. |
+
+Choices in Batches 4 and 5 for student review:
+
+- Submissions, sign-ins and sign-outs are not logged, because the approved event list has none of them.
+- Two open-license fonts are stored in the repository. Only the base layer of Bootstrap is loaded.
+- Narrow lists show cards instead of tables, with the same data and actions.
+
+## Skills and independent review
+
+Claude Code ran as Opus 5.6. Each independent reviewer was a separate read-only agent. Claude Code reviewers read code and did not run the tests.
+
+| Task | Skills used | Independent review |
+|---|---|---|
+| v0.1.0 | `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `systematic-debugging`, `pdf:pdf` | Yes |
+| v0.2.0 | `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `frontend-app-builder`, `systematic-debugging` | Yes. Final correction not reviewed again |
+| v0.3.0 | `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `systematic-debugging` | Yes |
+| v0.4.0 | `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `systematic-debugging`, `pdf:pdf` | Yes. UI refinement not reviewed again |
+| Batch 1 | `requesting-code-review`, `pdf:pdf`. The preceding audit also used `react-best-practices` and `frontend-testing-debugging` | Yes. None for the last consistency check |
+| Batch 2 | `requesting-code-review`, `react-best-practices`, `frontend-testing-debugging`, `systematic-debugging`, `pdf:pdf` | Yes |
+| Batch 3 | `engineering:documentation`. Codex skills were not recorded | Yes. Later corrections not reviewed |
+| Design review | `engineering:system-design`, `engineering:documentation` | Yes, for the password correction only |
+| Batch 4 | `engineering:documentation`, loaded earlier | Yes. None for the unchanged updates correction |
+| Batch 5 | `frontend-design:frontend-design`, `ui-motion-kit:design-tokens`, `ui-motion-kit:motion-system`, `ui-motion-kit:ui-states`, `dataviz`, `design:accessibility-review` | Yes, with a closing check of the refinements |
+| Quality gate and corrections | None newly invoked | None requested |

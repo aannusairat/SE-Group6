@@ -100,7 +100,7 @@ D07 serializes reassignment with account eligibility checks and progress writes.
 
 ## 12. Batch 2 implementation
 
-The [HTTP contracts](../src/backend/Dtos/Pagination.cs) accept `page` and `pageSize` with defaults of 1 and 50. Maximum page size is 100. The page bound prevents integer overflow in the offset. Responses contain `items`, `page`, `pageSize` and `hasNext`. The query fetches one extra row to determine whether a next page exists. Requests apply ownership before filtering and paging. The UI loads one page at a time and fetches equipment details on demand.
+The [HTTP contracts](../src/backend/Dtos/Pagination.cs) accept `page` and `pageSize` with defaults of 1 and 50. Maximum page size is 100. The page bound prevents integer overflow in the offset. Responses contain `items`, `page`, `pageSize`, `hasNext` and, since Batch 5, `totalCount`. The query fetches one extra row to determine whether a next page exists. Requests apply ownership before filtering and paging. The UI loads one page at a time and fetches equipment details on demand.
 
 | List | Search | Filters | Order |
 |---|---|---|---|
@@ -108,7 +108,7 @@ The [HTTP contracts](../src/backend/Dtos/Pagination.cs) accept `page` and `pageS
 | Equipment | Name or tag | `status` | Asset tag, equipment ID |
 | Requests | Description, equipment name or tag, technician name | `status` | Request ID descending |
 
-Search uses a trimmed literal substring of up to 200 UTF-16 units. SQLite handles matching. Offset pages reflect the current data at each read. Concurrent inserts or edits can move records between pages. Existing asset-tag and owner/request indexes support equipment and technician queries. Supervisor ordering uses the request primary key. The current user workload uses a database sort with a bounded result.
+Search uses a trimmed literal substring of up to 200 UTF-16 units and ignores the case of English letters. SQLite handles matching. Offset pages reflect the current data at each read. Concurrent inserts or edits can move records between pages. Existing asset-tag and owner/request indexes support equipment and technician queries. Supervisor ordering uses the request primary key. The current user workload uses a database sort with a bounded result.
 
 The [administration service](../src/backend/Services/AdministrationService.cs) and [maintenance service](../src/backend/Services/MaintenanceService.cs) use scoped EF queries. The [browser](../src/frontend/src/Pages.tsx) cancels obsolete reads and offers a separate retry on each list. Supervisor cards retain the description and decision details required by the existing quick review. The technician picker loads equipment independently of history.
 
@@ -151,3 +151,25 @@ Lists of preventive activities, work orders, equipment history, readings and ale
 Both lists use the page bounds in section 12. CD02 and SD02 now show the page argument on `decisionHistory`.
 
 First response is the cycle 1 decision minus the submission time. Later cycles start at their reopening. A pending cycle has no duration.
+
+## 15. Batch 5 implementation
+
+Batch 5 replaces the presentation layer and keeps the tiers, services, entities and schema. The [design system](design_system.md) describes the components and patterns. No package was added.
+
+The browser uses these additions, which leave every existing route and field unchanged:
+
+| Route | Access | Result |
+|---|---|---|
+| Every paged list | Same as before | Adds `totalCount` for the current filters |
+| GET /api/equipment | Signed in | Adds `location` to each row |
+| GET /api/equipment/summary | Signed in | Counts by status |
+| GET /api/equipment/options | Signed in | Paged names and tags for the equipment picker |
+| GET /api/equipment/suggestions | Administrator | Up to 20 saved categories or locations |
+| GET /api/users/summary | Administrator | Counts of all, active and inactive accounts |
+| GET /api/requests/summary | Supervisor, Technician | Counts by status. Technicians count only their own requests |
+
+- CD02 shows the counts, equipment options and suggestions in their services.
+- The total needs a second query only when more pages exist. The last page already shows it.
+- The API default stays at 50 records per page. The interface always sends 10, 25 or 50.
+- Every search ignores the case of English letters. [SearchPattern](../src/backend/Services/SearchPattern.cs) builds one escaped `LIKE` pattern for lists, options and suggestions. SQLite still distinguishes the case of accented letters, such as É and é. Arabic has no letter case.
+- Totals and rows are separate reads, so a change between them can show for a moment.

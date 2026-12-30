@@ -30,7 +30,7 @@ Existing keys and fields remain. Preserve unknown historical dates as NULL. New 
 
 Facility.Name, User.FullName and Equipment.Name expand from 100 to 150. Facility.Location remains 200. Email remains 254 and descriptions 2000. Preserve the existing tag and password constraints. B2 handles visibility and trimming. B3 must align HTML, DTOs, domain validation, EF lengths and SQLite name checks in the same release. Preserve existing valid values and identifiers without truncation. Test upgrades and boundaries at 100, 101, 150 and 151.
 
-The student approved four removals on 30 December 2026 in the [Batch 3 corrections](../prompts/v0.4.0-batch-3-corrections-closure.md): User.EmployeeId, User.JobTitle, Facility.FacilityType and Facility.Address. They duplicated existing identity, role and location data. No replacement fields or lookup tables were added.
+The student approved four removals on 30 December 2026 in the [Batch 3 corrections](../prompts/v0.4.0-batch-3-profiles-accounts-asset-tags.md#follow-up-corrections-and-closure): User.EmployeeId, User.JobTitle, Facility.FacilityType and Facility.Address. They duplicated existing identity, role and location data. No replacement fields or lookup tables were added.
 
 ## Tags, submissions and concurrency
 

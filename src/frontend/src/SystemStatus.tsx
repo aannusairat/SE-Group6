@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import './status.css'
+import { Entry } from './Login'
+import { Button } from './ui/Button'
+import { StatusMark } from './ui/Format'
 
 const messages = {
   checking: 'Checking the API and database…',
@@ -11,6 +13,7 @@ export function SystemStatus() {
   const [status, setStatus] = useState<keyof typeof messages>('checking')
 
   useEffect(() => {
+    document.title = 'System status | MMS'
     if (status !== 'checking') return
 
     const controller = new AbortController()
@@ -35,27 +38,17 @@ export function SystemStatus() {
     }
   }, [status])
 
-  return (
-    <main className="container d-flex align-items-center justify-content-center min-vh-100 py-4">
-      <section className="status-panel bg-white shadow-sm rounded-4 p-4 p-sm-5">
-        <p className="text-secondary fw-semibold mb-2">Maintenance Management System</p>
-        <h1 className="h2 fw-bold mb-4">System status</h1>
-        <div className="d-flex align-items-center gap-3 border-top pt-4" role="status">
-          <span aria-hidden="true" className={`indicator ${status}`} />
-          <span>{messages[status]}</span>
-        </div>
-        <button
-          type="button"
-          className="btn btn-primary mt-4"
-          aria-disabled={status === 'checking'}
-          onClick={() => {
-            if (status !== 'checking') setStatus('checking')
-          }}
-        >
-          {status === 'unavailable' ? 'Retry' : 'Check again'}
-        </button>
-        <a className="ms-3" href="/">Sign in</a>
-      </section>
-    </main>
-  )
+  return <Entry>
+    <h1>System status</h1>
+    <div className="entry-state" role="status">
+      <StatusMark tone={status === 'healthy' ? 'good' : status === 'unavailable' ? 'danger' : 'quiet'}
+        icon={status === 'healthy' ? 'check' : status === 'unavailable' ? 'close' : 'clock'} />
+      <span>{messages[status]}</span>
+    </div>
+    <Button kind="primary" icon="refresh" aria-disabled={status === 'checking'}
+      onClick={() => { if (status !== 'checking') setStatus('checking') }}>
+      {status === 'unavailable' ? 'Try again' : 'Check again'}
+    </Button>
+    <p className="entry-help"><a href="/">Go to sign in</a></p>
+  </Entry>
 }

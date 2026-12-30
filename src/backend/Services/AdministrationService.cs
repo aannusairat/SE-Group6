@@ -24,8 +24,9 @@ public sealed partial class AdministrationService(MmsDbContext db, IPasswordHash
     public Task<PageResult<UserResponse>> ListAsync(UserQuery page, CancellationToken cancellationToken)
     {
         var users = db.Users.AsNoTracking();
-        if (page.Search?.Trim() is { Length: > 0 } search)
-            users = users.Where(u => u.FullName.Contains(search) || u.Email.Contains(search));
+        if (SearchPattern.Contains(page.Search) is { } pattern)
+            users = users.Where(u => EF.Functions.Like(u.FullName, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(u.Email, pattern, SearchPattern.Escape));
         if (page.Role != null)
         {
             var role = Enum.Parse<UserRole>(page.Role);
@@ -38,6 +39,13 @@ public sealed partial class AdministrationService(MmsDbContext db, IPasswordHash
             .Select(u => new UserResponse(u.UserId, u.FullName, u.Email, u.Role.ToString(), u.IsActive, u.Version,
                 u.PhoneNumber, u.Specialization, u.CreatedAt, u.LastLoginAt));
         return page.ReadAsync(rows, cancellationToken);
+    }
+
+    public async Task<UserCounts> CountUsersAsync(CancellationToken cancellationToken)
+    {
+        var counts = await db.Users.GroupBy(u => u.IsActive).Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
+        return new(counts.Values.Sum(), counts.GetValueOrDefault(true), counts.GetValueOrDefault(false));
     }
 
     public Task<UserResponse?> GetUserAsync(int id, CancellationToken cancellationToken) =>

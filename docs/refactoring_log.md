@@ -7,7 +7,7 @@ The review used `v0.4.0-design` at `66baca2` on `feature/application-foundation`
 | Severity and module | Problem | Technique and justification | Before → after |
 |---|---|---|---|
 | Medium · [API startup](../src/backend/Program.cs) and [tests](../tests/Mms.Api.Tests/FoundationTests.cs) | Resolving the database context created a directory on an anonymous GET. SQLite's default open mode could create a missing file. | Restrict directory creation and ReadWriteCreate to EF design-time tooling. Use ReadWrite at runtime. Provision test databases explicitly. This preserves the readiness contract without creating missing paths. | The new missing-path test failed because the directory existed. It now passes for both a missing directory and a missing file. A fresh CLI migration succeeded twice with one seed row. |
-| Medium · [status page](../src/frontend/src/main.tsx) and [CSS](../src/frontend/src/status.css) | Native disabling removed keyboard focus during a slow request. | Use `aria-disabled` and guard activation while checking. Preserve the existing visible focus and loading contrast. Restrict the JSON status field to an unknown value until compared. | At 360 px focus moved to BODY and the keyboard retry timed out. At 360 and 1280 px focus stayed on the button through loading, error and live recovery. A second Enter sent no duplicate request. |
+| Medium · [status page](../src/frontend/src/main.tsx) and CSS (`status.css`, replaced in Batch 5) | Native disabling removed keyboard focus during a slow request. | Use `aria-disabled` and guard activation while checking. Preserve the existing visible focus and loading contrast. Restrict the JSON status field to an unknown value until compared. | At 360 px focus moved to BODY and the keyboard retry timed out. At 360 and 1280 px focus stayed on the button through loading, error and live recovery. A second Enter sent no duplicate request. |
 | Low · [controller](../src/backend/Controllers/HealthController.cs) and [service](../src/backend/Services/HealthService.cs) | The HTTP controller knew the SQLite exception type. | Move provider-specific handling to the service. The controller maps readiness to HTTP and the service logs the numeric SQLite error code. | The original suite passed. Five targeted checks passed after the move, including safe 503 responses and 429 throttling. |
 | Low · [plan](incremental_development_plan.md) | The Foundation row cited NFR-02 without role or resource evidence. The order and preventive checkpoints omitted parts of approved acceptance criteria. | Align the plan with FR-09, FR-12, BR-07 and the partial evidence in the matrix. | The plan now identifies partial checks and includes downtime, additional cost, overdue activities and atomic schedule advancement. |
 
@@ -57,14 +57,6 @@ A lost review response left Pending controls active after a committed approval. 
 
 The [domain validator](../src/backend/Domain/MaintenanceRequest.cs) measured raw length. Measuring trimmed text and replacing raw textarea limits with submit-time checks resolved two failing boundary cases. The [regression run](testing.md#v040-independent-review-corrections) passed all 68 tests.
 
-## Batch 1 design dispositions
-
-The [checklist](enhancement_checklist.md) assigns all nine findings. Preserve the recorded v0.4.0 baseline. Before changing executable modules, reproduce each applicable defect and capture before/after evidence. No executable refactoring occurred in Batch 1.
-
-## Reopened Batch 1 design correction
-
-Student inspection found that annotation panels had replaced model elements. The corrected design places fields and operations in compartments and models the review cycle and reassignment through connected workflow elements. See [diagram coverage](traceability_matrix.md#corrected-model-coverage). No executable refactoring occurred.
-
 ## Batch 2 reliability corrections
 
 | Module | Reproduction and cause | Change and result |
@@ -110,3 +102,41 @@ The [test record](testing.md#batch-2-reliability-and-security) includes migratio
 | Module | Reason | Change and result |
 |---|---|---|
 | User, Facility and Equipment, AdministrationService | Saving a form without changes advanced the version and recorded an event. A new test with blocked writes reproduced it with a 500. | The update methods compare normalized values and return whether they changed. The service stops before saving when nothing changed. The new password hash is part of the same update, so the version still advances once. Tests moved from 129 to 134 passing. |
+
+## Batch 5 interface redesign
+
+| Module | Reason | Change and result |
+|---|---|---|
+| [Facility](../src/frontend/src/Facility.tsx) | The page added one to the version after every save. An unchanged save keeps the version, so the next real save failed with a false conflict. Reproduced on the old build: 204, then 409. | `saveRecord` reads the record again after a save. The same steps now save both times. Users and Equipment use the same function. |
+| Shared.tsx, app.css, status.css | Pages repeated their own lists, cards, dialogs and messages, and the styles depended on Bootstrap components. The approved redesign needed one base. | Replaced by the [ui](../src/frontend/src/ui/) components, [router](../src/frontend/src/router.tsx), [Shell](../src/frontend/src/Shell.tsx) and [Pages](../src/frontend/src/Pages.tsx). Every earlier workflow passed again in the browser. |
+| [Pagination](../src/backend/Dtos/Pagination.cs) | Numbered pages need a total. | One method returns it for every list. The last page needs no extra query. Tests moved from 134 to 139 passing. |
+| [Form](../src/frontend/src/ui/Form.tsx) | Found by the browser script: a field error appeared as the user pressed Save, moved the button and lost the click. | Leaving a field for a button or link no longer validates it early. The click then validates the whole form. |
+| Form | Found by the browser script: after a refused save, the focus moved while the form was still disabled, so nothing was focused. | The focus moves after the form is enabled again. |
+| [Activity](../src/frontend/src/Activity.tsx) | Two details of a user event had the same label, "User ID". | The second is now "Performed by user ID". |
+| Dialog | Seen in a screenshot: the phone menu showed two close buttons. | The menu keeps its own button. The shared header stays for screen readers. |
+
+Independent review findings, each corrected:
+
+| Module | Problem | Change |
+|---|---|---|
+| Equipment, Users and Facility forms | A slow save finished after the user had left, discarded the edits of the next form and changed the page. | A form that is gone no longer navigates. A finished save also closes an open discard question. |
+| Form | A partly typed date was saved as empty. | The form refuses an incomplete date. |
+| Requests | After an uncertain decision, the message could wrongly say that nothing was saved. | The message now only says the request changed and asks the user to check it. |
+| Users | A stale deactivation from the edit page asked for a reload, which loses the draft. | It opens the comparison and keeps the draft. |
+| Users | A competing edit during a status change could be overwritten. | Any unexpected version opens the comparison. |
+| Requests | The chosen asset tag disappeared after selection, and the old error stayed. | The tag stays visible and the error clears. |
+| Combobox | New results could move the highlight to another option. | New results clear the highlight. |
+| Pages | Addresses such as `#users/summary` opened a blank page. | Only numeric IDs load a record. |
+| router | A failed sign-out turned off the unsaved changes guard. | The guard stays on while the form is open. |
+| Login | The button could stay busy. | It is always released. |
+| Lists and Shell | The focus was lost after some actions, and empty results were not announced. | The focus moves to the list or heading, and the result is announced. |
+| [seed.mjs](../tests/visual-review/seed.mjs) | It could wait forever for an unhealthy API. | It stops after 60 attempts. |
+
+## Batch 5 final refinements
+
+| Module | Reason | Change and result |
+|---|---|---|
+| AdministrationService, MaintenanceService | Lists used `Contains`, which is case-sensitive in SQLite. Options and suggestions built their own `LIKE` pattern. The new test found 0 of 2 records. | [SearchPattern](../src/backend/Services/SearchPattern.cs) builds the one escaped pattern for every search. Tests moved from 139 to 140 passing. |
+| [Icon](../src/frontend/src/ui/Icon.tsx), [Login](../src/frontend/src/Login.tsx) | The brief asked for a plain wordmark. The mark and its name were two components. | One `Wordmark` replaces both. The panel draws its gauge as one SVG. |
+| [SearchField](../src/frontend/src/ui/Data.tsx) | Found by a browser test: the clear button sat inside the label, so its name became part of the field name. | The field has its own label. The test finds it by its exact name. |
+| Sign-in layout | Seen in a render at 740 px: the form was wider than its column. | The column sets the width. The form keeps its margin at every width. |

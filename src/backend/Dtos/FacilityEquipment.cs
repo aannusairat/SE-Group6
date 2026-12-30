@@ -85,7 +85,21 @@ public sealed class RegisterEquipmentRequest : EquipmentRequest, IValidatableObj
     }
 }
 
-public sealed record EquipmentSummary(int EquipmentId, string AssetTag, string Name, string Status, int Version);
+public sealed record EquipmentSummary(int EquipmentId, string AssetTag, string Name, string Status, int Version,
+    string? Location);
+
+public sealed record EquipmentCounts(int Total, int Operational, int UnderMaintenance, int OutOfService);
+
+public sealed record EquipmentOption(int EquipmentId, string AssetTag, string Name, string? Location);
+
+public sealed class SuggestionQuery
+{
+    [Required, AllowedValues("category", "location")]
+    public string Field { get; init; } = "";
+
+    [MaxLength(200)]
+    public string? Search { get; init; }
+}
 
 public sealed record EquipmentResponse(int EquipmentId, string AssetTag, string Name, string? Description, string Status, int Version,
     string? Category, string? Manufacturer, string? Model, string? SerialNumber, DateOnly? InstallationDate,

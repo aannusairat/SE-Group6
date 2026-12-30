@@ -19,6 +19,10 @@ public sealed class UsersController(AdministrationService administration) : Cont
         return Ok(result);
     }
 
+    [HttpGet("summary")]
+    public async Task<ActionResult<UserCounts>> Summary(CancellationToken cancellationToken) =>
+        Ok(await administration.CountUsersAsync(cancellationToken));
+
     [HttpGet("{id:int:min(1)}")]
     public async Task<ActionResult<UserResponse>> Get(int id, CancellationToken cancellationToken)
     {

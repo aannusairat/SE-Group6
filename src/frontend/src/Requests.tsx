@@ -1,9 +1,18 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useRef, useState, type FormEvent } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
-import { Status, type Item } from './Equipment'
-import { PageButtons, PageLoading, usePage } from './Pages'
-import { Notice } from './Shared'
+import type { EquipmentStatus } from './Equipment'
+import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
+import { useListState, useMounted, useRouter, useUnsaved } from './router'
+import { Button, IconButton, LinkButton } from './ui/Button'
+import { DataTable, Facts, FilterSelect, Metrics, focusHeading, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
+import { ConfirmDialog } from './ui/Dialog'
+import { EmptyState, Notice, useToast } from './ui/Feedback'
+import { Combobox, TextField, useForm, type Option } from './ui/Form'
+import { AssetTag, DateTime, duration, RecordId, StatusBadge, StatusMark, statusLabel, UserText } from './ui/Format'
+import { text, trimText } from './ui/validate'
+
+const statuses = ['Pending', 'Approved', 'Rejected'] as const
 
 interface MaintenanceRequest {
   requestId: number
@@ -11,10 +20,10 @@ interface MaintenanceRequest {
   reviewCycle: number
   assetTag: string
   equipmentName: string
-  equipmentStatus: Item['status']
+  equipmentStatus: EquipmentStatus
   technicianName: string
   description: string
-  status: 'Pending' | 'Approved' | 'Rejected'
+  status: typeof statuses[number]
   submittedAt: string
   respondedAt: string | null
   rejectionReason: string | null
@@ -31,138 +40,260 @@ interface DecisionEvent {
   responseSeconds: number | null
 }
 
-function requestText(value: FormDataEntryValue | null) {
-  return String(value ?? '').replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '')
-}
-
-function Timestamp({ value }: { value: string }) {
-  return <time dateTime={value}>{new Date(value).toLocaleString()}</time>
-}
-
-function duration(seconds: number) {
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 1) return 'Less than 1 min'
-  const parts = [[Math.floor(minutes / 1440), 'd'], [Math.floor(minutes / 60) % 24, 'h'], [minutes % 60, 'min']]
-  return parts.filter(([value]) => value).map(([value, unit]) => value + ' ' + unit).join(' ')
-}
+interface Counts { total: number; pending: number; approved: number; rejected: number }
 
 const actions = {
-  approve: { label: 'Approve', button: 'btn btn-success', saved: 'Request approved.', reason: '',
-    note: 'The technician will see this decision.' },
-  reject: { label: 'Reject', button: 'btn btn-danger', saved: 'Request rejected.', reason: 'Rejection reason',
-    note: 'The technician will see this decision and the reason.' },
-  reopen: { label: 'Reopen', button: 'btn btn-primary', saved: 'Request reopened for review.', reason: 'Reopening reason',
+  approve: { label: 'Approve', saved: 'approved', reason: '', note: 'The technician will see this decision.' },
+  reject: { label: 'Reject', saved: 'rejected', reason: 'Rejection reason', note: 'The technician will see this decision and the reason.' },
+  reopen: { label: 'Reopen', saved: 'reopened for review', reason: 'Reopening reason',
     note: 'The request returns to Pending for a new review. Its content and earlier decisions stay unchanged.' },
 }
 
-type Decision = { item: MaintenanceRequest; action: keyof typeof actions; reason?: string; error?: string }
-type Refresh = { decision: Decision; outcome: 'saved' | 'conflict' | 'unknown' }
+type Action = keyof typeof actions
+interface Decision { item: MaintenanceRequest; action: Action; reason?: string; error?: string }
+interface Refresh { decision: Decision; outcome: 'saved' | 'conflict' | 'unknown' }
 
-function RequestBadge({ status }: { status: MaintenanceRequest['status'] }) {
-  const colors = { Pending: 'text-bg-warning', Approved: 'text-bg-success', Rejected: 'text-bg-danger' }
-  return <span className={'badge ' + colors[status]}>{status}</span>
-}
-
-function DecisionDialog({ decision, cancel, confirm }: {
+function DecisionDialog({ decision, busy, cancel, confirm }: {
   decision: Decision
+  busy: boolean
   cancel: () => void
   confirm: (reason: string) => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [error, setError] = useState(decision.error ?? '')
   const { item, action } = decision
-  const { label, button, note, reason: reasonLabel } = actions[action]
+  const { label, note, reason } = actions[action]
+  const form = useForm({ reason: decision.reason ?? '' }, {
+    reason: reason ? text('a reason', 2000, { required: true, multiline: true }) : undefined,
+  })
 
-  useEffect(() => {
-    const element = dialog.current!
-    element.showModal()
-    return () => element.close()
-  }, [])
+  return <ConfirmDialog title={<>{label} request <RecordId>{item.requestId}</RecordId>?</>} confirm={label} danger={action === 'reject'}
+    busy={busy} error={decision.error} onCancel={cancel} onConfirm={() => { if (form.validate()) confirm(trimText(form.values.reason)) }}>
+    <p><AssetTag>{item.assetTag}</AssetTag> <UserText>{item.equipmentName}</UserText></p>
+    <p>{note}</p>
+    {reason && <TextField {...form.field('reason')} label={reason} rows={4} limit={2000} />}
+  </ConfirmDialog>
+}
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const reason = requestText(new FormData(event.currentTarget).get('reason'))
-    if (reasonLabel && !reason) {
-      setError('Enter a visible reason.')
-      return
-    }
-    if (reason.length > 2000) {
-      setError('Use at most 2,000 UTF-16 code units for the reason after trimming.')
-      return
-    }
-    dialog.current?.close()
-    confirm(reason)
+// Runs one decision at a time and always reads the saved request back before allowing another.
+function useReview(updated: (item: MaintenanceRequest) => void) {
+  const { request } = useAuth()
+  const toast = useToast()
+  const [decision, setDecision] = useState<Decision>()
+  const [busy, setBusy] = useState(false)
+  const [pendingRefresh, setPendingRefresh] = useState<Refresh>()
+  const [error, setError] = useState('')
+  const [refreshError, setRefreshError] = useState('')
+  const locked = busy || !!pendingRefresh
+
+  function start(item: MaintenanceRequest, action: Action) {
+    if (locked) return
+    setError('')
+    setDecision({ item, action })
   }
 
-  return <dialog ref={dialog} className="request-dialog border-0 rounded-3 shadow p-4"
-    aria-labelledby="decision-title" aria-describedby="decision-warning" onClose={cancel}>
-    <form onSubmit={submit}>
-      <h2 className="h4" id="decision-title">{label} request #{item.requestId}?</h2>
-      <p>{item.equipmentName} · {item.assetTag}</p>
-      <p id="decision-warning">{note}</p>
-      <Notice message={error} />
-      {reasonLabel && <>
-        <label htmlFor="reason" className="form-label">{reasonLabel}</label>
-        <textarea id="reason" name="reason" className="form-control mb-3" required
-          defaultValue={decision.reason}
-          aria-invalid={!!error} aria-describedby="reason-hint" onChange={() => setError('')} />
-        <p id="reason-hint" className="form-text">Up to 2,000 UTF-16 code units after trimming.</p>
-      </>}
-      <div className="d-flex flex-wrap gap-2">
-        <button type="button" className="btn btn-outline-secondary"
-          onClick={() => { dialog.current?.close(); cancel() }}>Cancel</button>
-        <button type="submit" className={button}>{label}</button>
-      </div>
-    </form>
-  </dialog>
+  async function review(reason: string) {
+    if (!decision || locked) return
+    const { item, action } = decision
+    setBusy(true)
+    setError('')
+    let outcome: Refresh['outcome'] = 'saved'
+    try {
+      const expected = { expectedVersion: item.version, expectedCycle: item.reviewCycle }
+      const body = action === 'approve' ? expected : action === 'reject' ? { ...expected, reason } : { ...expected, reason, confirmed: true }
+      await request<void>('requests/' + item.requestId + '/' + action, 'POST', body)
+      toast('Request #' + item.requestId + ' ' + actions[action].saved + '.')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409 && error.type !== 'urn:mms:server-clock') {
+        outcome = 'conflict'
+        setError('The request changed. Check its latest status and decision history.')
+      } else if (error instanceof ApiError && error.status < 500 && error.status !== 408) {
+        // Keep the dialog open for a refusal the user can correct. The typed reason stays.
+        if ([400, 409, 429].includes(error.status)) setDecision({ item, action, reason, error: errorMessage(error) })
+        else {
+          setDecision(undefined)
+          setError(errorMessage(error))
+        }
+        setBusy(false)
+        return
+      } else {
+        outcome = 'unknown'
+        setError('The outcome is not confirmed yet.')
+      }
+    }
+    setDecision(undefined)
+    await refresh({ decision: { item, action, reason }, outcome })
+  }
+
+  async function refresh(next: Refresh) {
+    setBusy(true)
+    setPendingRefresh(next)
+    setRefreshError('')
+    const { decision, outcome } = next
+    try {
+      const latest = await request<MaintenanceRequest>('requests/' + decision.item.requestId)
+      setPendingRefresh(undefined)
+      if (outcome === 'unknown') {
+        setError('')
+        // An unchanged version proves that no action was saved when this read ran.
+        if (latest.version === decision.item.version) setDecision({ ...decision, item: latest,
+          error: 'This action was not saved. The request is still ' + latest.status + '. Try again or cancel.' })
+        else toast('Latest saved status: ' + latest.status + '. The decision history shows who made the change.', 'info')
+      }
+      updated(latest)
+    } catch (error) {
+      setRefreshError('Refresh failed. Check the saved decision before continuing. ' + errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return {
+    start, locked,
+    feedback: <>
+      <Notice>{error}</Notice>
+      {pendingRefresh && refreshError && <Notice action={<Button small icon="refresh" busy={busy} onClick={() => refresh(pendingRefresh)}>Retry refresh</Button>}>
+        {refreshError}
+      </Notice>}
+      {decision && <DecisionDialog key={decision.item.requestId + decision.action} decision={decision} busy={busy}
+        cancel={() => setDecision(undefined)} confirm={review} />}
+    </>,
+  }
 }
 
-function DecisionHistory({ requestId }: { requestId: number }) {
-  const page = usePage<DecisionEvent>('requests/' + requestId + '/history')
-  const labels = { RequestApproved: 'Approved', RequestRejected: 'Rejected', RequestReopened: 'Reopened' }
-  return <section className="mt-4" aria-labelledby="history-title">
-    <h2 className="h5" id="history-title">Decision history</h2>
-    {!page.items ? <PageLoading error={page.error} retry={page.load} label="decision history" /> :
-      !page.items.length ? <p>No decisions yet.</p> : <ol className="list-group">
-        {page.items.map(entry => <li key={entry.activityId} className="list-group-item">
-          <strong>{labels[entry.eventType]}</strong> · Review cycle {entry.reviewCycle}
-          <div>By {entry.actorName} · <Timestamp value={entry.occurredAt} /></div>
-          {entry.reason && <div style={{ whiteSpace: 'pre-wrap' }}>Reason: {entry.reason}</div>}
-          {entry.responseSeconds !== null && <div>Response time: {duration(entry.responseSeconds)}</div>}
-        </li>)}
-      </ol>}
-    <PageButtons {...page} />
-  </section>
-}
+function RequestList({ technician }: { technician: boolean }) {
+  const list = useListState()
+  const search = list.get('search')
+  const status = statuses.find(value => value === list.get('status')) ?? ''
+  const page = usePage<MaintenanceRequest>('requests', { page: list.page, pageSize: list.pageSize, search, status }, list.setPage)
+  const { counts, error, reload } = useCounts<Counts>('requests/summary')
+  const results = useRef<HTMLElement>(null)
+  const { start, locked, feedback } = useReview(() => {
+    page.reload()
+    reload()
+    // The decided row may leave the filtered list, so keep the focus on the list itself.
+    results.current?.focus()
+  })
+  const clear = () => list.clear('search', 'status')
 
-function RequestDetails({ item, review, open }: {
-  item: MaintenanceRequest
-  review?: (decision: Decision) => void
-  open?: (id: number) => void
-}) {
   return <>
-    <dl className="account">
-      <dt>Equipment</dt><dd>{item.equipmentName} · {item.assetTag} <Status status={item.equipmentStatus} /></dd>
-      <dt>Submitted by</dt><dd>{item.technicianName}</dd>
-      <dt>Description</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{item.description}</dd>
-      <dt>Status</dt><dd><RequestBadge status={item.status} /></dd>
-      <dt>Submitted</dt><dd><Timestamp value={item.submittedAt} /></dd>
-      {item.respondedAt && <><dt>Responded</dt><dd><Timestamp value={item.respondedAt} /></dd></>}
-      {item.rejectionReason && <><dt>Rejection reason</dt>
-        <dd style={{ whiteSpace: 'pre-wrap' }}>{item.rejectionReason}</dd></>}
-      {!open && <><dt>First response</dt><dd>{item.firstResponseSeconds == null ? 'Awaiting first response' : duration(item.firstResponseSeconds)}</dd></>}
-    </dl>
-    <div className="d-flex flex-wrap gap-2">
-      {open && <button className="btn btn-outline-secondary" aria-label={'Details for request ' + item.requestId}
-        onClick={() => open(item.requestId)}>Details</button>}
-      {review && item.status === 'Pending' && <>
-        <button className="btn btn-success" aria-label={'Approve request ' + item.requestId}
-          onClick={() => review({ item, action: 'approve' })}>Approve</button>
-        <button className="btn btn-danger" aria-label={'Reject request ' + item.requestId}
-          onClick={() => review({ item, action: 'reject' })}>Reject</button>
-      </>}
-      {review && !open && item.status !== 'Pending' && <button className="btn btn-primary"
-        aria-label={'Reopen request ' + item.requestId} onClick={() => review({ item, action: 'reopen' })}>Reopen</button>}
+    <PageHeader title={technician ? 'My maintenance requests' : 'Maintenance requests'}
+      actions={technician && <LinkButton kind="primary" icon="plus" href="#requests/new">Submit request</LinkButton>} />
+    {feedback}
+    <Metrics label="Requests by status" active={status} error={error} retry={reload} onSelect={value => list.change({ status: value })} items={[
+      { key: '', label: technician ? 'All my requests' : 'All requests', value: counts?.total },
+      { key: 'Pending', label: 'Pending', value: counts?.pending, tone: 'caution' },
+      { key: 'Approved', label: 'Approved', value: counts?.approved, tone: 'good' },
+      { key: 'Rejected', label: 'Rejected', value: counts?.rejected, tone: 'danger' },
+    ]} />
+    <ListPanel label="Request list" ref={results}>
+      <div className="toolbar">
+        <SearchField label="Search requests" placeholder={technician ? 'Equipment or description' : 'Equipment, technician or description'}
+          value={search} onSearch={value => list.change({ search: value })} />
+        <FilterSelect label="Status" value={status} options={[['', 'All statuses'], ...statuses.map(value => [value, statusLabel(value)] as const)]}
+          onChange={value => list.change({ status: value })} />
+        {(search || status) && <Button kind="quiet" icon="close" onClick={clear}>Clear filters</Button>}
+      </div>
+      <ListBody label="requests" page={page} empty={search || status
+        ? <EmptyState title="No requests match" action={<Button onClick={clear}>Clear filters</Button>}>
+          {search ? technician ? 'Try another equipment name, tag or description.' : 'Try another equipment name, tag, technician or description.' : 'No request has this status right now.'}
+        </EmptyState>
+        : <EmptyState title="No maintenance requests yet" action={technician && <LinkButton kind="primary" icon="plus" href="#requests/new">Submit request</LinkButton>}>
+          {technician ? 'Report a problem with any registered equipment and follow the decision here.' : 'Requests appear here when technicians submit them.'}
+        </EmptyState>}>
+        <DataTable caption="Maintenance requests" rows={page.items ?? []} busy={page.busy} rowKey={item => item.requestId} columns={[
+          { header: 'Request', kind: 'title', width: '32%', cell: item => <>
+            <a className="row-title" href={'#requests/' + item.requestId} aria-label={'Request ' + item.requestId}><RecordId>{item.requestId}</RecordId></a>
+            <span className="row-note clamp" dir="auto">{item.description}</span>
+          </> },
+          { header: 'Equipment', cell: item => <span><AssetTag>{item.assetTag}</AssetTag><span className="row-note"><UserText>{item.equipmentName}</UserText></span></span> },
+          { header: 'Submitted', width: '11.5rem', cell: item => technician ? <DateTime value={item.submittedAt} />
+            : <span><UserText>{item.technicianName}</UserText><span className="row-note"><DateTime value={item.submittedAt} /></span></span> },
+          { header: 'Status', width: '7.75rem', cell: item => <StatusBadge status={item.status} /> },
+          { header: 'Actions', kind: 'actions', width: technician ? '7rem' : '12.5rem', cell: item => <span className="row-actions">
+            {!technician && item.status === 'Pending' && <>
+              <IconButton icon="check" className="approve" label={'Approve request ' + item.requestId} disabled={locked} onClick={() => start(item, 'approve')} />
+              <IconButton icon="close" className="reject" label={'Reject request ' + item.requestId} disabled={locked} onClick={() => start(item, 'reject')} />
+            </>}
+            <LinkButton small kind="quiet" icon="eye" href={'#requests/' + item.requestId} label={'Details for request ' + item.requestId}>Details</LinkButton>
+          </span> },
+        ]} />
+        <Pagination label="Request" page={list.page} pageSize={list.pageSize} total={page.total} onPage={list.setPage} onPageSize={list.setPageSize} />
+      </ListBody>
+    </ListPanel>
+  </>
+}
+
+const outcomes = {
+  RequestApproved: ['Approved', 'good', 'check'], RequestRejected: ['Rejected', 'danger', 'close'], RequestReopened: ['Reopened', 'caution', 'reopen'],
+} as const
+
+function DecisionHistory({ item }: { item: MaintenanceRequest }) {
+  const [number, setNumber] = useState(1)
+  const page = usePage<DecisionEvent>('requests/' + item.requestId + '/history', { page: number, pageSize: 10 }, setNumber)
+  return <Panel title="Decision history">
+    <ListBody label="decision history" page={{ ...page, items: page.items && [item, ...page.items] }} empty={null}>
+      <ol className="timeline" aria-busy={page.busy}>
+        {number === 1 && <li>
+          <StatusMark tone="quiet" icon="requests" />
+          <h3>Submitted</h3>
+          <p>By <UserText>{item.technicianName}</UserText>, <DateTime value={item.submittedAt} /></p>
+        </li>}
+        {page.items?.map(entry => {
+          const [label, tone, icon] = outcomes[entry.eventType]
+          return <li key={entry.activityId}>
+            <StatusMark tone={tone} icon={icon} />
+            <h3>{label}</h3>
+            <p>By <UserText>{entry.actorName}</UserText>, <DateTime value={entry.occurredAt} /></p>
+            <p>Review cycle {entry.reviewCycle}{entry.responseSeconds !== null && <>, answered in {duration(entry.responseSeconds).toLowerCase()}</>}</p>
+            {entry.reason && <UserText block>{entry.reason}</UserText>}
+          </li>
+        })}
+        {item.status === 'Pending' && number * 10 >= page.total && <li>
+          <StatusMark tone="caution" icon="clock" />
+          <h3>Waiting for review</h3>
+          <p>Review cycle {item.reviewCycle}</p>
+        </li>}
+      </ol>
+    </ListBody>
+    {page.total > 10 && <Pagination label="Decision history" page={number} pageSize={10} total={page.total} onPage={setNumber} />}
+  </Panel>
+}
+
+function RequestDetails({ item, technician, back, updated }: {
+  item: MaintenanceRequest
+  technician: boolean
+  back: { href: string; label: string }
+  updated: (item: MaintenanceRequest) => void
+}) {
+  const { start, locked, feedback } = useReview(item => {
+    updated(item)
+    // The used button is gone, so continue from the top of the updated page.
+    focusHeading()
+  })
+  const choices: Action[] = technician ? [] : item.status === 'Pending' ? ['reject', 'approve'] : ['reopen']
+  return <>
+    <PageHeader back={back} title={<>Request <RecordId>{item.requestId}</RecordId></>} status={<StatusBadge status={item.status} />}
+      actions={choices.length > 0 && choices.map(action => <Button key={action} disabled={locked} onClick={() => start(item, action)}
+        kind={action === 'approve' ? 'primary' : 'secondary'} icon={action === 'approve' ? 'check' : action === 'reject' ? 'close' : 'reopen'}
+        aria-label={actions[action].label + ' request ' + item.requestId}>{actions[action].label}</Button>)} />
+    {feedback}
+    <div className="columns">
+      <div>
+        <Panel title="Problem"><UserText block>{item.description}</UserText></Panel>
+        {item.rejectionReason && <Panel title="Rejection reason"><UserText block>{item.rejectionReason}</UserText></Panel>}
+        <Panel title="Request">
+          <Facts items={[
+            ['Equipment', <UserText>{item.equipmentName}</UserText>],
+            ['Asset tag', <AssetTag>{item.assetTag}</AssetTag>],
+            ['Equipment status', <StatusBadge status={item.equipmentStatus} />],
+            ['Submitted by', <UserText>{item.technicianName}</UserText>],
+            ['Submitted', <DateTime value={item.submittedAt} />],
+            ['Responded', <DateTime value={item.respondedAt} empty="Not yet" />],
+            ['First response time', item.firstResponseSeconds == null ? <DateTime value={null} empty="Waiting for the first response" /> : duration(item.firstResponseSeconds)],
+            ['Review cycle', item.reviewCycle],
+          ]} />
+        </Panel>
+      </div>
+      <DecisionHistory key={item.version} item={item} />
     </div>
   </>
 }
@@ -172,9 +303,10 @@ interface PendingSubmission {
   fingerprint: string
 }
 
-function SubmissionForm({ submitted, back }: { submitted: (id: number) => void; back: () => void }) {
+function SubmissionForm({ back }: { back: { href: string; label: string } }) {
   const { request, user } = useAuth()
-  const equipment = usePage<Pick<Item, 'equipmentId' | 'name' | 'assetTag'>>('equipment')
+  const { navigate } = useRouter()
+  const toast = useToast()
   const storageKey = 'mms:submission:' + user!.userId
   const [pending, setPending] = useState<PendingSubmission | null>(() => {
     try {
@@ -187,14 +319,24 @@ function SubmissionForm({ submitted, back }: { submitted: (id: number) => void; 
     }
     return { id: '', fingerprint: '' }
   })
-  const mounted = useRef(false)
-  useEffect(() => {
-    mounted.current = true
-    return () => { mounted.current = false }
-  }, [])
-  const [selected, setSelected] = useState('')
+  const mounted = useMounted()
+  const [picked, setPicked] = useState<Option>()
+  const [restarting, setRestarting] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const form = useForm({ equipment: '', description: '' }, {
+    equipment: () => picked ? '' : 'Choose equipment from the list.',
+    description: text('a description', 2000, { required: true, multiline: true }),
+  })
+  useUnsaved(form.dirty)
+  const equipmentField = form.field('equipment')
+
+  const loadEquipment = useCallback(async (search: string, signal: AbortSignal) => {
+    const page = await request<{ items: { equipmentId: number; assetTag: string; name: string; location: string | null }[]; totalCount: number }>(
+      'equipment/options?' + new URLSearchParams({ search, pageSize: '20' }), 'GET', undefined, signal)
+    return { total: page.totalCount, options: page.items.map(item => ({ key: String(item.equipmentId), text: item.name,
+      detail: <span><AssetTag>{item.assetTag}</AssetTag></span> })) }
+  }, [request])
 
   function clearPending(id: string) {
     try {
@@ -209,22 +351,18 @@ function SubmissionForm({ submitted, back }: { submitted: (id: number) => void; 
     }
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    const description = requestText(fields.get('description'))
-    const equipmentId = Number(selected)
-    if (!description || description.length > 2000) {
-      setError('Enter a visible description of up to 2,000 UTF-16 code units after trimming.')
-      return
-    }
+    setError('')
+    if (pending?.id === '' || !form.validate()) return
+    const description = trimText(form.values.description)
+    const target = Number(picked?.key)
 
     setBusy(true)
-    setError('')
     let attempt: PendingSubmission | undefined
     try {
       // Retain a payload fingerprint and UUID across reloads without storing the request text.
-      const bytes = new TextEncoder().encode(JSON.stringify([equipmentId, description]))
+      const bytes = new TextEncoder().encode(JSON.stringify([target, description]))
       const digest = await crypto.subtle.digest('SHA-256', bytes)
       const fingerprint = Array.from(new Uint8Array(digest)).join(',')
       if (pending && pending.fingerprint !== fingerprint) {
@@ -241,8 +379,11 @@ function SubmissionForm({ submitted, back }: { submitted: (id: number) => void; 
       }
       setPending(attempt)
       const result = await request<{ requestId: number }>('requests', 'POST',
-        { equipmentId, description, submissionId: attempt.id })
-      if (mounted.current && clearPending(attempt.id)) submitted(result.requestId)
+        { equipmentId: target, description, submissionId: attempt.id })
+      if (mounted.current && clearPending(attempt.id)) {
+        toast('Request #' + result.requestId + ' submitted.')
+        navigate('requests/' + result.requestId, { saved: true, replace: true })
+      }
     } catch (error) {
       if (!mounted.current) return
       if (!attempt) {
@@ -257,186 +398,54 @@ function SubmissionForm({ submitted, back }: { submitted: (id: number) => void; 
     }
   }
 
-  return <form onSubmit={submit}>
-    <Notice message={error} />
-    {pending && <p role="status">{pending.id
-      ? 'A submission is awaiting confirmation. Retry with the same equipment and description.'
-      : 'Cannot read the saved submission. Check browser storage and request history.'}</p>}
-    <fieldset disabled={busy}>
-      {!equipment.items ? <PageLoading label="equipment" error={equipment.error} retry={equipment.load} /> :
-        <><label className="form-label" htmlFor="equipmentId">Equipment</label>
-          <select id="equipmentId" name="equipmentId" className="form-select mb-3" required value={selected}
-            onChange={event => setSelected(event.target.value)}>
-            <option value="">Select equipment</option>
-            {equipment.items.map(item => <option key={item.equipmentId} value={item.equipmentId}>
-              {item.assetTag} · {item.name}
-            </option>)}
-          </select>
-          {!equipment.items.length && <p>Register equipment before submitting a request.</p>}
-        </>}
-      <PageButtons {...equipment} load={page => { setSelected(''); equipment.load(page) }} />
-      <label className="form-label" htmlFor="description">Description</label>
-      <textarea id="description" name="description" className="form-control mb-3" required />
-      <button type="submit" disabled={!selected || pending?.id === ''} className="btn btn-primary">
-        {pending ? 'Retry submission' : 'Submit request'}
-      </button>
-      {pending && <button type="button" className="btn btn-outline-secondary ms-2"
-        onClick={() => {
-          if (window.confirm('The previous request may already be saved. Start a genuinely new submission?')
-            && clearPending(pending.id)) setError('')
-        }}>Start new request</button>}
-      <div><button type="button" className="btn btn-outline-secondary mt-3" onClick={back}>Back to requests</button></div>
-    </fieldset>
-  </form>
+  return <>
+    <PageHeader title="Submit maintenance request" back={back} />
+    <Notice>{error}</Notice>
+    {pending && <Notice tone="caution" action={!busy && <Button small onClick={() => setRestarting(true)}>Start new request</Button>}>
+      {pending.id ? 'A submission is awaiting confirmation. Retry with the same equipment and description.'
+        : 'Cannot read the saved submission. Check browser storage and request history.'}
+    </Notice>}
+    <form className="form panel" noValidate onSubmit={submit}>
+      <fieldset disabled={busy}>
+        <div className="fields">
+          <Combobox {...equipmentField} wide label="Equipment" load={loadEquipment} placeholder="Search by name or asset tag"
+            hint={picked ? <>Selected: {picked.detail}</> : 'Choose the machine that needs attention.'}
+            onChange={value => { setPicked(undefined); equipmentField.onChange(value) }}
+            onPick={option => { setPicked(option); form.accept('equipment', option.text) }}
+            onBlur={undefined} />
+          <TextField {...form.field('description')} label="Description" rows={6} limit={2000}
+            hint="Say what happens, when it started and whether the machine is safe to use." />
+        </div>
+        <div className="form-actions">
+          <Button type="submit" kind="primary" busy={busy} disabled={pending?.id === ''}>{pending ? 'Retry submission' : 'Submit request'}</Button>
+          <Button onClick={() => navigate(back.href)}>Cancel</Button>
+        </div>
+      </fieldset>
+    </form>
+    {restarting && pending && <ConfirmDialog title="Start a new request?" confirm="Start new request" onCancel={() => setRestarting(false)}
+      onConfirm={() => { setRestarting(false); if (clearPending(pending.id)) setError('') }}>
+      <p>The previous request may already be saved. Check your request list first, so the same problem is not reported twice.</p>
+    </ConfirmDialog>}
+  </>
 }
 
-export function Requests({ technician }: { technician: boolean }) {
-  const { request } = useAuth()
-  const page = usePage<MaintenanceRequest>('requests')
-  const items = page.items
-  const [selected, setSelected] = useState<MaintenanceRequest>()
-  const [creating, setCreating] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [decision, setDecision] = useState<Decision>()
-  const [refreshRequired, setRefreshRequired] = useState<Refresh>()
-  const [refreshError, setRefreshError] = useState('')
-  const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
-  const heading = useRef<HTMLHeadingElement>(null)
+function RequestRecord({ id, technician }: { id: string; technician: boolean }) {
+  const source = useRecord<MaintenanceRequest>('requests', id)
+  const { listHref } = useRouter()
+  const back = { href: listHref('requests'), label: technician ? 'My maintenance requests' : 'Maintenance requests' }
+  return <RecordPage source={source} title="Request details" name="request" back={back}>
+    {item => <RequestDetails item={item} technician={technician} back={back} updated={source.setRecord} />}
+  </RecordPage>
+}
 
-  useEffect(() => {
-    heading.current?.focus()
-  }, [creating, selected])
-
-  function back() {
-    setSelected(undefined)
-    setCreating(false)
-    setMessage('')
-    setError('')
-  }
-
-  async function open(id: number) {
-    setBusy(true)
-    setMessage('')
-    setError('')
-    try {
-      setSelected(await request<MaintenanceRequest>('requests/' + id))
-    } catch (error) {
-      setError(errorMessage(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  function submitted(id: number) {
-    setCreating(false)
-    setMessage('Maintenance request #' + id + ' submitted.')
-    page.load(1)
-  }
-
-  async function review(reason: string) {
-    if (!decision || busy || refreshRequired) return
-    const { item, action } = decision
-    setDecision(undefined)
-    setBusy(true)
-    setError('')
-    setMessage('')
-    const path = 'requests/' + item.requestId
-    let outcome: Refresh['outcome'] = 'saved'
-    try {
-      const expected = { expectedVersion: item.version, expectedCycle: item.reviewCycle }
-      const body = action === 'approve' ? expected : action === 'reject' ? { ...expected, reason }
-        : { ...expected, reason, confirmed: true }
-      await request<void>(path + '/' + action, 'POST', body)
-      setMessage(actions[action].saved)
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 409 && error.type !== 'urn:mms:server-clock') {
-        outcome = 'conflict'
-        setError('The request changed. Check the latest saved status and decision history.')
-      } else if (error instanceof ApiError && error.status < 500 && error.status !== 408) {
-        // Return a correctable refusal to the dialog with the typed reason.
-        if ([400, 409, 429].includes(error.status)) setDecision({ item, action, reason, error: errorMessage(error) })
-        else setError(errorMessage(error))
-        setBusy(false)
-        return
-      } else {
-        outcome = 'unknown'
-        setError('Outcome unconfirmed.')
-      }
-    }
-    await refreshDecision({ decision: { item, action, reason }, outcome })
-  }
-
-  async function refreshDecision(refresh: Refresh) {
-    setBusy(true)
-    setRefreshRequired(refresh)
-    setRefreshError('')
-    const { decision } = refresh
-    const id = decision.item.requestId
-    try {
-      const updated = await request<MaintenanceRequest>('requests/' + id)
-      if (selected) setSelected(updated)
-      else document.getElementById('request-' + id)?.focus()
-      page.replace(item => item.requestId === updated.requestId, updated)
-      setRefreshRequired(undefined)
-      if (refresh.outcome === 'unknown') {
-        setError('')
-        // An unchanged version proves that no action was saved when this read ran.
-        if (updated.version === decision.item.version) setDecision({ ...decision, item: updated,
-          error: 'This action was not saved. The request is still ' + updated.status + '. Try again or cancel.' })
-        else setMessage('Latest saved status: ' + updated.status + '. Check the decision history to see who made the change.')
-      }
-    } catch (error) {
-      setRefreshError('Refresh failed. Check the saved decision before continuing. ' + errorMessage(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return <>
-    <h1 ref={heading} tabIndex={-1}>{creating ? 'Submit maintenance request' :
-      selected ? 'Request #' + selected.requestId : 'Maintenance requests'}</h1>
-    <Notice message={error} />
-    <Notice message={refreshError} />
-    <Notice message={message} success />
-    {busy && <p role="status">Working…</p>}
-    {decision && <DecisionDialog decision={decision} confirm={review}
-      cancel={() => setDecision(current => current === decision ? undefined : current)} />}
-    {refreshRequired && !busy && <button autoFocus className="btn btn-primary mb-3"
-      onClick={() => refreshDecision(refreshRequired)}>Retry refresh</button>}
-    {creating || selected ? <section className="editor border rounded-3 p-4">
-      <fieldset disabled={busy || !!refreshRequired}>
-        {creating ? <SubmissionForm submitted={submitted} back={back} /> : selected && <>
-          <RequestDetails item={selected} review={technician ? undefined : setDecision} />
-          <DecisionHistory key={selected.requestId + '-' + selected.version} requestId={selected.requestId} />
-          <button className="btn btn-outline-secondary mt-3" onClick={back}>Back to requests</button>
-        </>}
-      </fieldset>
-    </section> : <>
-        {technician && <button className="btn btn-primary mb-3" disabled={busy}
-          onClick={() => { setCreating(true); setMessage(''); setError('') }}>Submit maintenance request</button>}
-        {!items ? <PageLoading error={page.error} retry={page.load} label="requests" /> :
-        !items.length ? <p>No maintenance requests.</p> : !technician ?
-          <fieldset disabled={busy || !!refreshRequired} className="d-grid gap-3">
-            {items.map(item => <article key={item.requestId} className="border rounded-3 p-4">
-              <h2 className="h5 mb-3" tabIndex={-1} id={'request-' + item.requestId}>Request #{item.requestId}</h2>
-              <RequestDetails item={item} review={setDecision} open={open} />
-            </article>)}
-          </fieldset> : <div className="border rounded-3 overflow-hidden">
-          <table className="table align-middle mb-0">
-            <thead><tr><th>Request</th><th>Status</th><th>Submitted</th>
-              <th><span className="visually-hidden">Actions</span></th></tr></thead>
-            <tbody>{items.map(item => <tr key={item.requestId}>
-              <td><strong>#{item.requestId} · {item.equipmentName}</strong>
-                <small className="d-block text-secondary">{item.assetTag}</small></td>
-              <td><RequestBadge status={item.status} /></td>
-              <td><Timestamp value={item.submittedAt} /></td>
-              <td className="text-end"><button className="btn btn-outline-secondary btn-sm" disabled={busy}
-                aria-label={'Details for request ' + item.requestId} onClick={() => open(item.requestId)}>Details</button></td>
-            </tr>)}</tbody>
-          </table>
-        </div>}
-        <PageButtons {...page} disabled={busy || !!refreshRequired} />
-      </>}
+export function Requests() {
+  const technician = useAuth().user?.role === 'Technician'
+  const { path, listHref } = useRouter()
+  const id = path[1]
+  if (!id) return <RequestList technician={technician} />
+  if (id === 'new') return technician ? <SubmissionForm back={{ href: listHref('requests'), label: 'My maintenance requests' }} /> : <>
+    <PageHeader title="No access to this page" back={{ href: listHref('requests'), label: 'Maintenance requests' }} />
+    <Notice>Only technicians can submit maintenance requests.</Notice>
   </>
+  return <RequestRecord id={id} technician={technician} />
 }

@@ -113,6 +113,12 @@ The repository is organized to separate application source code, documentation, 
 | `architecture.md` | Documents the system architecture and design decisions. |
 | `ai_development_log.md` | Records the use of Agentic AI during implementation. |
 | `traceability_matrix.md` | Maps requirements to design, implementation, and testing. |
+| `use_case_descriptions.md` | Describes the main flows and alternatives of each use case. |
+| `data_model.md` | Defines the tables, constraints, and staged migrations. |
+| `security.md` | Documents the access rules and security controls. |
+| `enhancement_checklist.md` | Lists the approved enhancements and decisions with their status. |
+| `refactoring_log.md` | Records defects, corrections, and refactoring. |
+| `design_system.md` | Describes the interface style, components, and page patterns. |
 | `testing.md` | Documents the testing approach and results. |
 | `report.md` | Contains the final project report source. |
 
@@ -191,7 +197,21 @@ In the terminal with the certificate variables, start Vite.
 npm.cmd --prefix src/frontend run dev
 ```
 
-Open [MMS](https://localhost:5173/) and sign in. Administrators can create, edit, deactivate and reactivate accounts under Users. Administrators can edit the facility profile under Facility and register or edit equipment under Equipment. All three roles can view equipment details and status. MMS generates each asset tag at registration and it never changes. Every user can view their profile and change their password under My account. A password change ends all their sessions. Technicians use Requests to select registered equipment, describe a problem and track their own submissions. Supervisors open a pending request to approve it or reject it with a reason. Supervisors can reopen a decided request with a reason, which starts a new review. Request details show the decision history. A competing review refreshes the saved decision. Administrators can search recorded account, facility and equipment changes under Activity log. Sign out ends the current session. Stop both processes with Ctrl+C.
+Open [MMS](https://localhost:5173/) and sign in. Each role starts on its main page.
+
+| Role | Starts on | Can do |
+|---|---|---|
+| Administrator | Equipment | Register and edit equipment, manage users and the facility, and search recorded changes in the Activity log |
+| Supervisor | Maintenance requests | Approve, reject with a reason or reopen a request, and view equipment |
+| Technician | My maintenance requests | Submit a request for registered equipment, follow its decisions, and view equipment |
+
+- Click a total above a list to filter by that status. Lists show 10 records per page, or 25 or 50.
+- MMS generates each asset tag at registration. The tag never changes.
+- Request details show every decision. If two supervisors act on the same request, the second sees the saved decision.
+- Every user can view their profile and change their password from the profile menu. A password change ends all their sessions.
+- Sign out from the sidebar or the profile menu.
+
+Stop both processes with Ctrl+C. To see the interface with sample records instead of your own database, use the [visual review script](tests/README.md#review-the-interface).
 
 [System status](https://localhost:5173/status) checks [health](https://localhost:5173/api/health). Expect HTTP 200 and `{"status":"healthy"}` when the facility is readable. Check the database path and migration for 503. For a TLS error, verify both certificate paths, re-export the current development certificate and restart Vite. Without `MMS_DEV_CERT`, the [HTTP status page](http://localhost:5173/status) supports the Foundation health demonstration only. The development API exposes [OpenAPI JSON](https://localhost:7180/openapi/v1.json).
 
@@ -209,7 +229,7 @@ The MMS will be developed through design checkpoints and functional increments, 
 | `v0.2.1-design`, `v0.3.0-design` | `465ca8b` | Documentation fixes and structural milestone |
 | `v0.4.0-design` | `66baca2` | Complete revised requirements, design and traceability |
 
-The working releases are v0.1.0 foundation, v0.2.0 authentication and accounts, v0.3.0 facility and equipment, and v0.4.0 requests (PR #5, merge `0bb1382`). The [approved enhancements](docs/enhancement_checklist.md) precede Work Orders. Batches 1 and 2 are approved. Batch 3 has technical approval and its manual acceptance is pending. Setup above describes the current branch, including Batch 4, which has technical approval with manual acceptance deferred. Batches 3 and 4 will be released together.
+The working releases are v0.1.0 foundation, v0.2.0 authentication and accounts, v0.3.0 facility and equipment, and v0.4.0 requests (PR #5, merge `0bb1382`). The [approved enhancements](docs/enhancement_checklist.md) precede Work Orders. Batches 1 and 2 are approved. Batch 3 has technical approval and its manual acceptance is pending. Batch 4 has technical approval with manual acceptance deferred. Batch 5 redesigns the interface and awaits student review. Setup above describes the current branch with all five batches. Batches 3 and 4 will be released together.
 
 ## 6. Contributions
 

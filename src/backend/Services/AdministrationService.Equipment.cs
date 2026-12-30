@@ -19,8 +19,9 @@ public sealed partial class AdministrationService
     public Task<PageResult<EquipmentSummary>> ListEquipmentAsync(EquipmentQuery page, CancellationToken cancellationToken)
     {
         var items = db.Equipment.AsNoTracking();
-        if (page.Search?.Trim() is { Length: > 0 } search)
-            items = items.Where(e => e.Name.Contains(search) || e.AssetTag.Contains(search));
+        if (SearchPattern.Contains(page.Search) is { } pattern)
+            items = items.Where(e => EF.Functions.Like(e.Name, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(e.AssetTag, pattern, SearchPattern.Escape));
         if (page.Status != null)
         {
             var status = Enum.Parse<EquipmentStatus>(page.Status);
@@ -28,8 +29,36 @@ public sealed partial class AdministrationService
         }
 
         var rows = items.OrderBy(e => e.AssetTag).ThenBy(e => e.EquipmentId)
-            .Select(e => new EquipmentSummary(e.EquipmentId, e.AssetTag, e.Name, e.Status.ToString(), e.Version));
+            .Select(e => new EquipmentSummary(e.EquipmentId, e.AssetTag, e.Name, e.Status.ToString(), e.Version, e.Location));
         return page.ReadAsync(rows, cancellationToken);
+    }
+
+    public async Task<EquipmentCounts> CountEquipmentAsync(CancellationToken cancellationToken)
+    {
+        var counts = await db.Equipment.GroupBy(e => e.Status).Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
+        return new(counts.Values.Sum(), counts.GetValueOrDefault(EquipmentStatus.Operational),
+            counts.GetValueOrDefault(EquipmentStatus.UnderMaintenance), counts.GetValueOrDefault(EquipmentStatus.OutOfService));
+    }
+
+    public Task<PageResult<EquipmentOption>> ListEquipmentOptionsAsync(PageQuery page, CancellationToken cancellationToken)
+    {
+        var items = db.Equipment.AsNoTracking();
+        if (SearchPattern.Contains(page.Search) is { } pattern)
+            items = items.Where(e => EF.Functions.Like(e.Name, pattern, SearchPattern.Escape)
+                || EF.Functions.Like(e.AssetTag, pattern, SearchPattern.Escape));
+
+        var options = items.OrderBy(e => e.AssetTag).ThenBy(e => e.EquipmentId)
+            .Select(e => new EquipmentOption(e.EquipmentId, e.AssetTag, e.Name, e.Location));
+        return page.ReadAsync(options, cancellationToken);
+    }
+
+    public Task<List<string>> SuggestEquipmentValuesAsync(SuggestionQuery query, CancellationToken cancellationToken)
+    {
+        var values = db.Equipment.Select(e => query.Field == "location" ? e.Location : e.Category).Where(v => v != null);
+        if (SearchPattern.Contains(query.Search) is { } pattern)
+            values = values.Where(v => EF.Functions.Like(v!, pattern, SearchPattern.Escape));
+        return values.Select(v => v!).Distinct().OrderBy(v => v).Take(20).ToListAsync(cancellationToken);
     }
 
     public Task<Equipment?> GetEquipmentAsync(int id, CancellationToken cancellationToken) =>

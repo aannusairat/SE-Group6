@@ -89,19 +89,19 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 
 ## Non-functional requirements
 
-Status reflects full acceptance criteria. Partial evidence is recorded below.
+Status reflects full acceptance at v1.0.0. "Partial" means that the implemented increments have evidence in the sections below and later increments are open.
 
 | Requirement | Planned verification | Status |
 |---|---|---|
-| NFR-01 | Authentication tests | Pending |
-| NFR-02 | Positive/negative role and resource authorization tests | Pending |
-| NFR-03 | Password hashing code and database review | Pending |
+| NFR-01 | Authentication tests | Partial |
+| NFR-02 | Positive/negative role and resource authorization tests | Partial |
+| NFR-03 | Password hashing code and database review | Partial |
 | NFR-04 | Defined local API workload and measured latency | [PASS, v0.4.0](testing.md#nfr-04-local-workload) |
-| NFR-05 | Transaction and concurrency integration tests | Pending |
-| NFR-06 | Responsive browser and role-navigation checks | Pending |
-| NFR-07 | Validation and feedback scenario tests | Pending |
-| NFR-08 | Architecture review and automated business rule tests | Pending |
-| NFR-09 | Reproducible clean setup and test run | Pending |
+| NFR-05 | Transaction and concurrency integration tests | Partial |
+| NFR-06 | Responsive browser and role-navigation checks | Partial |
+| NFR-07 | Validation and feedback scenario tests | Partial |
+| NFR-08 | Architecture review and automated business rule tests | Partial |
+| NFR-09 | Reproducible clean setup and test run | Partial |
 
 ## Foundation evidence
 
@@ -204,11 +204,11 @@ The [behavior index](use_case_descriptions.md#behavioral-diagrams) links all sev
 | BR-04/05, BR-15 | UC12, SD02/03, CD01, ERD | One eligible source fixes equipment identity. Restrict deletion, prevent retargeting and block reopening after order creation. |
 | FR-21, BR-13, D07 | ActivityLog in the data model, CD01, ERD, SD02/04/06 | Mandatory actor, one typed target, conditional fields, filtered cycle uniqueness and lifetime append-only history. |
 | FR-02, BR-02/05/15 | UC05, SD06 | Same-ID reactivation requires fresh login. Check version, last administrator and open assignments before committing. |
-| UX-015, FR-02/05/06/07 | UC05/07/09/16, CD02, SD02 | B2 API and minimal navigation verified. B5 redesign planned. |
+| UX-015, FR-02/05/06/07 | UC05/07/09/16, CD02, SD02 | B2 API verified. Batch 5 adds totals and numbered pages. |
 
 ## Batch 2 implementation
 
-The [test record](testing.md#batch-2-reliability-and-security) covers the local candidate. The design references below use the approved Batch 1 models. Student review is pending.
+The [test record](testing.md#batch-2-reliability-and-security) covers the local candidate. The student approved it at checkpoint `85fcce2`.
 
 | Requirement and finding | Design | Implementation | Evidence |
 |---|---|---|---|
@@ -217,7 +217,7 @@ The [test record](testing.md#batch-2-reliability-and-security) covers the local 
 | FR-02–04/07, BR-02/03/15, NFR-05, D03, A06 | CD01/02, ERD, SD02/06 | [Mapping](../src/backend/Data/MmsDbContext.cs), [administration](../src/backend/Services/AdministrationService.cs), [conflict UI](../src/frontend/src/Conflict.tsx) | [Concurrent edits](../tests/Mms.Api.Tests/ReliabilityTests.cs), [competing decisions](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) |
 | FR-06, BR-14, D04, A05 | UC16, SD02, ERD | [Migration](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs), [service](../src/backend/Services/MaintenanceService.cs), [retry form](../src/frontend/src/Requests.tsx) | [Upgrade, owner isolation and replay](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs), browser response loss |
 | FR-02/05/06/07, BR-12, NFR-02/04, UX-007/015 | UC03/05/07/09/16, CD02 | [Paging](../src/backend/Dtos/Pagination.cs), [browser pages](../src/frontend/src/Pages.tsx) | [SQL projection and paging](../tests/Mms.Api.Tests/ReliabilityTests.cs), [workload](testing.md#batch-2-nfr-04) |
-| FR-02/06, NFR-06/07, UX-004/026, A07/08 | UC05/16, SD02/06 | [Users](../src/frontend/src/Users.tsx), [Requests](../src/frontend/src/Requests.tsx) | [Desktop and mobile checks](testing.md#batch-2-browser-verification) |
+| FR-02/06, NFR-06/07, UX-004/026, A07, A08 | UC05/16, SD02/06 | [Users](../src/frontend/src/Users.tsx), [Requests](../src/frontend/src/Requests.tsx) | [Desktop and mobile checks](testing.md#batch-2-browser-verification) |
 
 ## Batch 3 implementation
 
@@ -227,9 +227,10 @@ The [test record](testing.md#batch-3-profiles-accounts-and-asset-tags) covers th
 |---|---|---|---|
 | FR-03, UX-016, B3-C03/C04 | UC06, CD01, SD06, ERD | [Facility](../src/backend/Domain/Facility.cs), [page](../src/frontend/src/Facility.tsx) | [ProfileTests](../tests/Mms.Api.Tests/ProfileTests.cs), browser checks |
 | FR-02, UX-017, D10, B3-C01/C02 | UC05, CD01, SD06, ERD | [User](../src/backend/Domain/User.cs), [DTOs](../src/backend/Dtos/AccountRequests.cs), [page](../src/frontend/src/Users.tsx) | Round trip, rejected removed fields, limits |
-| FR-02, BR-02/15 reactivation | UC05, SD06 | [AdministrationService](../src/backend/Services/AdministrationService.cs) | [AccountSecurityTests](../tests/Mms.Api.Tests/AccountSecurityTests.cs), browser checks |
+| FR-02, BR-02/15, BUG-001 reactivation | UC05, SD06 | [AdministrationService](../src/backend/Services/AdministrationService.cs) | [AccountSecurityTests](../tests/Mms.Api.Tests/AccountSecurityTests.cs), browser checks |
 | FR-01 password change | UC20, SD01 | [AuthService](../src/backend/Services/AuthService.cs), [Account](../src/frontend/src/Account.tsx) | AccountSecurityTests, two-session browser check |
 | FR-04/05, UX-019 | UC07, SD06, ERD | [Equipment service](../src/backend/Services/AdministrationService.Equipment.cs), [page](../src/frontend/src/Equipment.tsx) | [FacilityEquipmentTests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs), lost-response check |
+| FR-04, BR-01, FE-001 generated tags | UC07, CD02, SD06 | [Equipment service](../src/backend/Services/AdministrationService.Equipment.cs) | FacilityEquipmentTests: concurrent registrations, rejected client tags, preserved legacy tags |
 | NFR-04 | UC03, UC09 | List endpoints | [Workload](testing.md#batch-3-nfr-04) |
 | NFR-05, data preservation | ERD | [AddProfiles](../src/backend/Data/Migrations/20261230092850_AddProfiles.cs) | [Fresh and upgrade runs](testing.md#batch-3-migration) |
 
@@ -259,5 +260,31 @@ The [test record](testing.md#batch-4-activity-log-and-reopening) covers the loca
 | FR-17, D05 metrics | UC14, SD07 | Calculated in [request DTOs](../src/backend/Dtos/MaintenanceRequests.cs) | First response and cycle durations across three cycles |
 | NFR-05, A01 | ERD, [migration](data_model.md#batch-4-physical-migration) | [AddActivityLog](../src/backend/Data/Migrations/20261230113211_AddActivityLog.cs) | [ActivityMigrationTests](../tests/Mms.Api.Tests/ActivityMigrationTests.cs), populated upgrade |
 | FR-02/03/04, FR-21, BR-15 unchanged updates | UC05, UC06, UC07, SD06 | [User](../src/backend/Domain/User.cs), [Facility](../src/backend/Domain/Facility.cs), [Equipment](../src/backend/Domain/Equipment.cs) and AdministrationService | [UnchangedUpdateTests](../tests/Mms.Api.Tests/UnchangedUpdateTests.cs), browser checks |
+| BR-05, FR-02/08/09, A02 stranded orders | UC05, UC12, SD04, SD06 | Planned for v0.5.0 with D02 and D07 | Reassignment and account races planned |
+| FR-16, BR-12, UX-020 equipment history | UC04, UC18, SD04 | Planned for v0.8.0 | Planned |
+| NFR-09, A09 final report and contributions | [Plan](incremental_development_plan.md) | Baseline reconciled in Batch 1. Report and contributions planned for v1.0.0 | Clean setup check planned |
 | BR-04 linked-order limit | UC12, SD02 | Planned for v0.5.0 | [Mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050) |
 | D15, D16 | FR-13/14/19, UC08, UC18, UC19 | Planned for v0.7.0 and v0.9.0 | Role and repeated-setup tests planned |
+
+## Batch 5 implementation
+
+The [test record](testing.md#batch-5-interface-redesign) covers the local candidate. Student review and manual acceptance are pending.
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| NFR-06, UX-010/011/013/022 | [Design system](design_system.md) | [Tokens and components](../src/frontend/src/ui/) | Layout checks at five widths, accessibility scans |
+| NFR-02/06, UX-012/014/023 | Role map | [Shell](../src/frontend/src/Shell.tsx), [App](../src/frontend/src/App.tsx) | Navigation, denied pages and 403 for each role |
+| FR-02/05/06/07/21, UX-007/015/028 | CD02, [Architecture](architecture.md#15-batch-5-implementation) | [PageResult](../src/backend/Dtos/Pagination.cs), [Pages](../src/frontend/src/Pages.tsx), [Pagination](../src/frontend/src/ui/Data.tsx) | [ListSupportTests](../tests/Mms.Api.Tests/ListSupportTests.cs), browser checks |
+| FR-04/05, BR-01, UX-001/018/019/021 | UC03, UC07, CD02 | [Equipment](../src/frontend/src/Equipment.tsx), [service](../src/backend/Services/AdministrationService.Equipment.cs) | Suggestions test, browser checks |
+| FR-02, BR-02, UX-002/017 | UC05 | [Users](../src/frontend/src/Users.tsx) | Account tests, browser checks |
+| FR-03, UX-016 | UC06 | [Facility](../src/frontend/src/Facility.tsx) | Unchanged and real save in one browser check |
+| FR-06/07, BR-03/14/15, UX-003/004/005/009 | UC09, UC16, SD02 | [Requests](../src/frontend/src/Requests.tsx) | Submission recovery, decisions, conflicts and uncertain results |
+| FR-02/05/07/17, NFR-06, UX-006/008/027 | UC05, UC07, UC09, [formats](design_system.md#patterns) | [Format](../src/frontend/src/ui/Format.tsx): status badges, local times, dates, IDs and empty values | Accessibility scans, UTC time in the activity details test. No separate format test. Manual check MT-31 |
+| FR-21, UX-029 | UC21 | [Activity](../src/frontend/src/Activity.tsx) | Filter, date and details checks |
+| FR-02/05/06/21, UX-007 search | [Architecture](architecture.md#12-batch-2-implementation) | [SearchPattern](../src/backend/Services/SearchPattern.cs), both services | [ListSupportTests](../tests/Mms.Api.Tests/ListSupportTests.cs), [search.spec](../tests/browser/specs/search.spec.ts) |
+| FR-01, UX-025 | UC20, SD01 | [Account](../src/frontend/src/Account.tsx), [Login](../src/frontend/src/Login.tsx) | Password change and session checks |
+| NFR-05/07, UX-024/026 | [Patterns](design_system.md#patterns) | [Conflict](../src/frontend/src/Conflict.tsx), [router](../src/frontend/src/router.tsx), [Feedback](../src/frontend/src/ui/Feedback.tsx) | Error, retry, stale save and unsaved changes checks |
+| NFR-04 | Section 12 bounds | List and summary routes | [Measurement](testing.md#batch-5-nfr-04), [with searches](testing.md#batch-5-final-refinements) |
+| NFR-06, UX-010 branding | [Signature](design_system.md#wordmark-and-sign-in-panel) | [Wordmark](../src/frontend/src/ui/Icon.tsx), [Login](../src/frontend/src/Login.tsx) | [sign-in.spec](../tests/browser/specs/sign-in.spec.ts), [navigation.spec](../tests/browser/specs/navigation.spec.ts) |
+
+The browser checks named above are the tests in [tests/browser](../tests/README.md#run-the-browser-tests).
