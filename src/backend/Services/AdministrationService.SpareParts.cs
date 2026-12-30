@@ -29,7 +29,10 @@ public sealed partial class AdministrationService
         SparePartQuery page, CancellationToken cancellationToken)
     {
         var user = await auth.AuthorizeAsync(actor, cancellationToken);
-        if (user?.Role is not (UserRole.Administrator or UserRole.Supervisor))
+        if (user is null || user.Role is not (UserRole.Administrator or UserRole.Supervisor or UserRole.Technician))
+            return null;
+        if (user.Role == UserRole.Technician && !await db.WorkOrders.AsNoTracking().AnyAsync(o =>
+                o.AssignedTo == user.UserId && o.Status == WorkOrderStatus.InProgress, cancellationToken))
             return null;
 
         var parts = db.SpareParts.AsNoTracking();

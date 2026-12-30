@@ -765,7 +765,7 @@ Pending.
 
 ## v0.7.0 spare parts and maintenance costs
 
-The feature branch adds integration coverage in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) and a browser workflow in [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts). The tests are authored but have not run in this environment.
+The feature branch adds integration coverage in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) and a browser workflow in [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts). After the student installed the .NET SDK and restored dependencies, `dotnet build MMS.slnx` passed. The first full test run exposed five failures; corrections are recorded below and need a rerun.
 
 | Baseline check before edits | Result |
 |---|---|
@@ -777,10 +777,14 @@ The feature branch adds integration coverage in [WorkOrderTests](../tests/Mms.Ap
 
 | Test type | Coverage added | Result |
 |---|---|---|
-| Integration | D15 role access, stock visibility, invalid and insufficient usage rollback, historical price, total calculation, stale inventory update and competing completions | Pending real SQLite run |
+| Integration | D15 role access, stock visibility, invalid and insufficient usage rollback, historical price, total calculation, stale inventory update and competing completions | First run: 188 total, 183 passed, 5 failed; corrections below, rerun pending |
 | System | Administrator inventory entry, supervisor read access, technician unpriced usage at completion and supervisor historical cost view | Pending browser run |
 
-Before merge, install prerequisites from the [README setup](../README.md#43-run-mms-locally), then run the commands in [tests/README](../tests/README.md#run-the-tests) and the browser suite. Also run `dotnet ef migrations has-pending-model-changes --project src/backend` and verify migration upgrade on an isolated copy. Record actual totals, failures, and corrections here. Student review remains pending.
+### First integration run and corrections
+
+The student ran `dotnet test MMS.slnx --no-build`: 188 tests total, 183 passed, 5 failed. Two migration downgrade cases incorrectly expected no pending migrations after intentionally downgrading to `AddActivityLog`; their expectation now names the still-pending v0.7 migration. Two reassignment cases compared the expanded response record including a deserialized collection; they now compare the reassignment fields. The spare-parts test had a duplicate pre-start denial assertion; investigation found the list service omitted the approved technician access rule, which is now applied for technicians assigned to an InProgress order. These corrections have not yet been rerun.
+
+Before merge, run the commands in [tests/README](../tests/README.md#run-the-tests) and the browser suite. Also run `dotnet ef migrations has-pending-model-changes --project src/backend` and verify migration upgrade on an isolated copy. Record actual totals, failures, and corrections here. Student review remains pending.
 
 ## Developer setup check
 

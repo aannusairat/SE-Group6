@@ -164,7 +164,6 @@ public sealed class WorkOrderTests : MmsApiTest
         var supervisorInventory = (await supervisor.GetFromJsonAsync<PageResult<SparePartResponse>>("/api/spare-parts"))!;
         Assert.Equal(2.125m, Assert.Single(supervisorInventory.Items).UnitPrice);
         Assert.Equal(HttpStatusCode.Forbidden, (await technician.GetAsync("/api/spare-parts")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await technician.GetAsync("/api/spare-parts")).StatusCode);
 
         await Ok(Start());
         Assert.Equal(HttpStatusCode.Forbidden, (await other.GetAsync("/api/spare-parts")).StatusCode);
@@ -445,7 +444,9 @@ public sealed class WorkOrderTests : MmsApiTest
         await Conflict(Reassign(before.Version + 1), Stale);
         await Ok(Reassign(before.Version, reason: "  On leave  "));
 
-        Assert.Equal(before with { AssignedTo = Other, Version = before.Version + 1 }, await Order(other));
+        var after = await Order(other);
+        Assert.Equal((before.WorkOrderId, Other, before.Status, before.StartedAt, before.Version + 1),
+            (after.WorkOrderId, after.AssignedTo, after.Status, after.StartedAt, after.Version));
         Assert.Equal(HttpStatusCode.NotFound, (await technician.GetAsync("/api/work-orders/1")).StatusCode);
         Assert.Empty((await Orders(technician)).Items);
         await Refused(started ? Complete(3) : Start(2), HttpStatusCode.NotFound);

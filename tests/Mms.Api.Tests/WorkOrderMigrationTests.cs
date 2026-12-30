@@ -99,6 +99,6 @@ public sealed class WorkOrderMigrationTests : MmsApiTest
         Assert.Contains("CK_WorkOrdersWouldBeLost", error.Message);
         Assert.Equal(before, await Text(db, Log));
         Assert.Equal(1, await Count(db, "SELECT count(*) AS Value FROM WORK_ORDER") + await Count(db, "SELECT count(*) AS Value FROM PREVENTIVE_SCHEDULE"));
-        Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+        Assert.Equal(new[] { "20261231000000_AddSparePartsCosts" }, await db.Database.GetPendingMigrationsAsync());
     });
 }
