@@ -17,6 +17,7 @@ export const destinations: Destination[] = [
   { section: 'requests', label: 'My maintenance requests', icon: 'requests', group: 'Operations', roles: ['Technician'] },
   { section: 'work-orders', label: 'Work orders', icon: 'wrench', group: 'Operations', roles: ['Supervisor'] },
   { section: 'schedules', label: 'Preventive maintenance', icon: 'calendar', group: 'Operations', roles: ['Supervisor'] },
+  { section: 'spare-parts', label: 'Spare parts', icon: 'wrench', group: 'Operations', roles: ['Administrator', 'Supervisor'] },
   { section: 'equipment', label: 'Equipment', icon: 'equipment', group: 'Operations', roles: everyone },
   { section: 'users', label: 'Users', icon: 'users', group: 'Administration', roles: ['Administrator'] },
   { section: 'activity', label: 'Activity log', icon: 'activity', group: 'Administration', roles: ['Administrator'] },

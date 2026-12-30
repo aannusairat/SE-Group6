@@ -13,11 +13,12 @@ import { LinkButton } from './ui/Button'
 import { PageHeader } from './ui/Data'
 import { EmptyState, Notice, ToastProvider } from './ui/Feedback'
 import { Schedules } from './Schedules'
+import { SpareParts } from './SpareParts'
 import { Users } from './Users'
 import { WorkOrders } from './WorkOrders'
 
 const pages: Partial<Record<string, () => ReactNode>> = {
-  'work-orders': WorkOrders, schedules: Schedules, equipment: Equipment, requests: Requests, users: Users, activity: Activity, facility: Facility, account: Account,
+  'work-orders': WorkOrders, schedules: Schedules, 'spare-parts': SpareParts, equipment: Equipment, requests: Requests, users: Users, activity: Activity, facility: Facility, account: Account,
 }
 
 function Workspace({ user }: { user: User }) {

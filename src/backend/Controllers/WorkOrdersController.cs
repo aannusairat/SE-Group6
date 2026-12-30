@@ -69,6 +69,8 @@ public sealed class WorkOrdersController(WorkOrderService orders) : ControllerBa
         WorkOrderResult.Missing => NotFound(),
         WorkOrderResult.Stale => Problem(statusCode: 409, title: "The record changed. Refresh before retrying.",
             type: "urn:mms:stale-version"),
+        WorkOrderResult.StalePart => Problem(statusCode: 409, title: "Spare part stock changed. Refresh the inventory before retrying.",
+            type: "urn:mms:stale-part-version"),
         WorkOrderResult.WrongStatus => Problem(statusCode: 409, title: "The work order status does not allow this action.",
             type: "urn:mms:order-status"),
         WorkOrderResult.TechnicianUnavailable => Problem(statusCode: 409, title: "Choose a different active technician.",
@@ -77,6 +79,10 @@ public sealed class WorkOrdersController(WorkOrderService orders) : ControllerBa
             title: "Send both shutdown times in UTC, in order and not in the future, or neither.", type: "urn:mms:downtime"),
         WorkOrderResult.ClockBehind => Problem(statusCode: 409, title: "The server clock is behind the last recorded change.",
             type: "urn:mms:server-clock"),
+        WorkOrderResult.InvalidParts => Problem(statusCode: 400,
+            title: "Choose each spare part once and enter a positive quantity.", type: "urn:mms:part-quantity"),
+        WorkOrderResult.InsufficientStock => Problem(statusCode: 409,
+            title: "There is not enough stock for the selected quantity.", type: "urn:mms:insufficient-stock"),
         _ => throw new InvalidOperationException()
     };
 }
