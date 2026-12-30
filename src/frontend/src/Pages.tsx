@@ -27,7 +27,7 @@ export function usePage<T>(path: string) {
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    request<Page<T>>(path + '?page=' + page, 'GET', undefined, signal)
+    request<Page<T>>(path + (path.includes('?') ? '&' : '?') + 'page=' + page, 'GET', undefined, signal)
       .then(data => { if (!signal.aborted) setResult(data) })
       .catch(error => { if (!signal.aborted) setError(errorMessage(error)) })
     return () => controller.abort()

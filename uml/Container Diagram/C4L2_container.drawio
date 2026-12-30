@@ -83,7 +83,7 @@
         <mxCell id="v21" value="Web Application" vertex="1" parent="web" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=17;fontStyle=1;">
           <mxGeometry x="9" y="11" width="412" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="v22" value="[Container: Web UI]" vertex="1" parent="web" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=12;">
+        <mxCell id="v22" value="[Container: React 19, TypeScript]" vertex="1" parent="web" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=12;">
           <mxGeometry x="9" y="33" width="412" height="24" as="geometry" />
         </mxCell>
         <mxCell id="v23" value="Role-based screens and dashboards." vertex="1" parent="web" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=13;">
@@ -98,7 +98,7 @@
         <mxCell id="v25" value="Backend System" vertex="1" parent="api" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=17;fontStyle=1;">
           <mxGeometry x="9" y="11" width="412" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="v26" value="[Container: Application API]" vertex="1" parent="api" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=12;">
+        <mxCell id="v26" value="[Container: ASP.NET Core, .NET 10]" vertex="1" parent="api" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=12;">
           <mxGeometry x="9" y="33" width="412" height="24" as="geometry" />
         </mxCell>
         <mxCell id="v27" value="Business logic, authorization and internal" vertex="1" parent="api" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=13;">
@@ -113,7 +113,7 @@
         <mxCell id="v29" value="Centralized Database" vertex="1" parent="db" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=17;fontStyle=1;">
           <mxGeometry x="9" y="34" width="412" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="v30" value="[Container: Relational Database]" vertex="1" parent="db" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=12;">
+        <mxCell id="v30" value="[Container: SQLite, EF Core 10]" vertex="1" parent="db" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=12;">
           <mxGeometry x="9" y="56" width="412" height="24" as="geometry" />
         </mxCell>
         <mxCell id="v31" value="Stores 13 tables, including activity history." vertex="1" parent="db" style="html=1;fontFamily=Arial;fontSize=14;text;align=center;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=white;fontSize=13;">

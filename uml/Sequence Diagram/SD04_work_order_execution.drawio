@@ -211,7 +211,7 @@
             <mxPoint x="1428.0" y="291.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="message1" parent="msg1" vertex="1" value="listAssignedOrders()" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
+        <mxCell id="message1" parent="msg1" vertex="1" value="listAssignedOrders(page)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-15.5" as="offset" />
           </mxGeometry>
@@ -596,7 +596,7 @@
             <mxPoint x="1428.0" y="3414.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="message57" parent="msg57" vertex="1" value="listWorkOrders()" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
+        <mxCell id="message57" parent="msg57" vertex="1" value="listWorkOrders(page)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-15.5" as="offset" />
           </mxGeometry>

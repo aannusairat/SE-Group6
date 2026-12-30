@@ -5,9 +5,9 @@ The rows define acceptance checks. See the [Batch 2 results](#batch-2-implementa
 ## Dependency order
 
 1. B1 design alignment and student review. The student approved the local design for Batch 2.
-2. B2 validation, concurrency, submission recovery, projection, pagination and UI reliability. Implemented locally and awaiting student review.
-3. B3 profiles, activation, tags and passwords. Release sensitive writes only with B4 audit coverage.
-4. B4 activity history, decision cycles and reopening. Install ActivityLog before enabling B3 sensitive writes. Verify upgrade on isolated copies.
+2. B2 validation, concurrency, submission recovery, projection, pagination and UI reliability. Student-approved checkpoint 1 at 85fcce2.
+3. B3 profiles, activation, tags and passwords. Release sensitive writes only with B4 audit coverage. Student-approved technically on 30 December 2026. Manual acceptance is pending.
+4. B4 activity history, decision cycles and reopening. Install ActivityLog before enabling B3 sensitive writes. Verify upgrade on isolated copies. Student-approved technically on 30 December 2026. Manual acceptance is deferred.
 5. B5 Industrial Precision and all existing screens. Retest roles, responsive layouts and NFR-04 before v0.5.0.
 6. v0.5.0 corrective orders and assignee safeguards. Follow with v0.6.0 preventive occurrences, v0.7.0 atomic stock and historical pricing, v0.8.0 history and reports, v0.9.0 simulated readings and alerts, then v1.0.0 integration and optional animations.
 
@@ -42,7 +42,7 @@ Apply NFR-06/07 throughout. Use React, TypeScript and Bootstrap. Map Deep Navy #
 | UX-014 | B5 | NFR-09, UX-011 | Remove sign-in status link. Preserve direct status and health checks. |
 | UX-015 | B5 | FR-02/05/06/07, UX-007 | Use compact summaries, separate details and bounded pages with stable ID tie-breakers. |
 | UX-016 | B3/B5 | FR-03, profiles | Preserve singleton data and validate optional facility fields. |
-| UX-017 | B3/B5 | FR-02, profiles | Display profile and system dates. Enforce employee ID uniqueness and role-only authority. |
+| UX-017 | B3/B5 | FR-02, profiles | Display profile and system dates. Enforce role-only authority. B3-C01 and B3-C02 removed employee ID and job title. |
 | UX-018 | B5 | FR-04, FE-001 | Explain immutable tags and system-managed timestamps. |
 | UX-019 | B3/B5 | FR-04/05, profiles | Require new category and location. Preserve unknown legacy values. |
 | UX-020 | v0.8.0 | FR-16, BR-12, v0.5.0 records | Integrate completed history into equipment details without private work data. |
@@ -75,13 +75,13 @@ Apply NFR-06/07 throughout. Use React, TypeScript and Bootstrap. Map Deep Navy #
 | D07 | v0.5.0 | Confirm reasoned reassignment of Assigned and InProgress orders. Retain status, start and data. Record actor, both assignees, UTC time and reason. Reject terminal orders, stale writes and stranded assignments. Deny previous assignee immediately. |
 | D08 | v0.5.0, v0.6.0, v0.8.0 | Capture actual corrective and preventive shutdown intervals, validate endpoints and report each source separately. No shutdown gives zero even when work takes time. |
 | D09 | B5, v0.5.0, v0.8.0 | Verify UX-023 for all roles before and after each target exists. Keep route guards and direct access checks. |
-| D10 | B2 and B3 | Reject invisible-only required labels, preserve multilingual text and enforce the [approved limits](data_model.md#profile-fields). Verify case-insensitive employee uniqueness, nullable legacy values and the 100-to-150 name expansion. |
+| D10 | B2 and B3 | Reject invisible-only required labels, preserve multilingual text and enforce the [approved limits](data_model.md#profile-fields). Verify nullable legacy values and the 100-to-150 name expansion. |
 
-All four decisions are approved. Batch 2 implements the visibility and trimming portion of D10. The remaining profile changes follow in B3.
+All four decisions are approved. Batch 2 implements the visibility and trimming portion of D10. Batch 3 implements the remaining profile rules.
 
 ## Batch 2 implementation
 
-The [student brief](../prompts/v0.4.0-batch-2-core-reliability-security.md) brings the backend portion of UX-007/015 and A08 forward. [Verification](testing.md#batch-2-reliability-and-security) and [traceability](traceability_matrix.md#batch-2-implementation) cover the local candidate. Student review is pending.
+The [student brief](../prompts/v0.4.0-batch-2-core-reliability-security.md) brings the backend portion of UX-007/015 and A08 forward. [Verification](testing.md#batch-2-reliability-and-security) and [traceability](traceability_matrix.md#batch-2-implementation) cover the student-approved checkpoint.
 
 | Task | Implemented and verified |
 |---|---|
@@ -94,3 +94,84 @@ The [student brief](../prompts/v0.4.0-batch-2-core-reliability-security.md) brin
 | B2.7 · A07/A08 | Cancel keeps the user draft. The technician loads equipment only on form entry and can retry independently. |
 
 B5 retains the redesigned filters, responsive tables, full pagination controls and broader dirty-form protection. B4 retains decision history and reopening.
+
+## Batch 3 implementation
+
+The [Batch 3 brief](../prompts/v0.4.0-batch-3-profiles-accounts-asset-tags.md) and the [corrections brief](../prompts/v0.4.0-batch-3-corrections-closure.md) define this scope. [Verification](testing.md#batch-3-profiles-accounts-and-asset-tags) and [traceability](traceability_matrix.md#batch-3-implementation) hold the evidence. The student gave technical approval on 30 December 2026. [Manual acceptance](testing.md#batch-3-student-manual-testing) is pending. Release Batch 3 together with B4, which adds its audit coverage.
+
+| Task | Implemented |
+|---|---|
+| Facility profile · UX-016 | Optional description, contact email and contact phone on the singleton facility. |
+| User profile · UX-017 | Optional phone and specialization. System-managed creation and last login times. Read-only My account page. |
+| Equipment profile · UX-019 | Required category and location on registration. Optional manufacturer, model, serial number and installation date. |
+| Asset tags | Server-generated EQP tags. Clients cannot supply or change a tag. |
+| Reactivation | Administrator-only, same identity, fresh login required. |
+| Password change | Current password check, throttling and revocation of every session. |
+
+| Approved removal | Attribute | Status |
+|---|---|---|
+| B3-C01 | User.EmployeeId | Removed from every layer, test, diagram and current rule |
+| B3-C02 | User.JobTitle | Removed from every layer, test, diagram and current rule |
+| B3-C03 | Facility.FacilityType | Removed from every layer, test, diagram and current rule |
+| B3-C04 | Facility.Address | Removed from every layer, test, diagram and current rule |
+
+The two B4 questions from this batch are resolved by D12 and D13 below.
+
+## Final design corrections
+
+The [design review](../prompts/v0.4.0-final-design-consistency-review.md) found six medium and eight low issues. The student approved D11 to D14 and the [correction brief](../prompts/v0.4.0-final-design-corrections.md) on 30 December 2026. The student then approved the corrections M1 to M6 and L1 to L8 and the stable design baseline. Manual checks MT-11 and MT-12 are pending.
+
+| Decision | Rule | Delivery |
+|---|---|---|
+| D11 | Administrators cannot reset their own password in Manage Users. They use My account and verify the current password. Resets for other users still revoke all their sessions. | Implemented |
+| D12 | B4 creates ActivityLog without `work_order_id`, `previous_assignee_id`, `new_assignee_id` and the reassignment event. v0.5.0 adds them and preserves existing records. | First stage implemented in B4. v0.5.0 planned |
+| D13 | Command-line creation of the first Administrator writes no activity event. CreatedAt is the evidence. Later operations follow the audit rules. | Implemented in B4 |
+| D14 | v0.5.0 creates the PreventiveSchedule table. Its functions stay in v0.6.0. v0.9.0 adds a repeatable, duplicate-safe sensor setup command. | Design. v0.5.0, v0.9.0 |
+
+| Finding | Correction |
+|---|---|
+| M1 | D11 enforced in the backend, hidden in the form and tested |
+| M2 | `listActiveTechnicians()` and `listSpareParts(page)` [contracts](architecture.md#13-final-design-corrections) with role and resource limits |
+| M3 | v0.5.0 creates PREVENTIVE_SCHEDULE before WORK_ORDER |
+| M4 | ActivityLog delivered in [two stages](data_model.md#staged-schema-delivery) |
+| M5 | Bootstrap exception in BR-13 and the data model |
+| M6 | Sensor setup command for v0.9.0 |
+| L1 | UC05, CD02 and SD06 show resets, the own-password restriction and session revocation |
+| L2 | CD02 shows the session dependency and page arguments. SD03, SD04 and SD05 use the same calls |
+| L3 | CD01 no longer repeats four associations as ActivityLog attributes |
+| L4 | C4 levels 2 and 3 name their technologies |
+| L5 | SD07 source and export match |
+| L6 | AD03 review flow leaves the decision apart from the incoming arrow |
+| L7 | FR-17, UC14 and SD07 report downtime and repair costs separately by source, as the v0.8.0 scope already stated |
+| L8 | Stale statuses and the assignee column dependency corrected |
+
+## Batch 4 implementation
+
+The [student brief](../prompts/v0.4.0-batch-4-activity-log-reopening.md) defines this scope. [Verification](testing.md#batch-4-activity-log-and-reopening) and [traceability](traceability_matrix.md#batch-4-implementation) hold the evidence. The student gave technical approval on 30 December 2026. [Manual acceptance](testing.md#batch-4-student-manual-testing) is deferred.
+
+| Task | Implemented |
+|---|---|
+| B4.1 ActivityLog · FE-003, D12, D13 | Append-only first stage with one typed target per event. No work order columns. Bootstrap writes no event. |
+| B4.2 Event coverage | All 13 available event types. The change and its events commit in one transaction. |
+| B4.3 Migration | One transactional step moves each decision, compares every value, then removes the three old columns. |
+| B4.4 Reopening · FE-002 | Supervisor only, with a reason and confirmation. Starts a new Pending cycle and keeps earlier decisions. |
+| B4.5 Decision history · D05 | Shown in request details to supervisors and the owner. Durations are calculated, never stored. |
+| B4.6 Activity log page | Administrators only, with filters and bounded pages. Uses the current interface style. |
+| Unchanged updates | Saving a user, facility or equipment record with the same normalized data succeeds without a write, version change or event. The student requested this [correction](../prompts/v0.4.0-batch-4-unchanged-updates.md) after approval. |
+
+The approved event list has no submission, login or logout event, so none is recorded. The request row is the evidence of a submission.
+
+## Approved decisions for later releases
+
+The student approved D15 and D16 on 30 December 2026. Neither is implemented.
+
+| Decision | Rule | Delivery |
+|---|---|---|
+| D15 | Administrators manage spare part inventory and prices. Supervisors may view spare parts and costs. Technicians working on an assigned InProgress order see part details and available quantities without prices. Approved maintenance history access and parts usage stay unchanged. Enforce these limits in the backend. | v0.7.0 |
+| D16 | The sensor setup command can run repeatedly. It skips a sensor type already registered for the same equipment and preserves existing sensors and readings. One equipment record may have several approved sensor types. | v0.9.0 |
+
+## Mandatory gates for v0.5.0
+
+- Reopening must refuse a request with a linked work order, inside the same write transaction.
+- Test order creation racing with reopening. Only one may succeed.
+- Rebuild ACTIVITY_LOG with the work order columns and compare every existing record on a populated copy.

@@ -33,6 +33,16 @@ public sealed class RejectRequest : ApproveRequest
     public required string Reason { get; init; }
 }
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class ReopenRequest : ApproveRequest
+{
+    [Required, RequestText]
+    public required string Reason { get; init; }
+
+    [AllowedValues(true)]
+    public required bool Confirmed { get; init; }
+}
+
 public sealed class RequestTextAttribute : ValidationAttribute
 {
     public override bool IsValid(object? value) => MaintenanceRequest.IsValidText(value as string);
@@ -42,6 +52,18 @@ public sealed record RequestSummary(int RequestId, string AssetTag, string Equip
     string TechnicianName, string Description, DateTime SubmittedAt, DateTime? RespondedAt, string Status,
     string? RejectionReason, int Version, int ReviewCycle);
 
+// ReviewedBy, RespondedAt and RejectionReason describe the decision of the current cycle.
 public sealed record RequestResponse(int RequestId, int EquipmentId, string AssetTag, string EquipmentName,
     string EquipmentStatus, int SubmittedBy, string TechnicianName, int? ReviewedBy, string Description,
-    DateTime SubmittedAt, DateTime? RespondedAt, string Status, string? RejectionReason, int Version, int ReviewCycle);
+    DateTime SubmittedAt, DateTime? RespondedAt, string Status, string? RejectionReason, int Version, int ReviewCycle,
+    DateTime? FirstRespondedAt)
+{
+    public double? FirstResponseSeconds => (FirstRespondedAt - SubmittedAt)?.TotalSeconds;
+}
+
+public sealed record RequestEvent(int ActivityId, string EventType, string ActorName, DateTime OccurredAt,
+    int ReviewCycle, string? Reason, DateTime? CycleStartedAt)
+{
+    // Only a decision completes a cycle, so a reopening has no duration.
+    public double? ResponseSeconds => (OccurredAt - CycleStartedAt)?.TotalSeconds;
+}

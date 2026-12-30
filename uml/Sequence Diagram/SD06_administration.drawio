@@ -74,8 +74,8 @@
             <mxPoint x="2037" y="877.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="guard11" parent="1" vertex="1" value="[deactivate or change role]" style="html=1;fontFamily=Arial;fontColor=#222222;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=14;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="63.0" y="882.0" width="261" height="24" as="geometry" />
+        <mxCell id="guard11" parent="1" vertex="1" value="[deactivate, change role or reset password]" style="html=1;fontFamily=Arial;fontColor=#222222;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=14;labelBackgroundColor=#ffffff;">
+          <mxGeometry x="63.0" y="882.0" width="400" height="24" as="geometry" />
         </mxCell>
         <mxCell id="divider18" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#343434;strokeWidth=1.25;startArrow=none;endArrow=none;endFill=1;dashed=1;dashPattern=6 4;" value="">
           <mxGeometry relative="1" as="geometry">
@@ -83,8 +83,8 @@
             <mxPoint x="2019" y="1403.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="guard18" parent="1" vertex="1" value="[stale, invalid, would strand work or last administrator]" style="html=1;fontFamily=Arial;fontColor=#222222;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=14;labelBackgroundColor=#ffffff;">
-          <mxGeometry x="81.0" y="1408.0" width="484" height="24" as="geometry" />
+        <mxCell id="guard18" parent="1" vertex="1" value="[stale, invalid, own password reset, would strand work or last administrator]" style="html=1;fontFamily=Arial;fontColor=#222222;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=14;labelBackgroundColor=#ffffff;">
+          <mxGeometry x="81.0" y="1408.0" width="560" height="24" as="geometry" />
         </mxCell>
         <mxCell id="fragment14" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#222222;fontSize=14;rounded=0;fillColor=none;strokeColor=#646464;strokeWidth=1.1;">
           <mxGeometry x="71" y="1086.0" width="1948" height="436.0" as="geometry" />
@@ -98,7 +98,7 @@
             <mxPoint x="2037" y="1557.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="guard21" parent="1" vertex="1" value="[new account or profile edit with unchanged role]" style="html=1;fontFamily=Arial;fontColor=#222222;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=14;labelBackgroundColor=#ffffff;">
+        <mxCell id="guard21" parent="1" vertex="1" value="[new account or edit without role or password change]" style="html=1;fontFamily=Arial;fontColor=#222222;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=14;labelBackgroundColor=#ffffff;">
           <mxGeometry x="63.0" y="1562.0" width="495" height="24" as="geometry" />
         </mxCell>
         <mxCell id="fragment2" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#222222;fontSize=14;rounded=0;fillColor=none;strokeColor=#646464;strokeWidth=1.1;">
@@ -260,7 +260,7 @@
             <mxPoint x="1038.0" y="1002.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="message12" parent="msg12" vertex="1" value="deactivateUser(userId, version)&lt;br&gt;or saveUser(userId, profile, role, version)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
+        <mxCell id="message12" parent="msg12" vertex="1" value="deactivateUser(userId, version)&lt;br&gt;or saveUser(userId, profile, role, password?, version)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-25.0" as="offset" />
           </mxGeometry>
@@ -271,7 +271,7 @@
             <mxPoint x="1428.0" y="1074.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="message13" parent="msg13" vertex="1" value="Check D10 profile, version, last administrator&lt;br&gt;and open assignments under the writer" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
+        <mxCell id="message13" parent="msg13" vertex="1" value="Check D10 profile, version, own password reset,&lt;br&gt;last administrator and open assignments" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-25.0" as="offset" />
           </mxGeometry>
@@ -326,7 +326,7 @@
             <mxPoint x="1038.0" y="1664.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="message22" parent="msg22" vertex="1" value="saveUser(userId?, profile, role, version?)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
+        <mxCell id="message22" parent="msg22" vertex="1" value="saveUser(userId?, profile, role, password?, version?)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-15.5" as="offset" />
           </mxGeometry>
@@ -337,7 +337,7 @@
             <mxPoint x="1428.0" y="1736.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="message23" parent="msg23" vertex="1" value="Validate D10 fields and normalized EmployeeId&lt;br&gt;Commit account and event together" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
+        <mxCell id="message23" parent="msg23" vertex="1" value="Validate D10 profile fields&lt;br&gt;Commit account and event together" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-25.0" as="offset" />
           </mxGeometry>

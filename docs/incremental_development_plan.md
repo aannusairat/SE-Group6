@@ -321,6 +321,8 @@ PR #5 merged v0.4.0 at `0bb1382` with submission, ownership and one-time review.
 
 Follow [Batches 1–5](enhancement_checklist.md) in dependency order. Review the design before executable work. Complete the design system and existing-module redesign before Work Orders. Deliver integrated history in v0.8.0 and reserve optional animation for v1.0.0. No new release tag is assigned here.
 
+Apply migrations in the [approved order](data_model.md#staged-schema-delivery) (D12, D14). Batch 4 created ACTIVITY_LOG without its work order columns or reassignment event. Keep one migration owner at a time because parallel branches conflict in the EF snapshot. Release Batches 3 and 4 together so that sensitive changes are recorded. Batch 4 has technical approval and its manual acceptance is deferred. Batch 5 has not started.
+
 ### Increment 5 — Work Order Management
 
 **Design checkpoint: v0.5.0-design**
@@ -353,6 +355,10 @@ Follow [Batches 1–5](enhancement_checklist.md) in dependency order. Review the
 
 **Scope:**
 
+- Create the preventive schedule, work order and maintenance record tables. The schedule table has no functions until v0.6.0.
+- Add the work order columns and reassignment event to ACTIVITY_LOG and preserve every existing record.
+- Refuse to reopen a request that has a linked work order, and test this against concurrent order creation. This is a [mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050).
+- Provide supervisors with a list of active technicians showing ID and name only.
 - Create work orders for approved requests.
 - Assign work orders to registered technicians.
 - Set work order priorities.
@@ -403,7 +409,7 @@ Apply the same actual shutdown interval and zero-downtime rules to preventive or
 
 **Scope:**
 
-- Create preventive maintenance schedules.
+- Create preventive maintenance schedules in the table added by v0.5.0.
 - Store maintenance frequency.
 - Calculate or maintain the next scheduled date.
 - Display upcoming and overdue activities.
@@ -446,7 +452,7 @@ Apply the same actual shutdown interval and zero-downtime rules to preventive or
 
 **Scope:**
 
-- Register and update spare parts.
+- Register, list and update spare parts. Supervisors may view parts and costs. Limit technicians to details and available quantities, without prices, while they work on their own InProgress order (D15).
 - Record spare parts and their quantities used during maintenance.
 - Calculate total cost from historical usage prices and additional repair cost. Deduct stock atomically with completion.
 
@@ -541,6 +547,7 @@ Apply the same actual shutdown interval and zero-downtime rules to preventive or
 
 **Scope:**
 
+- Provide a one-time setup command that registers simulated sensors for existing equipment. A repeated run skips a type already registered for the same equipment and keeps existing sensors and readings (D16). No sensor administration screen is planned.
 - Generate simulated sensor readings internally in the backend.
 - Compare readings against predefined thresholds.
 - Generate alerts when thresholds are exceeded, including the affected equipment and sensor reading.

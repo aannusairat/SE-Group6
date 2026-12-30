@@ -8,6 +8,7 @@ interface AuthState {
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
   refresh: () => Promise<void>
+  passwordChanged: () => void
   request: typeof api
 }
 
@@ -61,6 +62,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refresh()
   }
 
+  function passwordChanged() {
+    setUser(null)
+    setNotice('Password changed. Sign in again with your new password.')
+  }
+
   async function signOut() {
     await request<void>('auth/logout', 'POST')
     setUser(null)
@@ -72,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <Notice message={error} />
     <button className="btn btn-primary" onClick={() => refresh(false)}>Retry</button>
   </main>
-  return <AuthContext.Provider value={{ user, notice, signIn, signOut, refresh, request }}>
+  return <AuthContext.Provider value={{ user, notice, signIn, signOut, refresh, request, passwordChanged }}>
     {children}
   </AuthContext.Provider>
 }

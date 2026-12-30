@@ -1,6 +1,6 @@
 # MMS Data Model
 
-The [ERD](../uml/ERD/erd_diagram.drawio) is derived from the [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio). It contains 13 tables. Services, enumerations and transient session state are not separate domain tables. Enum values are constrained during implementation.
+The [ERD](../uml/ERD/erd_diagram.drawio) is derived from the [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio). It contains 13 tables and shows the complete final design. The implemented database currently has five. See the [delivery stages](#staged-schema-delivery). Services, enumerations and transient session state are not separate domain tables. Enum values are constrained during implementation.
 
 ## Normalization
 - Each field stores one value (1NF). Used spare parts use a junction table with the composite key (work_order_id, spare_part_id); quantity and the historical unit price depend on that usage (2NF).
@@ -24,13 +24,13 @@ Existing keys and fields remain. Preserve unknown historical dates as NULL. New 
 
 | Record | Fields and validation |
 |---|---|
-| Facility | FacilityType (100), Description (2000), Address (300), ContactEmail (254, email syntax), ContactPhone (30, international text) are optional. Keep name, location and singleton ID 1. |
-| User | EmployeeId (50, optional, unique after trim and invariant uppercase, filtered index for non-null values), PhoneNumber (30), JobTitle and Specialization (100 each) are optional. CreatedAt is required on creation and nullable for legacy accounts. LastLoginAt is nullable until successful authentication. Only Role governs permissions. |
+| Facility | Description (2000), ContactEmail (254, email syntax), ContactPhone (30, international text) are optional. Keep name, location and singleton ID 1. Location carries the place or address text. |
+| User | PhoneNumber (30) and Specialization (100) are optional. UserId and the unique email identify an account. CreatedAt is required on creation and nullable for legacy accounts. LastLoginAt is nullable until successful authentication. Only Role governs permissions. Specialization is informational. |
 | Equipment | Category (100) and Location (200) are required on registration. Legacy NULL values remain valid on unrelated edits. Manufacturer, Model and SerialNumber (100 each) and InstallationDate are optional. RegisteredAt is required on creation and nullable for legacy rows. SerialNumber has no uniqueness requirement. |
 
-Facility.Name, User.FullName and Equipment.Name expand from 100 to 150. Facility.Location remains 200. FacilityType remains 100, email 254 and descriptions 2000. Preserve the existing tag and password constraints. B2 handles visibility and trimming. B3 must align HTML, DTOs, domain validation, EF lengths and SQLite name checks in the same release. Preserve existing valid values and identifiers without truncation. Test upgrades and boundaries at 100, 101, 150 and 151.
+Facility.Name, User.FullName and Equipment.Name expand from 100 to 150. Facility.Location remains 200. Email remains 254 and descriptions 2000. Preserve the existing tag and password constraints. B2 handles visibility and trimming. B3 must align HTML, DTOs, domain validation, EF lengths and SQLite name checks in the same release. Preserve existing valid values and identifiers without truncation. Test upgrades and boundaries at 100, 101, 150 and 151.
 
-For EmployeeId, trim, normalize to Unicode NFC, apply invariant uppercase and normalize to NFC again. Validate the resulting key at 50 units and store it with a filtered unique binary index for non-null values. Use the same key for lookup and writes. Reject collisions with 409. SQLite NOCASE alone covers ASCII only.
+The student approved four removals on 30 December 2026 in the [Batch 3 corrections](../prompts/v0.4.0-batch-3-corrections-closure.md): User.EmployeeId, User.JobTitle, Facility.FacilityType and Facility.Address. They duplicated existing identity, role and location data. No replacement fields or lookup tables were added.
 
 ## Tags, submissions and concurrency
 
@@ -42,7 +42,7 @@ Use positive integer version fields on Facility, User, Equipment, MaintenanceReq
 
 ## ActivityLog
 
-ACTIVITY_LOG is the thirteenth table. Each row records one committed event. All references use restricted foreign keys. Actor is always the authenticated user, including historical users who later become inactive. Target columns are nullable individually. Exactly one target is required and must match the event family.
+ACTIVITY_LOG is the thirteenth table. Each row records one committed event. All references use restricted foreign keys. Actor is always the authenticated user, including historical users who later become inactive. The table below is the final contract. B4 delivers it without the work order parts described in [staged delivery](#staged-schema-delivery). Target columns are nullable individually. Exactly one target is required and must match the event family.
 
 | Column | Type and constraint |
 |---|---|
@@ -55,7 +55,7 @@ ACTIVITY_LOG is the thirteenth table. Each row records one committed event. All 
 | reason | Nullable text, required only for rejection, reopening and reassignment, visible trimmed text up to 2000 UTF-16 units |
 | previous_assignee_id, new_assignee_id | Nullable INTEGER FKs to USERS, both required and distinct only for reassignment |
 
-Account events are UserCreated, UserUpdated, RoleChanged, UserDeactivated, UserReactivated, PasswordReset and PasswordChanged. FacilityUpdated targets Facility. EquipmentRegistered and EquipmentUpdated target Equipment. RequestApproved, RequestRejected and RequestReopened target MaintenanceRequest. WorkOrderReassigned targets WorkOrder from v0.5.0. Record distinct actions once each. Store no payload snapshots, credentials or tokens.
+Account events are UserCreated, UserUpdated, RoleChanged, UserDeactivated, UserReactivated, PasswordReset and PasswordChanged. FacilityUpdated targets Facility. EquipmentRegistered and EquipmentUpdated target Equipment. RequestApproved, RequestRejected and RequestReopened target MaintenanceRequest. WorkOrderReassigned targets WorkOrder from v0.5.0. Record distinct actions once each. An update that changes nothing is not an action and records no event. A password reset always is. Store no payload snapshots, credentials or tokens.
 
 Index (occurred_at, activity_id), (actor_id, occurred_at), and each target FK with activity_id. Filtered unique indexes on (request_id, review_cycle) allow one approval or rejection combined per cycle and one reopening per new cycle. Order events by activity_id for equal timestamps. Appending is the only application write. Retain records for system lifetime.
 
@@ -63,7 +63,7 @@ Index (occurred_at, activity_id), (actor_id, occurred_at), and each target FK wi
 
 D07 uses the WorkOrder version and the same SQLite writer as account changes. Validate the supervisor, confirmation, visible reason, expected version, open status and different active technician. Update only the assignment and version and append WorkOrderReassigned with both identities, actor, UTC time and reason. Preserve original start, current status and maintenance data. Recheck the current assignee on every progress command. Reject deactivation or role changes that leave an Assigned or InProgress order without an eligible technician.
 
-D08 applies to both sources. Record actual shutdown endpoints in UTC on the completion record, both absent for zero or both present with end at or after start. Compute the difference independently of work duration. Group by the immutable request or schedule source for reporting. Capture corrective downtime in v0.5.0, extend to preventive work in v0.6.0 and report separately in v0.8.0.
+D08 applies to both sources. Record actual shutdown endpoints in UTC on the completion record, both absent for zero or both present with end at or after start. Compute the difference independently of work duration. Group downtime and total cost by the immutable request or schedule source for reporting. Capture corrective downtime in v0.5.0, extend to preventive work in v0.6.0 and report separately in v0.8.0.
 
 ## Review cycles and migration
 
@@ -75,8 +75,44 @@ On an isolated upgrade, backfill one decision event per terminal legacy request 
 
 ## Batch 2 physical migration
 
-[AddReliabilityControls](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs) adds positive `version` columns to FACILITY, USERS, EQUIPMENT and MAINTENANCE_REQUEST. Existing and new records start at 1. Requests also start at `review_cycle` 1. The nullable `submission_id` stores UUIDs as SQLite text. The unique filtered index applies to `(submitted_by, submission_id)` where the identifier is present. Existing submissions retain NULL. The current four-table database retains the original decision fields for the later B4 history migration.
+[AddReliabilityControls](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs) adds positive `version` columns to FACILITY, USERS, EQUIPMENT and MAINTENANCE_REQUEST. Existing and new records start at 1. Requests also start at `review_cycle` 1. The nullable `submission_id` stores UUIDs as SQLite text. The unique filtered index applies to `(submitted_by, submission_id)` where the identifier is present. Existing submissions retain NULL. AddActivityLog later moved the original decision fields into ACTIVITY_LOG.
 
-SQLite adds the columns with inline checks and creates the index in the migration transaction. This avoids rebuilding referenced tables. The [EF mapping](../src/backend/Data/MmsDbContext.cs) treats versions, review cycle and request status as concurrency tokens. A normal edit, deactivation or decision advances the version once. A credential rehash also advances the account version. Identical submission replay returns the original ID without changing the version.
+SQLite adds the columns with inline checks and creates the index in the migration transaction. This avoids rebuilding referenced tables. The [EF mapping](../src/backend/Data/MmsDbContext.cs) treats versions, review cycle and request status as concurrency tokens. A changed edit, deactivation or decision advances the version once. A user, facility or equipment edit with the same normalized values keeps the version and writes nothing. A credential rehash also advances the account version. Identical submission replay returns the original ID without changing the version.
 
 Back up the target database before applying the migration with the [local setup](../README.md#43-run-mms-locally). Downgrading removes the version, cycle and submission fields, including retry identifiers. The [verification](testing.md#batch-2-reliability-and-security) used isolated SQLite files.
+
+## Staged schema delivery
+
+The ERD and CD01 describe the finished system. Each release creates only the tables it needs (D12, D14). SQLite rejects a write to a table whose foreign key names a missing table, even when the value is NULL. A reference therefore waits until its parent table exists. Do not add placeholder tables, omit a foreign key or disable foreign key enforcement in the application to work around this.
+
+| Release | Tables added | State |
+|---|---|---|
+| v0.1.0 to v0.4.0 and Batch 3 | FACILITY, USERS, EQUIPMENT, MAINTENANCE_REQUEST | Implemented |
+| B4 | ACTIVITY_LOG, first stage | Implemented |
+| v0.5.0 | PREVENTIVE_SCHEDULE, WORK_ORDER, MAINTENANCE_RECORD. Completes ACTIVITY_LOG | Planned |
+| v0.6.0 | None. Adds schedule functions to the existing table | Planned |
+| v0.7.0 | SPARE_PART, WORK_ORDER_SPARE_PART | Planned |
+| v0.9.0 | SENSOR, SENSOR_READING, ALERT | Planned |
+
+**ACTIVITY_LOG in B4.** Omit `work_order_id`, `previous_assignee_id`, `new_assignee_id` and the WorkOrderReassigned event. Only `work_order_id` depends on WORK_ORDER. The assignee columns reference USERS and wait because only reassignment uses them. Require exactly one of the four available targets, matching the event family.
+
+**ACTIVITY_LOG in v0.5.0.** Create PREVENTIVE_SCHEDULE before WORK_ORDER, then complete the log. SQLite cannot alter a CHECK constraint, so rebuild the table to extend the event list, target rule and assignee rules. Copy every row with its original key, actor, time, event, target, cycle and reason. Set the three new columns to NULL. Recreate the indexes and restricted foreign keys. Before release, test the upgrade on a populated copy and compare row counts and values. Run foreign key and integrity checks and confirm that the application still only appends. No other table references ACTIVITY_LOG.
+
+**Bootstrap (D13).** The command that creates the first Administrator writes no event. `USERS.created_at` is its evidence. Never insert an invented actor or event. Every later operation in the event list is recorded.
+
+**Sensors (D14).** The v0.9.0 setup command registers simulated sensors for existing equipment from a version-controlled configuration. It runs in one transaction. It skips a sensor type already registered on that equipment, so a second run adds nothing and leaves existing sensors, thresholds and readings unchanged. Different approved sensor types can share one equipment record (D16). It needs no extra entity and no administration screen.
+
+## Batch 4 physical migration
+
+[AddActivityLog](../src/backend/Data/Migrations/20261230113211_AddActivityLog.cs) runs in one transaction with foreign keys enabled. An error or interruption leaves the previous schema and data in place.
+
+1. Check every request. Stop with `CK_LegacyDecisions` if a decision has a missing or unknown reviewer, an invalid or early timestamp, a missing reason or a cycle other than 1.
+2. Copy the requests into a new table and add one event per approved or rejected request.
+3. Compare every migrated decision with its original while the old columns still exist. Stop with `CK_MigratedDecisions` on any difference.
+4. Remove the old table with `reviewed_by`, `responded_at` and `rejection_reason`. Keep IDs, versions, submission keys and the ID sequence.
+
+Pending requests get no event. Nothing is invented for earlier account, facility or equipment changes.
+
+The downgrade restores the three columns only when the log contains nothing except cycle 1 decisions. Otherwise it stops with `CK_ActivityWouldBeLost`. Restore a backup in that case.
+
+SQLite checks the event type, the single matching target, the cycle and the presence of a reason. Filtered unique indexes allow one decision and one reopening per cycle. The application refuses to save a changed or deleted event. Someone with direct write access to the database file can still alter them.

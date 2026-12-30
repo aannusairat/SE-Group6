@@ -53,7 +53,7 @@
                     <mxGeometry height="24" width="200" x="45" y="949" as="geometry"/>
                 </mxCell>
                 <mxCell id="fragment3" parent="1" style="html=1;fontFamily=Arial;fontColor=#222222;fontSize=14;rounded=0;fillColor=none;strokeColor=#646464;strokeWidth=1.1;" value="" vertex="1">
-                    <mxGeometry height="761" width="1630" x="60" y="357" as="geometry"/>
+                    <mxGeometry height="761" width="1630" x="35" y="357" as="geometry"/>
                 </mxCell>
                 <mxCell id="guard3" parent="1" style="html=1;fontFamily=Arial;fontColor=#222222;text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=14;labelBackgroundColor=#ffffff;" value="[administrator or supervisor]" vertex="1">
                     <mxGeometry height="24" width="279" x="45" y="387" as="geometry"/>
@@ -181,7 +181,7 @@
                         <mxPoint x="1052" y="806" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="message9" connectable="0" parent="msg9" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#222222;labelBackgroundColor=#ffffff;fontSize=14;" value="Separate corrective and preventive&lt;br&gt;downtime totals" vertex="1">
+                <mxCell id="message9" connectable="0" parent="msg9" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#222222;labelBackgroundColor=#ffffff;fontSize=14;" value="Separate corrective and preventive&lt;br&gt;downtime and repair costs" vertex="1">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint x="108" y="-35" as="offset"/>
                     </mxGeometry>
@@ -192,7 +192,7 @@
                         <mxPoint x="662" y="878" as="targetPoint"/>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="message10" connectable="0" parent="msg10" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" value="First and cycle times, downtime by source&lt;br&gt;and repair costs" vertex="1">
+                <mxCell id="message10" connectable="0" parent="msg10" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" value="First and cycle times, downtime&lt;br&gt;and repair costs by source" vertex="1">
                     <mxGeometry relative="1" as="geometry">
                         <mxPoint y="-25" as="offset"/>
                     </mxGeometry>

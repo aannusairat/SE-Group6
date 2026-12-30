@@ -25,6 +25,13 @@ public static class VisibleText
         return visible;
     }
 
+    public static string? Optional(string? text, int limit, bool multiline = false)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return null;
+        return IsValid(text, limit, multiline) ? text.Trim() : throw new ArgumentException("Invalid profile text.");
+    }
+
     public static string Require(string text, int limit) =>
         IsValid(text, limit) ? text.Trim() : throw new ArgumentException("Enter visible text.", nameof(text));
 }

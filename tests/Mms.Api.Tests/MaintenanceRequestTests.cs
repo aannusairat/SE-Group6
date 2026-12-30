@@ -27,8 +27,8 @@ public sealed class MaintenanceRequestTests : MmsApiTest
     private async Task RegisterEquipment()
     {
         await Login(admin);
-        var item = new { assetTag = "P-01", name = "Pump", status = "OutOfService" };
-        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "equipment", item)).StatusCode);
+        var item = new { name = "Pump", status = "OutOfService", category = "Pumps", location = "Amman" };
+        Assert.Equal(HttpStatusCode.OK, (await Write(admin, "equipment", item)).StatusCode);
     }
 
     private static async Task<RequestSummary[]> List(HttpClient client) =>
@@ -60,7 +60,7 @@ public sealed class MaintenanceRequestTests : MmsApiTest
         Assert.Null(item.ReviewedBy);
         Assert.Null(item.RejectionReason);
         Assert.Null(item.RespondedAt);
-        Assert.Equal("P-01", item.AssetTag);
+        Assert.Equal("EQP-000001", item.AssetTag);
         Assert.Equal("OutOfService", item.EquipmentStatus);
         Assert.Equal(item, await Detail(owner, item.RequestId));
         Assert.Empty(await List(other));
@@ -145,7 +145,7 @@ public sealed class MaintenanceRequestTests : MmsApiTest
             (await Write(supervisor, "requests/1/approve", new { status = "Rejected" })).StatusCode);
         Assert.Equal(HttpStatusCode.MethodNotAllowed, (await Write(technician, "requests/1", Submission, HttpMethod.Put)).StatusCode);
         Assert.Equal(HttpStatusCode.MethodNotAllowed, (await technician.DeleteAsync("/api/requests/1")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await Write(supervisor, "requests/1/reopen")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Write(supervisor, "requests/1/reopen", new { })).StatusCode);
         Assert.Equal("Pending", (await Detail(technician, 1)).Status);
     }
 
@@ -171,9 +171,7 @@ public sealed class MaintenanceRequestTests : MmsApiTest
         foreach (var repeat in new[] { "approve", "reject" })
             Assert.Equal(HttpStatusCode.Conflict, (await Decide(supervisor, 1, repeat)).StatusCode);
         Assert.Equal(item, await Detail(supervisor, 1));
-        await using var scope = host.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<MmsDbContext>();
-        Assert.Equal(TimeSpan.FromMinutes(12), (await db.MaintenanceRequests.SingleAsync()).ResponseTime);
+        Assert.Equal(TimeSpan.FromMinutes(12).TotalSeconds, item.FirstResponseSeconds);
         Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, $"users/{reviewer.UserId}/deactivate", new { expectedVersion = 1 })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await supervisor.GetAsync("/api/requests")).StatusCode);
         Assert.Equal(item, await Detail(technician, 1));
@@ -282,10 +280,6 @@ public sealed class MaintenanceRequestTests : MmsApiTest
             "UPDATE MAINTENANCE_REQUEST SET review_cycle = 0",
             "UPDATE FACILITY SET version = 0", "UPDATE USERS SET version = 0", "UPDATE EQUIPMENT SET version = 0",
             "UPDATE MAINTENANCE_REQUEST SET status = 'Closed'",
-            "UPDATE MAINTENANCE_REQUEST SET status = 'Approved'",
-            "UPDATE MAINTENANCE_REQUEST SET status = 'Rejected', reviewed_by = 1, responded_at = submitted_at",
-            "UPDATE MAINTENANCE_REQUEST SET status = 'Approved', reviewed_by = 1, responded_at = '2000-01-01'",
-            "UPDATE MAINTENANCE_REQUEST SET rejection_reason = 'Pending'",
             "UPDATE MAINTENANCE_REQUEST SET description = ' '",
             "UPDATE MAINTENANCE_REQUEST SET equipment_id = 999",
             "UPDATE MAINTENANCE_REQUEST SET submitted_by = 999",
@@ -295,7 +289,7 @@ public sealed class MaintenanceRequestTests : MmsApiTest
             var error = await Assert.ThrowsAsync<SqliteException>(() => db.Database.ExecuteSqlRawAsync(sql));
             Assert.Equal(19, error.SqliteErrorCode);
         }
-        Assert.All(await db.MaintenanceRequests.ToListAsync(), r => Assert.Null(r.ResponseTime));
+        Assert.Empty(await db.ActivityLogs.ToListAsync());
     }
 
     [Fact]

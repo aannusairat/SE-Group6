@@ -28,8 +28,11 @@ public sealed class EquipmentController(AdministrationService administration) : 
 
     [HttpPost]
     [Authorize(Roles = nameof(UserRole.Administrator))]
-    public async Task<IActionResult> Register(RegisterEquipmentRequest request, CancellationToken cancellationToken) =>
-        Result(await administration.RegisterEquipmentAsync(User, request.AssetTag, request.Changes(), cancellationToken));
+    public async Task<IActionResult> Register(RegisterEquipmentRequest request, CancellationToken cancellationToken)
+    {
+        var result = await administration.RegisterEquipmentAsync(User, request.Changes(), cancellationToken);
+        return result.Item is { } item ? Ok(EquipmentResponse.From(item)) : Result(result.Result);
+    }
 
     [HttpPut("{id:int:min(1)}")]
     [Authorize(Roles = nameof(UserRole.Administrator))]
@@ -43,7 +46,9 @@ public sealed class EquipmentController(AdministrationService administration) : 
         AssetResult.Unauthorized => Unauthorized(),
         AssetResult.Stale => Problem(statusCode: 409, title: "The record changed. Refresh before retrying.",
             type: "urn:mms:stale-version"),
-        AssetResult.DuplicateTag => Problem(statusCode: 409, title: "Asset tag already in use.", type: "urn:mms:duplicate-tag"),
+        AssetResult.InvalidProfile => Problem(statusCode: 400, title: "Category and location cannot be cleared."),
+        AssetResult.TagExhausted => Problem(statusCode: 409, title: "No further asset tags are available.",
+            type: "urn:mms:tag-exhausted"),
         _ => throw new InvalidOperationException()
     };
 }

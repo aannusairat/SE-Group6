@@ -9,9 +9,12 @@ public sealed class LoginAttempts(TimeProvider clock)
     private readonly Dictionary<string, Counter> attempts = new(StringComparer.Ordinal);
     private readonly Queue<string> expirationOrder = new();
 
-    public bool Allow(string email)
+    public bool Allow(string email) => AllowKey(User.NormalizeEmail(email));
+
+    public bool AllowPasswordChange(int userId) => AllowKey("change:" + userId);
+
+    private bool AllowKey(string key)
     {
-        var key = User.NormalizeEmail(email);
         lock (gate)
         {
             var now = clock.GetTimestamp();

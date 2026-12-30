@@ -18,6 +18,17 @@ interface MaintenanceRequest {
   submittedAt: string
   respondedAt: string | null
   rejectionReason: string | null
+  firstResponseSeconds?: number | null
+}
+
+interface DecisionEvent {
+  activityId: number
+  eventType: 'RequestApproved' | 'RequestRejected' | 'RequestReopened'
+  actorName: string
+  occurredAt: string
+  reviewCycle: number
+  reason: string | null
+  responseSeconds: number | null
 }
 
 function requestText(value: FormDataEntryValue | null) {
@@ -28,8 +39,24 @@ function Timestamp({ value }: { value: string }) {
   return <time dateTime={value}>{new Date(value).toLocaleString()}</time>
 }
 
-type Decision = { item: MaintenanceRequest; action: 'approve' | 'reject' }
-type Refresh = { id: number; outcome: 'saved' | 'conflict' | 'unknown' }
+function duration(seconds: number) {
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 1) return 'Less than 1 min'
+  const parts = [[Math.floor(minutes / 1440), 'd'], [Math.floor(minutes / 60) % 24, 'h'], [minutes % 60, 'min']]
+  return parts.filter(([value]) => value).map(([value, unit]) => value + ' ' + unit).join(' ')
+}
+
+const actions = {
+  approve: { label: 'Approve', button: 'btn btn-success', saved: 'Request approved.', reason: '',
+    note: 'The technician will see this decision.' },
+  reject: { label: 'Reject', button: 'btn btn-danger', saved: 'Request rejected.', reason: 'Rejection reason',
+    note: 'The technician will see this decision and the reason.' },
+  reopen: { label: 'Reopen', button: 'btn btn-primary', saved: 'Request reopened for review.', reason: 'Reopening reason',
+    note: 'The request returns to Pending for a new review. Its content and earlier decisions stay unchanged.' },
+}
+
+type Decision = { item: MaintenanceRequest; action: keyof typeof actions; reason?: string; error?: string }
+type Refresh = { decision: Decision; outcome: 'saved' | 'conflict' | 'unknown' }
 
 function RequestBadge({ status }: { status: MaintenanceRequest['status'] }) {
   const colors = { Pending: 'text-bg-warning', Approved: 'text-bg-success', Rejected: 'text-bg-danger' }
@@ -42,10 +69,9 @@ function DecisionDialog({ decision, cancel, confirm }: {
   confirm: (reason: string) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(decision.error ?? '')
   const { item, action } = decision
-  const rejecting = action === 'reject'
-  const label = rejecting ? 'Reject' : 'Approve'
+  const { label, button, note, reason: reasonLabel } = actions[action]
 
   useEffect(() => {
     const element = dialog.current!
@@ -56,12 +82,12 @@ function DecisionDialog({ decision, cancel, confirm }: {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const reason = requestText(new FormData(event.currentTarget).get('reason'))
-    if (rejecting && !reason) {
-      setError('Enter a reason for rejection.')
+    if (reasonLabel && !reason) {
+      setError('Enter a visible reason.')
       return
     }
     if (reason.length > 2000) {
-      setError('Use at most 2,000 UTF-16 code units for the rejection reason after trimming.')
+      setError('Use at most 2,000 UTF-16 code units for the reason after trimming.')
       return
     }
     dialog.current?.close()
@@ -73,20 +99,40 @@ function DecisionDialog({ decision, cancel, confirm }: {
     <form onSubmit={submit}>
       <h2 className="h4" id="decision-title">{label} request #{item.requestId}?</h2>
       <p>{item.equipmentName} · {item.assetTag}</p>
-      <p id="decision-warning">This decision cannot be undone.</p>
+      <p id="decision-warning">{note}</p>
       <Notice message={error} />
-      {rejecting && <>
-        <label htmlFor="reason" className="form-label">Rejection reason</label>
+      {reasonLabel && <>
+        <label htmlFor="reason" className="form-label">{reasonLabel}</label>
         <textarea id="reason" name="reason" className="form-control mb-3" required
+          defaultValue={decision.reason}
           aria-invalid={!!error} aria-describedby="reason-hint" onChange={() => setError('')} />
         <p id="reason-hint" className="form-text">Up to 2,000 UTF-16 code units after trimming.</p>
       </>}
       <div className="d-flex flex-wrap gap-2">
-        <button type="button" className="btn btn-outline-secondary" onClick={() => dialog.current?.close()}>Cancel</button>
-        <button type="submit" className={rejecting ? 'btn btn-danger' : 'btn btn-success'}>{label}</button>
+        <button type="button" className="btn btn-outline-secondary"
+          onClick={() => { dialog.current?.close(); cancel() }}>Cancel</button>
+        <button type="submit" className={button}>{label}</button>
       </div>
     </form>
   </dialog>
+}
+
+function DecisionHistory({ requestId }: { requestId: number }) {
+  const page = usePage<DecisionEvent>('requests/' + requestId + '/history')
+  const labels = { RequestApproved: 'Approved', RequestRejected: 'Rejected', RequestReopened: 'Reopened' }
+  return <section className="mt-4" aria-labelledby="history-title">
+    <h2 className="h5" id="history-title">Decision history</h2>
+    {!page.items ? <PageLoading error={page.error} retry={page.load} label="decision history" /> :
+      !page.items.length ? <p>No decisions yet.</p> : <ol className="list-group">
+        {page.items.map(entry => <li key={entry.activityId} className="list-group-item">
+          <strong>{labels[entry.eventType]}</strong> · Review cycle {entry.reviewCycle}
+          <div>By {entry.actorName} · <Timestamp value={entry.occurredAt} /></div>
+          {entry.reason && <div style={{ whiteSpace: 'pre-wrap' }}>Reason: {entry.reason}</div>}
+          {entry.responseSeconds !== null && <div>Response time: {duration(entry.responseSeconds)}</div>}
+        </li>)}
+      </ol>}
+    <PageButtons {...page} />
+  </section>
 }
 
 function RequestDetails({ item, review, open }: {
@@ -104,6 +150,7 @@ function RequestDetails({ item, review, open }: {
       {item.respondedAt && <><dt>Responded</dt><dd><Timestamp value={item.respondedAt} /></dd></>}
       {item.rejectionReason && <><dt>Rejection reason</dt>
         <dd style={{ whiteSpace: 'pre-wrap' }}>{item.rejectionReason}</dd></>}
+      {!open && <><dt>First response</dt><dd>{item.firstResponseSeconds == null ? 'Awaiting first response' : duration(item.firstResponseSeconds)}</dd></>}
     </dl>
     <div className="d-flex flex-wrap gap-2">
       {open && <button className="btn btn-outline-secondary" aria-label={'Details for request ' + item.requestId}
@@ -114,6 +161,8 @@ function RequestDetails({ item, review, open }: {
         <button className="btn btn-danger" aria-label={'Reject request ' + item.requestId}
           onClick={() => review({ item, action: 'reject' })}>Reject</button>
       </>}
+      {review && !open && item.status !== 'Pending' && <button className="btn btn-primary"
+        aria-label={'Reopen request ' + item.requestId} onClick={() => review({ item, action: 'reopen' })}>Reopen</button>}
     </div>
   </>
 }
@@ -296,37 +345,46 @@ export function Requests({ technician }: { technician: boolean }) {
     let outcome: Refresh['outcome'] = 'saved'
     try {
       const expected = { expectedVersion: item.version, expectedCycle: item.reviewCycle }
-      await request<void>(path + '/' + action, 'POST', action === 'reject' ? { ...expected, reason } : expected)
-      setMessage(action === 'approve' ? 'Request approved.' : 'Request rejected.')
+      const body = action === 'approve' ? expected : action === 'reject' ? { ...expected, reason }
+        : { ...expected, reason, confirmed: true }
+      await request<void>(path + '/' + action, 'POST', body)
+      setMessage(actions[action].saved)
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
+      if (error instanceof ApiError && error.status === 409 && error.type !== 'urn:mms:server-clock') {
         outcome = 'conflict'
-        setError('The request changed. Check the latest saved decision.')
+        setError('The request changed. Check the latest saved status and decision history.')
       } else if (error instanceof ApiError && error.status < 500 && error.status !== 408) {
-        setError(errorMessage(error))
+        // Return a correctable refusal to the dialog with the typed reason.
+        if ([400, 409, 429].includes(error.status)) setDecision({ item, action, reason, error: errorMessage(error) })
+        else setError(errorMessage(error))
         setBusy(false)
         return
       } else {
         outcome = 'unknown'
-        setError('Decision outcome unconfirmed.')
+        setError('Outcome unconfirmed.')
       }
     }
-    await refreshDecision({ id: item.requestId, outcome })
+    await refreshDecision({ decision: { item, action, reason }, outcome })
   }
 
   async function refreshDecision(refresh: Refresh) {
     setBusy(true)
     setRefreshRequired(refresh)
     setRefreshError('')
+    const { decision } = refresh
+    const id = decision.item.requestId
     try {
-      const updated = await request<MaintenanceRequest>('requests/' + refresh.id)
+      const updated = await request<MaintenanceRequest>('requests/' + id)
       if (selected) setSelected(updated)
-      else document.getElementById('request-' + refresh.id)?.focus()
+      else document.getElementById('request-' + id)?.focus()
       page.replace(item => item.requestId === updated.requestId, updated)
       setRefreshRequired(undefined)
       if (refresh.outcome === 'unknown') {
         setError('')
-        setMessage('Latest saved status: ' + updated.status + '.')
+        // An unchanged version proves that no action was saved when this read ran.
+        if (updated.version === decision.item.version) setDecision({ ...decision, item: updated,
+          error: 'This action was not saved. The request is still ' + updated.status + '. Try again or cancel.' })
+        else setMessage('Latest saved status: ' + updated.status + '. Check the decision history to see who made the change.')
       }
     } catch (error) {
       setRefreshError('Refresh failed. Check the saved decision before continuing. ' + errorMessage(error))
@@ -342,13 +400,15 @@ export function Requests({ technician }: { technician: boolean }) {
     <Notice message={refreshError} />
     <Notice message={message} success />
     {busy && <p role="status">Working…</p>}
-    {decision && <DecisionDialog decision={decision} cancel={() => setDecision(undefined)} confirm={review} />}
+    {decision && <DecisionDialog decision={decision} confirm={review}
+      cancel={() => setDecision(current => current === decision ? undefined : current)} />}
     {refreshRequired && !busy && <button autoFocus className="btn btn-primary mb-3"
       onClick={() => refreshDecision(refreshRequired)}>Retry refresh</button>}
     {creating || selected ? <section className="editor border rounded-3 p-4">
       <fieldset disabled={busy || !!refreshRequired}>
         {creating ? <SubmissionForm submitted={submitted} back={back} /> : selected && <>
           <RequestDetails item={selected} review={technician ? undefined : setDecision} />
+          <DecisionHistory key={selected.requestId + '-' + selected.version} requestId={selected.requestId} />
           <button className="btn btn-outline-secondary mt-3" onClick={back}>Back to requests</button>
         </>}
       </fieldset>

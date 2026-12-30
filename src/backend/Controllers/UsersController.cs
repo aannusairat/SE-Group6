@@ -40,8 +40,12 @@ public sealed class UsersController(AdministrationService administration) : Cont
         Result(await administration.SaveAsync(User, id, request.ExpectedVersion, request.Changes(), cancellationToken));
 
     [HttpPost("{id:int:min(1)}/deactivate")]
-    public async Task<IActionResult> Deactivate(int id, DeactivateRequest request, CancellationToken cancellationToken) =>
+    public async Task<IActionResult> Deactivate(int id, AccountStateRequest request, CancellationToken cancellationToken) =>
         Result(await administration.SaveAsync(User, id, request.ExpectedVersion, null, cancellationToken));
+
+    [HttpPost("{id:int:min(1)}/reactivate")]
+    public async Task<IActionResult> Reactivate(int id, AccountStateRequest request, CancellationToken cancellationToken) =>
+        Result(await administration.SaveAsync(User, id, request.ExpectedVersion, null, cancellationToken, reactivate: true));
 
     private IActionResult Result(AccountResult result) => result switch
     {
@@ -50,6 +54,10 @@ public sealed class UsersController(AdministrationService administration) : Cont
         AccountResult.Unauthorized => Unauthorized(),
         AccountResult.Stale => Problem(statusCode: 409, title: "The record changed. Refresh before retrying.",
             type: "urn:mms:stale-version"),
+        AccountResult.InvalidState => Problem(statusCode: 409, title: "The account already has this status.",
+            type: "urn:mms:account-state"),
+        AccountResult.OwnPassword => Problem(statusCode: 400, title: "Change your own password under My account.",
+            type: "urn:mms:own-password"),
         AccountResult.DuplicateEmail => Problem(statusCode: 409, title: "Email already in use."),
         AccountResult.LastAdministrator => Problem(statusCode: 409, title: "Keep at least one active administrator.",
             type: "urn:mms:last-administrator"),

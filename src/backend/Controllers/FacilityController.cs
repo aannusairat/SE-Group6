@@ -16,20 +16,20 @@ public sealed class FacilityController(AdministrationService administration) : C
     public async Task<ActionResult<FacilityResponse>> Get(CancellationToken cancellationToken)
     {
         var facility = await administration.GetFacilityAsync(cancellationToken);
-        return facility is null ? NotFound() : Ok(new FacilityResponse(facility.FacilityId, facility.Name, facility.Location, facility.Version));
+        return facility is null ? NotFound() : Ok(FacilityResponse.From(facility));
     }
 
     [HttpPut]
     public async Task<IActionResult> Update(FacilityRequest request, CancellationToken cancellationToken)
     {
-        var result = await administration.UpdateFacilityAsync(User, request.Name, request.Location, request.ExpectedVersion, cancellationToken);
+        var result = await administration.UpdateFacilityAsync(User, request.Changes(), request.ExpectedVersion, cancellationToken);
         return result switch
         {
             AssetResult.Saved => NoContent(),
             AssetResult.Missing => NotFound(),
             AssetResult.Unauthorized => Unauthorized(),
-        AssetResult.Stale => Problem(statusCode: 409, title: "The record changed. Refresh before retrying.",
-            type: "urn:mms:stale-version"),
+            AssetResult.Stale => Problem(statusCode: 409, title: "The record changed. Refresh before retrying.",
+                type: "urn:mms:stale-version"),
             _ => throw new InvalidOperationException()
         };
     }

@@ -6,7 +6,7 @@ using Mms.Api.Dtos;
 
 namespace Mms.Api.Services;
 
-public enum RequestResult { Saved, Unauthorized, Missing, AlreadyReviewed, Stale, SubmissionConflict }
+public enum RequestResult { Saved, Unauthorized, Missing, AlreadyReviewed, AlreadyPending, Stale, ClockBehind, SubmissionConflict }
 
 public sealed record SubmissionResult(RequestResult Result, int? RequestId = null);
 
@@ -29,7 +29,9 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
         var rows = from request in requests
                    join equipment in db.Equipment on request.EquipmentId equals equipment.EquipmentId
                    join technician in db.Users on request.SubmittedBy equals technician.UserId
-                   select new { request, equipment, technician.FullName };
+                   from decision in Decisions().Where(d => d.RequestId == request.RequestId
+                       && d.ReviewCycle == request.ReviewCycle).DefaultIfEmpty()
+                   select new { request, equipment, technician.FullName, decision };
         if (page.Search?.Trim() is { Length: > 0 } search)
             rows = rows.Where(x => x.request.Description.Contains(search) || x.equipment.AssetTag.Contains(search)
                 || x.equipment.Name.Contains(search) || x.FullName.Contains(search));
@@ -37,7 +39,7 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
         var summaries = rows.OrderByDescending(x => x.request.RequestId)
             .Select(x => new RequestSummary(x.request.RequestId, x.equipment.AssetTag, x.equipment.Name,
                 x.equipment.Status.ToString(), x.FullName, x.request.Description, x.request.SubmittedAt,
-                x.request.RespondedAt, x.request.Status.ToString(), x.request.RejectionReason,
+                (DateTime?)x.decision!.OccurredAt, x.request.Status.ToString(), x.decision.Reason,
                 x.request.Version, x.request.ReviewCycle));
         return await page.ReadAsync(summaries, cancellationToken);
     }
@@ -52,12 +54,41 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
                       where request.RequestId == id
                       join equipment in db.Equipment on request.EquipmentId equals equipment.EquipmentId
                       join technician in db.Users on request.SubmittedBy equals technician.UserId
+                      from decision in Decisions().Where(d => d.RequestId == request.RequestId
+                          && d.ReviewCycle == request.ReviewCycle).DefaultIfEmpty()
+                      from first in Decisions().Where(d => d.RequestId == request.RequestId
+                          && d.ReviewCycle == 1).DefaultIfEmpty()
                       select new RequestResponse(request.RequestId, request.EquipmentId, equipment.AssetTag,
                           equipment.Name, equipment.Status.ToString(), request.SubmittedBy, technician.FullName,
-                          request.ReviewedBy, request.Description, request.SubmittedAt, request.RespondedAt,
-                          request.Status.ToString(), request.RejectionReason, request.Version, request.ReviewCycle);
+                          (int?)decision!.ActorId, request.Description, request.SubmittedAt, (DateTime?)decision.OccurredAt,
+                          request.Status.ToString(), decision.Reason, request.Version, request.ReviewCycle,
+                          (DateTime?)first!.OccurredAt);
         return await details.SingleOrDefaultAsync(cancellationToken);
     }
+
+    public async Task<PageResult<RequestEvent>?> DecisionHistoryAsync(ClaimsPrincipal actor, int id, PageQuery page,
+        CancellationToken cancellationToken)
+    {
+        var user = await auth.AuthorizeAsync(actor, cancellationToken);
+        if (user is null || !await VisibleTo(user).AnyAsync(r => r.RequestId == id, cancellationToken))
+            return null;
+
+        var history = from entry in db.ActivityLogs.AsNoTracking()
+                      where entry.RequestId == id
+                      join request in VisibleTo(user) on entry.RequestId equals request.RequestId
+                      join reviewer in db.Users on entry.ActorId equals reviewer.UserId
+                      from opening in db.ActivityLogs.Where(o => o.RequestId == id
+                          && o.ReviewCycle == entry.ReviewCycle && o.EventType == ActivityType.RequestReopened).DefaultIfEmpty()
+                      orderby entry.OccurredAt, entry.ActivityId
+                      select new RequestEvent(entry.ActivityId, entry.EventType.ToString(), reviewer.FullName,
+                          entry.OccurredAt, entry.ReviewCycle!.Value, entry.Reason,
+                          entry.EventType == ActivityType.RequestReopened ? null
+                              : entry.ReviewCycle == 1 ? request.SubmittedAt : (DateTime?)opening!.OccurredAt);
+        return await page.ReadAsync(history, cancellationToken);
+    }
+
+    private IQueryable<ActivityLog> Decisions() => db.ActivityLogs.Where(a =>
+        a.EventType == ActivityType.RequestApproved || a.EventType == ActivityType.RequestRejected);
 
     private IQueryable<MaintenanceRequest> VisibleTo(ActiveUser user)
     {
@@ -97,8 +128,23 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
         return new(RequestResult.Saved, request.RequestId);
     }
 
-    public async Task<RequestResult> RespondAsync(ClaimsPrincipal actor, int id, int expectedVersion,
-        int expectedCycle, string? rejectionReason, CancellationToken cancellationToken)
+    public Task<RequestResult> RespondAsync(ClaimsPrincipal actor, int id, int expectedVersion,
+        int expectedCycle, string? rejectionReason, CancellationToken cancellationToken) =>
+        TransitionAsync(actor, id, expectedVersion, expectedCycle, request => request.Status == RequestStatus.Pending
+            ? null : RequestResult.AlreadyReviewed, (request, supervisor, lastChange, now) => rejectionReason is null
+            ? request.Approve(supervisor, lastChange, now)
+            : request.Reject(supervisor, lastChange, now, rejectionReason), cancellationToken);
+
+    // v0.5.0 must also reject a request with a linked work order here, inside the same transaction.
+    public Task<RequestResult> ReopenAsync(ClaimsPrincipal actor, int id, int expectedVersion,
+        int expectedCycle, string reason, CancellationToken cancellationToken) =>
+        TransitionAsync(actor, id, expectedVersion, expectedCycle, request => request.Status != RequestStatus.Pending
+            ? null : RequestResult.AlreadyPending, (request, supervisor, lastChange, now) =>
+            request.Reopen(supervisor, lastChange, now, reason), cancellationToken);
+
+    private async Task<RequestResult> TransitionAsync(ClaimsPrincipal actor, int id, int expectedVersion,
+        int expectedCycle, Func<MaintenanceRequest, RequestResult?> refuse,
+        Func<MaintenanceRequest, ActiveUser, DateTime, DateTime, ActivityLog> apply, CancellationToken cancellationToken)
     {
         // SQLite acquires the writer before checking the reviewed version and cycle.
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -111,14 +157,15 @@ public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimePr
             return RequestResult.Missing;
         if (request.Version != expectedVersion || request.ReviewCycle != expectedCycle)
             return RequestResult.Stale;
-        if (request.Status != RequestStatus.Pending)
-            return RequestResult.AlreadyReviewed;
+        if (refuse(request) is { } refused)
+            return refused;
 
+        var lastChange = await db.ActivityLogs.Where(a => a.RequestId == id)
+            .MaxAsync(a => (DateTime?)a.OccurredAt, cancellationToken) ?? request.SubmittedAt;
         var now = clock.GetUtcNow().UtcDateTime;
-        if (rejectionReason is null)
-            request.Approve(supervisor, now);
-        else
-            request.Reject(supervisor, now, rejectionReason);
+        if (now < lastChange)
+            return RequestResult.ClockBehind;
+        db.ActivityLogs.Add(apply(request, supervisor, lastChange, now));
 
         try
         {

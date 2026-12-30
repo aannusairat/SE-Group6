@@ -104,4 +104,62 @@ Skills used were `systematic-debugging`, `requesting-code-review`, `frontend-tes
 
 Updated [API and domain](../src/backend/), [migration](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs), [React forms](../src/frontend/src/) and [integration tests](../tests/Mms.Api.Tests/). The independent read-only reviewer identified a late-response race, raw length checks and unhandled storage errors. Codex corrected all three and verified them with HTTP and browser checks. The reviewer confirmed the corrected paths with no remaining blocker.
 
-[Verification](testing.md#batch-2-reliability-and-security) records 83 passes, both builds, isolated fresh and upgrade migrations, no pending EF changes, two browser widths and 200 timed calls. [Traceability](traceability_matrix.md#batch-2-implementation) links the implementation and evidence. All changes are local. Batch 2 awaits student review and explicit approval.
+[Verification](testing.md#batch-2-reliability-and-security) records 83 passes, both builds, isolated fresh and upgrade migrations, no pending EF changes, two browser widths and 200 timed calls. [Traceability](traceability_matrix.md#batch-2-implementation) links the implementation and evidence. The student approved Batches 1 and 2 and committed and pushed checkpoint 1 at 85fcce2.
+
+## Batch 3 — profiles, accounts and asset tags
+
+Codex implemented the first local version from the [Batch 3 brief](../prompts/v0.4.0-batch-3-profiles-accounts-asset-tags.md). Claude Code (Opus 5.6) then took over, reviewed the data model and completed the [corrections and closure brief](../prompts/v0.4.0-batch-3-corrections-closure.md).
+
+Claude Code removed the four approved attributes across the code, migration, tests, diagrams and documents. It verified the migration on isolated databases, wrote the browser and workload script, corrected review findings and removed the temporary browser test host. An attempted snapshot before the first edits failed, so the only snapshot dates from after the removals. The edits were count-checked replacements.
+
+**Skills.** `engineering:documentation`, for these records. No other installed skill was invoked by Claude Code. Skills used by Codex for its part of Batch 3 were not recorded.
+
+**Independent review.** A separate read-only Claude Code agent found no blocker. It reported one medium and three low findings. Three were corrected, as listed in the [refactoring log](refactoring_log.md#batch-3-corrections). The fourth is the [open decision](security.md#batch-3-controls) on administrator self-reset. The reviewer did not check the later corrections, diagrams or documents.
+
+**Diagrams.** Updated CD01, ERD and SD06 and exported them with native Draw.io. Preview inspection found one label crossing a connector after the USERS box shrank. Corrected and re-exported.
+
+[Verification](testing.md#batch-3-profiles-accounts-and-asset-tags) records the results. No Git writes were made. Batch 3 awaits student testing and approval. Batch 4 has not started.
+
+## Final design review and corrections
+
+Claude Code (Opus 5.6) first ran a [read-only design review](../prompts/v0.4.0-final-design-consistency-review.md) of the documents and all 20 diagrams. It found no critical or high issue, six medium and eight low. The student approved D11 to D14 and the [corrections](../prompts/v0.4.0-final-design-corrections.md).
+
+Claude Code reproduced the own-password gap with a failing test, corrected it and updated the affected diagrams and documents. The later migrations, lookups and sensor command remain design only. D11 closes the open decision recorded in the Batch 3 entry above.
+
+**Skills.** `engineering:system-design` for the review and `engineering:documentation` for the records. No other installed skill was invoked.
+
+**Independent review.** A separate read-only Claude Code agent reviewed the own-password correction by reading the code. It found no bypass, no regression and no password disclosure. It reported one low test gap, now closed. It did not review the diagrams or documents.
+
+**Corrections during the work.** The first browser script had wrong expectations and was fixed. A draft of the checklist mislabeled findings M2 to M4 and was corrected against the review before saving.
+
+[Verification](testing.md#final-design-corrections) records the results. No Git writes were made. Batch 4 has not started.
+
+## Batch 4 — activity log and controlled request reopening
+
+The student approved the final design corrections (M1 to M6, L1 to L8), the stable design baseline, decisions D01 to D16 and the technical acceptance of Batch 3. Manual acceptance is still pending. Claude Code (Opus 5.6) then implemented the [Batch 4 brief](../prompts/v0.4.0-batch-4-activity-log-reopening.md) on `feature/core-workflow-enhancements` at `85fcce2`.
+
+Claude Code wrote the activity log, the transactional migration, reopening, decision history, the administrator page and the tests. D15 and D16 are recorded as future decisions only.
+
+**Choices for student review.**
+
+- Submissions are not logged because the approved event list has no such event.
+- A save without changes recorded one update event. The student rejected this, and the correction below replaced it.
+- `ClockBehind` and its error type are new. The rule that refuses such an action was already approved.
+
+**Skills.** None newly invoked. The records follow `engineering:documentation`, loaded earlier in the same session.
+
+**Independent review.** A separate read-only Claude Code agent read the code and found no material defect. It reported six minor findings. All were corrected, and its follow-up reading found the corrections sound. It ran no tests and did not review the documents or diagrams. The dialog close fix and the last browser cases came after its follow-up started and were verified by the browser script.
+
+**Diagrams.** CD02 and SD02 now show the page argument of `decisionHistory`. Both were exported with native Draw.io, compared with their sources and inspected.
+
+[Verification](testing.md#batch-4-activity-log-and-reopening) records the results, including the mistakes corrected on the way. No Git writes were made. Batch 4 awaits student review. Batch 5 has not started.
+
+## Batch 4 correction — unchanged updates
+
+The student gave Batch 4 technical approval and deferred manual acceptance. Claude Code (Opus 5.6) implemented the [correction brief](../prompts/v0.4.0-batch-4-unchanged-updates.md) for users, facility and equipment. It wrote the tests first and reproduced the unwanted write.
+
+One Batch 4 test asserted the replaced rule and was updated. A first build failed on a missing parenthesis and one new test used an invalid name. Both were corrected.
+
+**Skills.** None newly invoked. No separate reviewer was requested for this correction.
+
+[Verification](testing.md#batch-4-unchanged-updates) records the results. No Git writes were made. Batch 5 has not started.

@@ -21,14 +21,43 @@ Use the [Windows setup](README.md#43-run-mms-locally) for .NET 10, Node 24 and n
 | POST /api/auth/login | Public | Submit email and password, then load the current user |
 | GET /api/auth/me | Signed in | Return the current account |
 | POST /api/auth/logout | Signed in | Revoke the current session |
-| GET /api/users | Administrator | List active and inactive accounts |
-| POST /api/users | Administrator | Create an active account with fullName, email, role and password |
-| PUT /api/users/{id} | Administrator | Update fullName, email and role, optionally replace the password |
-| POST /api/users/{id}/deactivate | Administrator | Keep the record and revoke its sessions |
+| POST /api/auth/change-password | Signed in | Send currentPassword, newPassword, confirmation and expectedVersion. Revoke all sessions for the user |
+| GET /api/users | Administrator | List active and inactive accounts in pages |
+| GET /api/users/{id} | Administrator | Return one account with its version |
+| POST /api/users | Administrator | Create an active account with fullName, email, role and password, plus optional phoneNumber and specialization |
+| PUT /api/users/{id} | Administrator | Send expectedVersion with fullName, email, role, phoneNumber and specialization. Optionally reset the password of another account. A password for your own account returns 400 with `urn:mms:own-password` |
+| POST /api/users/{id}/deactivate | Administrator | Send expectedVersion. Keep the record and revoke its sessions |
+| POST /api/users/{id}/reactivate | Administrator | Send expectedVersion. Restore the same account and require a fresh login |
 
 After bootstrap, BR-02 requires at least one active Administrator. Check this within the write transaction. A blocked change returns 409 with problem type `urn:mms:last-administrator` and preserves the session.
 
-Use Administrator, Supervisor or Technician. The v0.4.0 name limit is 100 characters. The approved B3 design raises it to 150 across the UI, API and SQLite. See [profile rules](docs/data_model.md#profile-fields). Email uses browser-compatible syntax, up to 254 characters, trimmed and lowercased. New passwords require 12–128 characters. See [security](docs/security.md).
+Use Administrator, Supervisor or Technician. Names allow 150 characters across the UI, API and SQLite. An omitted optional field is saved as empty. A stale expectedVersion returns 409 with `urn:mms:stale-version`. A wrong current password returns 400 with `urn:mms:current-password`. See [profile rules](docs/data_model.md#profile-fields). Email uses browser-compatible syntax, up to 254 characters, trimmed and lowercased. New passwords require 12–128 characters. See [security](docs/security.md).
+
+## Facility and equipment API
+
+| Route | Access | Behavior |
+|---|---|---|
+| GET /api/facility | Administrator | Return the facility profile |
+| PUT /api/facility | Administrator | Send expectedVersion, name and location, plus optional description, contactEmail and contactPhone |
+| GET /api/equipment, GET /api/equipment/{id} | Signed in | List summaries in pages or return one record |
+| POST /api/equipment | Administrator | Send name, status, category and location, plus optional details. Return the record with its generated asset tag |
+| PUT /api/equipment/{id} | Administrator | Send expectedVersion and the editable details |
+
+Requests with unknown fields return 400. This includes a client-supplied `assetTag`.
+
+A user, facility or equipment PUT with unchanged data returns 204 and keeps the version. All checks still apply.
+
+## Activity and request review API
+
+| Route | Access | Behavior |
+|---|---|---|
+| GET /api/activity | Administrator | List account, facility and equipment events in pages. Filter by eventType, actor, search, from and before |
+| GET /api/requests/{id}/history | Supervisor, owning technician | List the decisions and reopenings of a request in pages |
+| POST /api/requests/{id}/approve | Supervisor | Send expectedVersion and expectedCycle |
+| POST /api/requests/{id}/reject | Supervisor | Also send reason |
+| POST /api/requests/{id}/reopen | Supervisor | Also send reason and `confirmed: true`. Starts a new Pending cycle |
+
+Write the activity event in the same transaction as the change it records. Add no update or delete route for events. A stale version or cycle returns 409 with `urn:mms:stale-version`. Reviewing a decided request returns `urn:mms:request-reviewed`. Reopening a pending request returns `urn:mms:request-pending`. A server clock behind the last event returns `urn:mms:server-clock`.
 
 ## Review and release
 

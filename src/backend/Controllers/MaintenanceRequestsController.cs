@@ -26,6 +26,14 @@ public sealed class MaintenanceRequestsController(MaintenanceService maintenance
         return request is null ? NotFound() : Ok(request);
     }
 
+    [HttpGet("{id:int:min(1)}/history")]
+    public async Task<ActionResult<PageResult<RequestEvent>>> History(int id, [FromQuery] PageQuery query,
+        CancellationToken cancellationToken)
+    {
+        var history = await maintenance.DecisionHistoryAsync(User, id, query, cancellationToken);
+        return history is null ? NotFound() : Ok(history);
+    }
+
     [HttpPost]
     [Authorize(Roles = nameof(UserRole.Technician))]
     public async Task<IActionResult> Submit(SubmitRequest input, CancellationToken cancellationToken)
@@ -48,6 +56,11 @@ public sealed class MaintenanceRequestsController(MaintenanceService maintenance
     public async Task<IActionResult> Reject(int id, RejectRequest input, CancellationToken cancellationToken) =>
         Result(await maintenance.RespondAsync(User, id, input.ExpectedVersion, input.ExpectedCycle, input.Reason, cancellationToken));
 
+    [HttpPost("{id:int:min(1)}/reopen")]
+    [Authorize(Roles = nameof(UserRole.Supervisor))]
+    public async Task<IActionResult> Reopen(int id, ReopenRequest input, CancellationToken cancellationToken) =>
+        Result(await maintenance.ReopenAsync(User, id, input.ExpectedVersion, input.ExpectedCycle, input.Reason, cancellationToken));
+
     private IActionResult Result(RequestResult result) => result switch
     {
         RequestResult.Saved => NoContent(),
@@ -59,6 +72,10 @@ public sealed class MaintenanceRequestsController(MaintenanceService maintenance
             type: "urn:mms:submission-conflict"),
         RequestResult.AlreadyReviewed => Problem(statusCode: 409, title: "This request has already been reviewed.",
             type: "urn:mms:request-reviewed"),
+        RequestResult.AlreadyPending => Problem(statusCode: 409, title: "This request is already pending.",
+            type: "urn:mms:request-pending"),
+        RequestResult.ClockBehind => Problem(statusCode: 409, title: "The server clock is behind the last recorded change.",
+            type: "urn:mms:server-clock"),
         _ => throw new InvalidOperationException()
     };
 }

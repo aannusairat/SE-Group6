@@ -446,12 +446,12 @@
             <mxPoint x="620" y="804" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="flow_action_reviewCheck" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#343434;strokeWidth=1.25;startArrow=none;endArrow=block;endFill=1;jettySize=auto;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=0.0;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" source="action" target="reviewCheck">
+        <mxCell id="flow_action_reviewCheck" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#343434;strokeWidth=1.25;startArrow=none;endArrow=block;endFill=1;jettySize=auto;jumpStyle=arc;jumpSize=7;exitX=0.25;exitY=0.25;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" source="action" target="reviewCheck">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="620" y="300" as="sourcePoint" />
+            <mxPoint x="540" y="325" as="sourcePoint" />
             <mxPoint x="410" y="1970" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="620" y="268" />
+              <mxPoint x="540" y="268" />
               <mxPoint x="45" y="268" />
               <mxPoint x="45" y="1970" />
             </Array>

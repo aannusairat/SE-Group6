@@ -592,7 +592,7 @@
             <mxPoint x="1428.0" y="2754.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="message46" parent="msg46" vertex="1" value="decisionHistory(request)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
+        <mxCell id="message46" parent="msg46" vertex="1" value="decisionHistory(request, page)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-15.5" as="offset" />
           </mxGeometry>

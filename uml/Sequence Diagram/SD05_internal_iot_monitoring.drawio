@@ -258,7 +258,7 @@
             <mxPoint x="912.0" y="1042.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c51" value="getReadingsAndAlerts()" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=13;" vertex="1" parent="c50" connectable="0">
+        <mxCell id="c51" value="getReadingsAndAlerts(page)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=13;" vertex="1" parent="c50" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-18.0" as="offset" />
           </mxGeometry>

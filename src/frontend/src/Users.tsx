@@ -3,7 +3,20 @@ import { roles, type User } from './api'
 import { PageButtons, PageLoading, usePage } from './Pages'
 import { Conflict, useVersion } from './Conflict'
 import { useAuth } from './Auth'
-import { EmailField, Notice, PasswordField } from './Shared'
+import { EmailField, Notice, PasswordField, ProfileField, LocalTime } from './Shared'
+
+export function AccountDetails({ user }: { user: User }) {
+  return <dl className="account text-break">
+    <dt>Full name</dt><dd>{user.fullName}</dd>
+    <dt>Email</dt><dd>{user.email}</dd>
+    <dt>Role</dt><dd>{user.role}</dd>
+    <dt>Status</dt><dd>{user.isActive ? 'Active' : 'Inactive'}</dd>
+    <dt>Phone number</dt><dd>{user.phoneNumber || '—'}</dd>
+    <dt>Specialization</dt><dd>{user.specialization || '—'}</dd>
+    <dt>Created</dt><dd><LocalTime value={user.createdAt} /></dd>
+    <dt>Last login</dt><dd><LocalTime value={user.lastLoginAt} /></dd>
+  </dl>
+}
 
 function AccountForm({ user: initial, onClose }: { user?: User; onClose: (message: string) => void }) {
   const { request, refresh, user: current } = useAuth()
@@ -11,6 +24,8 @@ function AccountForm({ user: initial, onClose }: { user?: User; onClose: (messag
   const [busy, setBusy] = useState(false)
   const { record: user, stale, handleError, accept } = useVersion(initial)
   const [confirm, setConfirm] = useState(false)
+  const own = user?.userId === current?.userId
+  const action = user?.isActive ? 'Deactivate' : 'Reactivate'
   const name = useRef<HTMLInputElement>(null)
 
   useEffect(() => { name.current?.focus() }, [])
@@ -19,20 +34,21 @@ function AccountForm({ user: initial, onClose }: { user?: User; onClose: (messag
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     const fullName = String(fields.get('fullName')).trim()
-    const password = String(fields.get('password'))
+    const password = String(fields.get('password') ?? '')
     if (!fullName || (password && !password.trim())) {
       setError('Enter a name and a valid password.')
       return
     }
     const changes = {
       fullName, email: fields.get('email'), role: fields.get('role'), password: password || undefined,
+      phoneNumber: fields.get('phoneNumber'), specialization: fields.get('specialization'),
     }
     setBusy(true)
     setError('')
     try {
       if (user) await request<void>('users/' + user.userId, 'PUT', { ...changes, expectedVersion: user.version })
       else await request<void>('users', 'POST', changes)
-      if (user?.userId === current?.userId) await refresh()
+      if (own) await refresh()
       onClose(user ? 'User updated.' : 'User created.')
     } catch (error) {
       setConfirm(false)
@@ -42,13 +58,13 @@ function AccountForm({ user: initial, onClose }: { user?: User; onClose: (messag
     }
   }
 
-  async function deactivate() {
+  async function changeState() {
     setBusy(true)
     setError('')
     try {
-      await request<void>('users/' + user!.userId + '/deactivate', 'POST', { expectedVersion: user!.version })
-      if (user?.userId === current?.userId) await refresh()
-      onClose('User deactivated.')
+      await request<void>('users/' + user!.userId + '/' + action.toLowerCase(), 'POST', { expectedVersion: user!.version })
+      if (own) await refresh()
+      onClose(user!.isActive ? 'User deactivated.' : 'User reactivated. A fresh login is required.')
     } catch (error) {
       setConfirm(false)
       setError(handleError(error))
@@ -62,15 +78,15 @@ function AccountForm({ user: initial, onClose }: { user?: User; onClose: (messag
     <div className="border p-4 rounded-3">
       <Notice message={error} />
       {stale && <Conflict<User> path={'users/' + user!.userId}
-        show={latest => <p>{latest.fullName} · {latest.email} · {latest.role} · {latest.isActive ? 'Active' : 'Inactive'}</p>}
+        show={latest => <AccountDetails user={latest} />}
         accept={latest => { accept(latest); setError('') }} />}
       {confirm && <>
-        <h2 className="h5">Deactivate {user?.fullName}?</h2>
-        <p>{user?.userId === current?.userId
+        <h2 className="h5">{action} {user?.fullName}?</h2>
+        <p>{!user?.isActive ? 'This user must sign in again.' : own
           ? 'Deactivation signs you out. Another active administrator must remain.'
           : 'This user will lose access immediately.'}</p>
-        <button className="btn btn-danger me-2" disabled={busy} onClick={deactivate}>
-          {busy ? 'Deactivating…' : 'Deactivate user'}
+        <button className={user?.isActive ? 'btn btn-danger me-2' : 'btn btn-primary me-2'} disabled={busy} onClick={changeState}>
+          {busy ? 'Saving…' : action + ' user'}
         </button>
         <button className="btn btn-outline-secondary" disabled={busy} onClick={() => setConfirm(false)}>Cancel</button>
       </>}
@@ -78,21 +94,24 @@ function AccountForm({ user: initial, onClose }: { user?: User; onClose: (messag
         <fieldset disabled={busy}>
           <label className="form-label" htmlFor="fullName">Full name</label>
           <input ref={name} className="form-control mb-3" id="fullName" name="fullName"
-            required maxLength={100} defaultValue={user?.fullName} />
+            required maxLength={150} defaultValue={user?.fullName} />
           <EmailField email={user?.email} />
           <label className="form-label" htmlFor="role">Role</label>
           <select className="form-select mb-3" id="role" name="role" defaultValue={user?.role ?? 'Technician'}>
             {roles.map(role => <option key={role}>{role}</option>)}
           </select>
-          <PasswordField editing={!!user} />
-          {user?.userId === current?.userId && <p className="form-text">
-            Changing your role or password signs you out. Another active administrator must remain before you change roles.
+          <ProfileField name="phoneNumber" label="Phone number" type="tel" limit={30} value={user?.phoneNumber} />
+          <ProfileField name="specialization" label="Specialization" limit={100} value={user?.specialization} />
+          {user && <p>Created <LocalTime value={user.createdAt} /> · Last login <LocalTime value={user.lastLoginAt} /></p>}
+          {!own ? <PasswordField editing={!!user} /> : <p className="form-text">
+            Change your password under My account. Changing your role signs you out. Another active administrator must remain before you change roles.
           </p>}
           <div className="d-flex gap-2 flex-wrap">
             <button className="btn btn-primary" type="submit" disabled={stale}>{busy ? 'Saving…' : 'Save user'}</button>
             <button className="btn btn-outline-secondary" type="button" onClick={() => onClose('')}>Cancel</button>
-            {user?.isActive && !stale && <button className="btn btn-outline-danger ms-md-auto" type="button"
-              onClick={() => { setConfirm(true); setError('') }}>Deactivate</button>}
+            {user && !stale && <button className={user.isActive ? 'btn btn-outline-danger ms-md-auto' : 'btn btn-outline-primary ms-md-auto'}
+              type="button"
+              onClick={() => { setConfirm(true); setError('') }}>{action}</button>}
           </div>
         </fieldset>
       </form>

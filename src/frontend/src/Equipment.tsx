@@ -3,7 +3,7 @@ import { PageButtons, PageLoading, usePage } from './Pages'
 import { Conflict, useVersion } from './Conflict'
 import { useAuth } from './Auth'
 import { ApiError, errorMessage } from './api'
-import { Notice } from './Shared'
+import { Notice, ProfileField, LocalTime } from './Shared'
 
 const statuses = {
   Operational: 'Operational',
@@ -17,12 +17,35 @@ export interface Item {
   name: string
   assetTag: string
   description: string | null
+  category: string | null
+  manufacturer: string | null
+  model: string | null
+  serialNumber: string | null
+  installationDate: string | null
+  location: string | null
+  registeredAt: string | null
   status: keyof typeof statuses
 }
 
 export function Status({ status }: { status: Item['status'] }) {
   const color = status === 'Operational' ? 'success' : status === 'UnderMaintenance' ? 'warning' : 'danger'
   return <span className={'badge text-bg-' + color}>{statuses[status]}</span>
+}
+
+function Details({ item }: { item: Item }) {
+  return <dl className="account text-break">
+    <dt>Asset tag</dt><dd>{item.assetTag}</dd>
+    <dt>Equipment name</dt><dd>{item.name}</dd>
+    <dt>Status</dt><dd><Status status={item.status} /></dd>
+    <dt>Category</dt><dd>{item.category || 'Unknown'}</dd>
+    <dt>Location</dt><dd>{item.location || 'Unknown'}</dd>
+    <dt>Manufacturer</dt><dd>{item.manufacturer || '—'}</dd>
+    <dt>Model</dt><dd>{item.model || '—'}</dd>
+    <dt>Serial number</dt><dd>{item.serialNumber || '—'}</dd>
+    <dt>Installation date</dt><dd>{item.installationDate || 'Unknown'}</dd>
+    <dt>Registered</dt><dd><LocalTime value={item.registeredAt} /></dd>
+    <dt>Description</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{item.description || 'No description'}</dd>
+  </dl>
 }
 
 function EquipmentForm({ item: initial, close }: { item?: Item; close: (message: string) => void }) {
@@ -35,22 +58,28 @@ function EquipmentForm({ item: initial, close }: { item?: Item; close: (message:
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     const name = String(fields.get('name')).trim()
-    const assetTag = String(fields.get('assetTag') ?? '').trim()
-    if (!name || (!item && !assetTag)) {
-      setError('Enter an equipment name and asset tag.')
+    if (!name) {
+      setError('Enter an equipment name.')
       return
     }
-    const changes = { name, description: fields.get('description'), status: fields.get('status') }
+    const changes = {
+      name, description: fields.get('description'), status: fields.get('status'),
+      category: fields.get('category'), location: fields.get('location'), manufacturer: fields.get('manufacturer'),
+      model: fields.get('model'), serialNumber: fields.get('serialNumber'), installationDate: fields.get('installationDate') || null,
+    }
     setBusy(true)
     setError('')
     try {
-      if (item) await request<void>('equipment/' + item.equipmentId, 'PUT', { ...changes, expectedVersion: item.version })
-      else await request<void>('equipment', 'POST', { ...changes, assetTag })
-      close(item ? 'Equipment updated.' : 'Equipment registered.')
+      if (item) {
+        await request<void>('equipment/' + item.equipmentId, 'PUT', { ...changes, expectedVersion: item.version })
+        close('Equipment updated.')
+      } else {
+        const registered = await request<Item>('equipment', 'POST', changes)
+        close('Equipment registered with asset tag ' + registered.assetTag + '.')
+      }
     } catch (error) {
-      setError(!item && error instanceof ApiError && error.status === 400
-        ? 'Check the equipment fields. Use a visible asset tag without hidden characters.'
-        : handleError(error))
+      const uncertain = !item && (!(error instanceof ApiError) || error.status >= 500)
+      setError(uncertain ? 'The registration may have completed. Check the equipment list before trying again.' : handleError(error))
     } finally {
       setBusy(false)
     }
@@ -60,16 +89,20 @@ function EquipmentForm({ item: initial, close }: { item?: Item; close: (message:
     <h1>{item ? 'Edit equipment' : 'Register equipment'}</h1>
     <Notice message={error} />
     {stale && <Conflict<Item> path={'equipment/' + item!.equipmentId}
-      show={latest => <p>{latest.name} · {statuses[latest.status]} · {latest.description}</p>}
+      show={latest => <Details item={latest} />}
       accept={latest => { accept(latest); setError('') }} />}
     <form className="border rounded-3 p-4" onSubmit={save}>
       <fieldset disabled={busy}>
-        <label className="form-label" htmlFor="assetTag">Asset tag</label>
-        <input className="form-control mb-3" id="assetTag" name="assetTag" required maxLength={64}
-          autoFocus={!item} readOnly={!!item} defaultValue={item?.assetTag} />
+        <p>{item ? 'Asset tag ' + item.assetTag : 'An asset tag will be assigned on registration.'}</p>
         <label className="form-label" htmlFor="name">Equipment name</label>
-        <input className="form-control mb-3" id="name" name="name" required maxLength={100}
-          autoFocus={!!item} defaultValue={item?.name} />
+        <input className="form-control mb-3" id="name" name="name" required maxLength={150}
+          autoFocus defaultValue={item?.name} />
+        <ProfileField name="category" label="Category" limit={100} value={item?.category} required={!item || !!item.category} />
+        <ProfileField name="location" label="Location" limit={200} value={item?.location} required={!item || !!item.location} />
+        <ProfileField name="manufacturer" label="Manufacturer" limit={100} value={item?.manufacturer} />
+        <ProfileField name="model" label="Model" limit={100} value={item?.model} />
+        <ProfileField name="serialNumber" label="Serial number" limit={100} value={item?.serialNumber} />
+        <ProfileField name="installationDate" type="date" label="Installation date" value={item?.installationDate} />
         <label className="form-label" htmlFor="description">Description (optional)</label>
         <textarea className="form-control mb-3" id="description" name="description" rows={3}
           maxLength={2000} defaultValue={item?.description ?? ''} />
@@ -89,7 +122,7 @@ function EquipmentForm({ item: initial, close }: { item?: Item; close: (message:
 export function Equipment() {
   const { user, request } = useAuth()
   const admin = user?.role === 'Administrator'
-  const page = usePage<Omit<Item, 'description'>>('equipment')
+  const page = usePage<Pick<Item, 'equipmentId' | 'name' | 'assetTag' | 'status' | 'version'>>('equipment')
   const items = page.items
   const [opening, setOpening] = useState(false)
   const [selected, setSelected] = useState<Item>()
@@ -121,12 +154,7 @@ export function Equipment() {
   if (selected) return <section className="editor">
     <h1>Equipment details</h1>
     <div className="border rounded-3 p-4">
-      <dl className="account">
-        <dt>Asset tag</dt><dd>{selected.assetTag}</dd>
-        <dt>Equipment name</dt><dd>{selected.name}</dd>
-        <dt>Status</dt><dd><Status status={selected.status} /></dd>
-        <dt>Description</dt><dd className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{selected.description || 'No description'}</dd>
-      </dl>
+      <Details item={selected} />
       <div className="d-flex flex-wrap gap-2">
         {admin && <button className="btn btn-primary" onClick={() => setEditing(true)}>Edit equipment</button>}
         <button className="btn btn-outline-secondary" onClick={() => setSelected(undefined)}>Back to equipment</button>

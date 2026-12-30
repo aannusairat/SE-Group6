@@ -30,3 +30,22 @@ export function EmailField({ email = '', login = false }) {
       autoComplete={login ? 'username' : 'off'} defaultValue={email} />
   </div>
 }
+
+export function ProfileField({ name, label, value, limit, required = false, type = 'text' }: {
+  name: string
+  label: string
+  value?: string | null
+  limit?: number
+  required?: boolean
+  type?: 'text' | 'email' | 'tel' | 'date' | 'textarea'
+}) {
+  const props = { name, id: name, defaultValue: value ?? '', maxLength: limit, required, className: 'form-control mb-3' }
+  return <>
+    <label className="form-label" htmlFor={name}>{label}{required ? '' : ' (optional)'}</label>
+    {type === 'textarea' ? <textarea {...props} rows={3} /> : <input {...props} type={type} />}
+  </>
+}
+
+export function LocalTime({ value }: { value: string | null }) {
+  return value ? <time dateTime={value}>{new Date(value).toLocaleString()}</time> : 'Unknown'
+}

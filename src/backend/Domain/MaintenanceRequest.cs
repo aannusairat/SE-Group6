@@ -12,13 +12,9 @@ public sealed class MaintenanceRequest
     public int ReviewCycle { get; private set; } = 1;
     public int EquipmentId { get; private set; }
     public int SubmittedBy { get; private set; }
-    public int? ReviewedBy { get; private set; }
     public string Description { get; private set; } = "";
     public DateTime SubmittedAt { get; private set; }
-    public DateTime? RespondedAt { get; private set; }
     public RequestStatus Status { get; private set; }
-    public string? RejectionReason { get; private set; }
-    public TimeSpan? ResponseTime => RespondedAt - SubmittedAt;
 
     public static MaintenanceRequest Submit(ActiveUser technician, int equipmentId, Guid submissionId, string description, DateTime utcNow)
     {
@@ -41,24 +37,44 @@ public sealed class MaintenanceRequest
         };
     }
 
-    public void Approve(ActiveUser supervisor, DateTime utcNow) =>
-        Respond(supervisor, utcNow, RequestStatus.Approved, null);
+    // Each transition returns the event that records it. Save both in one transaction.
+    public ActivityLog Approve(ActiveUser supervisor, DateTime lastChange, DateTime utcNow) =>
+        Decide(supervisor, lastChange, utcNow, RequestStatus.Approved, null);
 
-    public void Reject(ActiveUser supervisor, DateTime utcNow, string reason) =>
-        Respond(supervisor, utcNow, RequestStatus.Rejected, ValidateText(reason));
+    public ActivityLog Reject(ActiveUser supervisor, DateTime lastChange, DateTime utcNow, string reason) =>
+        Decide(supervisor, lastChange, utcNow, RequestStatus.Rejected, ValidateText(reason));
 
-    private void Respond(ActiveUser supervisor, DateTime utcNow, RequestStatus decision, string? reason)
+    public ActivityLog Reopen(ActiveUser supervisor, DateTime lastChange, DateTime utcNow, string reason)
     {
-        if (supervisor.Role != UserRole.Supervisor || Status != RequestStatus.Pending)
-            throw new InvalidOperationException("Only a supervisor can review a pending request.");
-        if (utcNow.Kind != DateTimeKind.Utc || utcNow < SubmittedAt)
-            throw new ArgumentException("Invalid response timestamp.", nameof(utcNow));
+        if (Status == RequestStatus.Pending)
+            throw new InvalidOperationException("Only a decided request can be reopened.");
+        RequireSupervisor(supervisor, lastChange, utcNow);
+        var text = ValidateText(reason);
 
         Version++;
-        ReviewedBy = supervisor.UserId;
-        RespondedAt = utcNow;
+        ReviewCycle++;
+        Status = RequestStatus.Pending;
+        return ActivityLog.ForRequest(supervisor, utcNow, ActivityType.RequestReopened, this, text);
+    }
+
+    private ActivityLog Decide(ActiveUser supervisor, DateTime lastChange, DateTime utcNow, RequestStatus decision, string? reason)
+    {
+        if (Status != RequestStatus.Pending)
+            throw new InvalidOperationException("Only a pending request can be reviewed.");
+        RequireSupervisor(supervisor, lastChange, utcNow);
+
+        Version++;
         Status = decision;
-        RejectionReason = reason;
+        var type = decision == RequestStatus.Approved ? ActivityType.RequestApproved : ActivityType.RequestRejected;
+        return ActivityLog.ForRequest(supervisor, utcNow, type, this, reason);
+    }
+
+    private static void RequireSupervisor(ActiveUser supervisor, DateTime lastChange, DateTime utcNow)
+    {
+        if (supervisor.Role != UserRole.Supervisor)
+            throw new InvalidOperationException("An active supervisor is required.");
+        if (utcNow.Kind != DateTimeKind.Utc || utcNow < lastChange)
+            throw new ArgumentException("Invalid review timestamp.", nameof(utcNow));
     }
 
     public static bool IsValidText(string? text) => VisibleText.IsValid(text, 2000, multiline: true);

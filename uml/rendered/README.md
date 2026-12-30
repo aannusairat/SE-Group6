@@ -1,6 +1,6 @@
 # Rendered diagrams
 
-**Batch 1 awaits student approval.** Draw.io Desktop 33.0.9 exported all 20 SVGs with editable diagrams. Each embedded model matches its source by cell ID, text, style, geometry and connections. All rendered cell IDs match. Visual checks used native PNG previews of the same sources. Browser rendering of the SVG files awaits student review.
+**The student approved the Batch 1 design. Student review of the later updates below is pending.** Draw.io Desktop 33.0.9 exported all 20 SVGs with editable diagrams. Each embedded model matches its source by cell ID, text, style, geometry and connections. All rendered cell IDs match. Visual checks used native PNG previews of the same sources. Browser rendering of the SVG files awaits student review.
 
 ## Native export checklist
 
@@ -33,7 +33,7 @@
 2. Fit the diagram to the window, then inspect at 100% zoom. In UCD01–03 check actor symbols, names below the figures, system titles, solid associations and open dashed dependencies. Check the two history extensions and the sensor alert extension. In SD01–07 inspect lifelines, execution bars, return arrows, guard tabs and labels. Check SD01 login failure, SD06 activation and SD07 reporting in particular.
 3. In AD01–04 follow each decision, merge and final node. Check AD01 reopening and AD03 direct supervisor review. In CD01, CD02 and the ERD inspect compartments, the 23 associations in CD01 and the ERD, and the eight ActivityLog relationships. Check the three C4 views for readable boundaries and the 13-table count.
 4. For an optional fresh export, select **File → Export as → SVG**. Export the entire diagram at 100% with selection-only disabled, a white background, a small border and **Include a copy of my diagram** enabled. Save to a temporary folder using the exact destination name above. [Official SVG guide](https://www.drawio.com/docs/manual/export/export-to-svg/)
-5. Open the exported SVG in a browser. Compare it with the editor, checking for clipped characters, missing symbols, arrows or labels. Reopen the embedded diagram in Draw.io to confirm that the shapes and connectors remain editable. Keep the verified files in place. Record any discrepancies before approving Batch 1.
+5. Open the exported SVG in a browser. Compare it with the editor, checking for clipped characters, missing symbols, arrows or labels. Reopen the embedded diagram in Draw.io to confirm that the shapes and connectors remain editable. Keep the verified files in place. Record any discrepancies before approving an update.
 
 For an existing Windows desktop installation, the official [CLI](https://github.com/jgraph/drawio/wiki/Desktop-App) can export a single file for review. From the repository root, substitute the installed executable path and use the same source and destination stems for each diagram.
 
@@ -43,3 +43,23 @@ $drawio = 'C:\Program Files\draw.io\draw.io.exe'
 ```
 
 The focused UX-015 check updated CD02 and SD02. Both were re-exported with Draw.io Desktop 33.0.9, matched against their sources and inspected in native PNG previews.
+
+## Batch 3 update
+
+CD01, ERD and SD06 were re-exported with native Draw.io after the approved removal of EmployeeId, JobTitle, FacilityType and Address. Embedded cells match their sources. Draw.io omitted the redundant fallback endpoints on a few connected edges. Native PNG previews were inspected. Student review of these three diagrams is pending.
+
+## Final design corrections
+
+Ten diagrams were corrected and re-exported with native Draw.io on 30 December 2026. The source and embedded model of all 20 diagrams match in cells, text, geometry and connections. Native PNG previews of the ten were inspected.
+
+| Diagram | Change |
+|---|---|
+| CD01 | Removed four ActivityLog attributes that repeated associations. All associations and multiplicities remain. |
+| CD02 | Added the password argument, session dependency, two lookups and page arguments. |
+| SD03, SD04, SD05 | Added page arguments to match CD02. |
+| SD06 | Shows password resets, the own-password rejection and session revocation. |
+| SD07 | Aligned the frame with its export. Reports downtime and repair costs by source. |
+| AD03 | Separated the review flow from the incoming arrow. |
+| C4L2, C4L3 | Named the technologies. |
+
+The ERD shows the complete final design. The [data model](../../docs/data_model.md#staged-schema-delivery) lists the tables that exist today.

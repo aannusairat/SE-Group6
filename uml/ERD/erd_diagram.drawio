@@ -12,7 +12,7 @@
           <mxGeometry x="0" y="55" width="3060" height="30" as="geometry" />
         </mxCell>
         <mxCell id="table_facility" parent="1" vertex="1" value="" style="rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.4;html=1;fontFamily=Arial;fontColor=#24364A;">
-          <mxGeometry x="60" y="190" width="470" height="282" as="geometry" />
+          <mxGeometry x="60" y="190" width="470" height="230" as="geometry" />
         </mxCell>
         <mxCell id="header_table_facility" parent="table_facility" vertex="1" value="FACILITY" style="rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=16;">
           <mxGeometry x="0" y="0" width="470" height="38" as="geometry" />
@@ -44,59 +44,41 @@
         <mxCell id="table_facility_r2_2" parent="table_facility" vertex="1" value="VARCHAR(200)" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="344" y="95" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r3_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_facility_r4_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="121" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r3_1" parent="table_facility" vertex="1" value="facility_type" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_facility_r4_1" parent="table_facility" vertex="1" value="description" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="121" width="252" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r3_2" parent="table_facility" vertex="1" value="VARCHAR(100)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
+        <mxCell id="table_facility_r4_2" parent="table_facility" vertex="1" value="TEXT(2000)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="344" y="121" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r4_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_facility_r6_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="147" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r4_1" parent="table_facility" vertex="1" value="description" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_facility_r6_1" parent="table_facility" vertex="1" value="contact_email" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="147" width="252" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r4_2" parent="table_facility" vertex="1" value="TEXT(2000)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
+        <mxCell id="table_facility_r6_2" parent="table_facility" vertex="1" value="VARCHAR(254)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="344" y="147" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r5_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_facility_r7_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="173" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r5_1" parent="table_facility" vertex="1" value="address" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_facility_r7_1" parent="table_facility" vertex="1" value="contact_phone" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="173" width="252" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r5_2" parent="table_facility" vertex="1" value="VARCHAR(300)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
+        <mxCell id="table_facility_r7_2" parent="table_facility" vertex="1" value="VARCHAR(30)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="344" y="173" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r6_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_facility_r8_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="199" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r6_1" parent="table_facility" vertex="1" value="contact_email" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_facility_r8_1" parent="table_facility" vertex="1" value="version" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="199" width="252" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_facility_r6_2" parent="table_facility" vertex="1" value="VARCHAR(254)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
-          <mxGeometry x="344" y="199" width="115" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_facility_r7_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
-          <mxGeometry x="10" y="225" width="78" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_facility_r7_1" parent="table_facility" vertex="1" value="contact_phone" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
-          <mxGeometry x="92" y="225" width="252" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_facility_r7_2" parent="table_facility" vertex="1" value="VARCHAR(30)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
-          <mxGeometry x="344" y="225" width="115" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_facility_r8_0" parent="table_facility" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
-          <mxGeometry x="10" y="251" width="78" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_facility_r8_1" parent="table_facility" vertex="1" value="version" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
-          <mxGeometry x="92" y="251" width="252" height="26" as="geometry" />
-        </mxCell>
         <mxCell id="table_facility_r8_2" parent="table_facility" vertex="1" value="INT" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
-          <mxGeometry x="344" y="251" width="115" height="26" as="geometry" />
+          <mxGeometry x="344" y="199" width="115" height="26" as="geometry" />
         </mxCell>
         <mxCell id="table_equipment" parent="1" vertex="1" value="" style="rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.4;html=1;fontFamily=Arial;fontColor=#24364A;">
           <mxGeometry x="60" y="670" width="470" height="412" as="geometry" />
@@ -375,7 +357,7 @@
           <mxGeometry x="344" y="121" width="115" height="26" as="geometry" />
         </mxCell>
         <mxCell id="table_users" parent="1" vertex="1" value="" style="rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.4;html=1;fontFamily=Arial;fontColor=#24364A;">
-          <mxGeometry x="810" y="190" width="500" height="386" as="geometry" />
+          <mxGeometry x="810" y="190" width="500" height="334" as="geometry" />
         </mxCell>
         <mxCell id="header_table_users" parent="table_users" vertex="1" value="USERS" style="rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=16;">
           <mxGeometry x="0" y="0" width="500" height="38" as="geometry" />
@@ -434,68 +416,50 @@
         <mxCell id="table_users_r5_2" parent="table_users" vertex="1" value="BOOLEAN" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="374" y="173" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r6_0" parent="table_users" vertex="1" value="UQ" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_users_r7_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="199" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r6_1" parent="table_users" vertex="1" value="employee_id" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_users_r7_1" parent="table_users" vertex="1" value="phone_number" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="199" width="282" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r6_2" parent="table_users" vertex="1" value="VARCHAR(50)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
+        <mxCell id="table_users_r7_2" parent="table_users" vertex="1" value="VARCHAR(30)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="374" y="199" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r7_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_users_r9_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="225" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r7_1" parent="table_users" vertex="1" value="phone_number" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_users_r9_1" parent="table_users" vertex="1" value="specialization" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="225" width="282" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r7_2" parent="table_users" vertex="1" value="VARCHAR(30)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
+        <mxCell id="table_users_r9_2" parent="table_users" vertex="1" value="VARCHAR(100)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="374" y="225" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r8_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_users_r10_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="251" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r8_1" parent="table_users" vertex="1" value="job_title" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_users_r10_1" parent="table_users" vertex="1" value="created_at" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="251" width="282" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r8_2" parent="table_users" vertex="1" value="VARCHAR(100)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
+        <mxCell id="table_users_r10_2" parent="table_users" vertex="1" value="UTC?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="374" y="251" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r9_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_users_r11_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="277" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r9_1" parent="table_users" vertex="1" value="specialization" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_users_r11_1" parent="table_users" vertex="1" value="last_login_at" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="277" width="282" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r9_2" parent="table_users" vertex="1" value="VARCHAR(100)?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
+        <mxCell id="table_users_r11_2" parent="table_users" vertex="1" value="UTC?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
           <mxGeometry x="374" y="277" width="115" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r10_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
+        <mxCell id="table_users_r12_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="303" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r10_1" parent="table_users" vertex="1" value="created_at" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_users_r12_1" parent="table_users" vertex="1" value="version" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="303" width="282" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_users_r10_2" parent="table_users" vertex="1" value="UTC?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
-          <mxGeometry x="374" y="303" width="115" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_users_r11_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
-          <mxGeometry x="10" y="329" width="78" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_users_r11_1" parent="table_users" vertex="1" value="last_login_at" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
-          <mxGeometry x="92" y="329" width="282" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_users_r11_2" parent="table_users" vertex="1" value="UTC?" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
-          <mxGeometry x="374" y="329" width="115" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_users_r12_0" parent="table_users" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
-          <mxGeometry x="10" y="355" width="78" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="table_users_r12_1" parent="table_users" vertex="1" value="version" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
-          <mxGeometry x="92" y="355" width="282" height="26" as="geometry" />
-        </mxCell>
         <mxCell id="table_users_r12_2" parent="table_users" vertex="1" value="INT" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
-          <mxGeometry x="374" y="355" width="115" height="26" as="geometry" />
+          <mxGeometry x="374" y="303" width="115" height="26" as="geometry" />
         </mxCell>
         <mxCell id="table_maintenance_request" parent="1" vertex="1" value="" style="rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.4;html=1;fontFamily=Arial;fontColor=#24364A;">
           <mxGeometry x="810" y="900" width="500" height="282" as="geometry" />
@@ -1063,7 +1027,7 @@
         </mxCell>
         <mxCell id="rel_facility_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=0.457447;exitY=1.000000;exitPerimeter=0;entryX=0.457447;entryY=0.000000;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_facility" target="table_equipment">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="275" y="472" as="sourcePoint" />
+            <mxPoint x="275" y="420" as="sourcePoint" />
             <mxPoint x="275" y="670" as="targetPoint" />
           </mxGeometry>
         </mxCell>
@@ -1195,7 +1159,7 @@
         </mxCell>
         <mxCell id="rel_submitted_by" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=0.220000;exitY=1.000000;exitPerimeter=0;entryX=0.220000;entryY=0.000000;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_maintenance_request">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="920" y="576" as="sourcePoint" />
+            <mxPoint x="920" y="524" as="sourcePoint" />
             <mxPoint x="920" y="900" as="targetPoint" />
           </mxGeometry>
         </mxCell>
@@ -1211,7 +1175,7 @@
         </mxCell>
         <mxCell id="rel_submitted_by_role" parent="rel_submitted_by" vertex="1" value="submitted_by" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
-            <mxPoint x="-102.5" y="56.5" as="offset" />
+            <mxPoint x="-102.5" y="82.5" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="rel_request_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.886525;exitPerimeter=0;entryX=0.000000;entryY=0.107759;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_maintenance_request" target="table_work_order">
@@ -1282,7 +1246,7 @@
         </mxCell>
         <mxCell id="rel_created_by" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=0.480000;exitY=1.000000;exitPerimeter=0;entryX=0.150442;entryY=0.000000;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_work_order">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1050" y="576" as="sourcePoint" />
+            <mxPoint x="1050" y="524" as="sourcePoint" />
             <mxPoint x="1875" y="1100" as="targetPoint" />
             <Array as="points">
               <mxPoint x="1050" y="850" />
@@ -1304,12 +1268,12 @@
         </mxCell>
         <mxCell id="rel_created_by_role" parent="rel_created_by" vertex="1" value="created_by" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
-            <mxPoint x="-277.5" y="-38.0" as="offset" />
+            <mxPoint x="-272.0" y="-17.5" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="rel_assigned_to" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=0.680000;exitY=1.000000;exitPerimeter=0;entryX=0.460177;entryY=0.000000;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_work_order">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1150" y="576" as="sourcePoint" />
+            <mxPoint x="1150" y="524" as="sourcePoint" />
             <mxPoint x="2050" y="1100" as="targetPoint" />
             <Array as="points">
               <mxPoint x="1150" y="790" />
@@ -1331,12 +1295,12 @@
         </mxCell>
         <mxCell id="rel_assigned_to_role" parent="rel_assigned_to" vertex="1" value="assigned_to" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
-            <mxPoint x="-317.5" y="-115.5" as="offset" />
+            <mxPoint x="-317.5" y="-89.5" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="rel_reviewed_by" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=0.880000;exitY=1.000000;exitPerimeter=0;entryX=0.769912;entryY=0.000000;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_work_order">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1250" y="576" as="sourcePoint" />
+            <mxPoint x="1250" y="524" as="sourcePoint" />
             <mxPoint x="2225" y="1100" as="targetPoint" />
             <Array as="points">
               <mxPoint x="1250" y="730" />
@@ -1358,10 +1322,10 @@
         </mxCell>
         <mxCell id="rel_reviewed_by_role" parent="rel_reviewed_by" vertex="1" value="reviewed_by" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
-            <mxPoint x="-351.0" y="-192.0" as="offset" />
+            <mxPoint x="-351.0" y="-166.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="rel_actor_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.155440;exitPerimeter=0;entryX=0.000000;entryY=0.155440;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_activity_log">
+        <mxCell id="rel_actor_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.179640;exitPerimeter=0;entryX=0.000000;entryY=0.155440;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_activity_log">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1310" y="250" as="sourcePoint" />
             <mxPoint x="1790" y="250" as="targetPoint" />
@@ -1382,7 +1346,7 @@
             <mxPoint x="0.0" y="-17.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="rel_target_user_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.344560;exitPerimeter=0;entryX=0.000000;entryY=0.344560;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_activity_log">
+        <mxCell id="rel_target_user_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.398204;exitPerimeter=0;entryX=0.000000;entryY=0.344560;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_activity_log">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1310" y="323" as="sourcePoint" />
             <mxPoint x="1790" y="323" as="targetPoint" />
@@ -1403,7 +1367,7 @@
             <mxPoint x="0.0" y="-17.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="rel_previous_assignee_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.533679;exitPerimeter=0;entryX=0.000000;entryY=0.533679;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_activity_log">
+        <mxCell id="rel_previous_assignee_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.616767;exitPerimeter=0;entryX=0.000000;entryY=0.533679;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_activity_log">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1310" y="396" as="sourcePoint" />
             <mxPoint x="1790" y="396" as="targetPoint" />
@@ -1424,7 +1388,7 @@
             <mxPoint x="0.0" y="-17.0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="rel_new_assignee_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.722798;exitPerimeter=0;entryX=0.000000;entryY=0.722798;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_activity_log">
+        <mxCell id="rel_new_assignee_id" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.4;startArrow=none;endArrow=none;html=1;jettySize=auto;exitX=1.000000;exitY=0.835329;exitPerimeter=0;entryX=0.000000;entryY=0.722798;entryPerimeter=0;jumpStyle=arc;jumpSize=8;" value="" source="table_users" target="table_activity_log">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1310" y="469" as="sourcePoint" />
             <mxPoint x="1790" y="469" as="targetPoint" />
@@ -1552,7 +1516,7 @@
         <mxCell id="event_rules" parent="1" vertex="1" value="ActivityLog constraints&lt;br&gt;One target per event, matching its type.&lt;br&gt;Actor is mandatory. Reassignment needs two distinct&lt;br&gt;assignees and a reason. Rejection and reopening need reasons." style="shape=note;html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Arial;fontSize=15;fontColor=#24364A;fontStyle=0;strokeColor=#A1B1C0;fillColor=#F4F6F8;strokeWidth=1.4;">
           <mxGeometry x="2460" y="200" width="570" height="112" as="geometry" />
         </mxCell>
-        <mxCell id="validation" parent="1" vertex="1" value="Registration and completion&lt;br&gt;New equipment requires category, location and registration time. Legacy unknowns may remain null.&lt;br&gt;Employee IDs use a normalized unique key. Asset tags are generated, immutable and unique.&lt;br&gt;Both downtime endpoints must be present and ordered, or absent for zero.&lt;br&gt;Quantities used and intervals are positive. Stock, prices and costs are nonnegative." style="shape=note;html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Arial;fontSize=15;fontColor=#24364A;fontStyle=0;strokeColor=#A1B1C0;fillColor=#F4F6F8;strokeWidth=1.4;">
+        <mxCell id="validation" parent="1" vertex="1" value="Registration and completion&lt;br&gt;New equipment requires category, location and registration time. Legacy unknowns may remain null.&lt;br&gt;Asset tags are generated, immutable and unique.&lt;br&gt;Both downtime endpoints must be present and ordered, or absent for zero.&lt;br&gt;Quantities used and intervals are positive. Stock, prices and costs are nonnegative." style="shape=note;html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Arial;fontSize=15;fontColor=#24364A;fontStyle=0;strokeColor=#A1B1C0;fillColor=#F4F6F8;strokeWidth=1.4;">
           <mxGeometry x="650" y="2390" width="1760" height="136" as="geometry" />
         </mxCell>
       </root>

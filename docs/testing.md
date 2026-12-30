@@ -325,7 +325,7 @@ These are planned tests. D07 races reassignment against completion, deactivation
 
 D08 tests both sources with no shutdown, equal endpoints, a positive interval, missing endpoints and reversed timestamps. Use an order duration different from downtime. Check separate report totals. D09 checks all three default routes before and after the future screens become available, including direct unauthorized navigation.
 
-D10 tests each maximum and maximum plus one after trimming, multilingual names, invisible-only values, equivalent employee IDs, multiple NULLs and competing inserts. Verify existing data survives the name limit expansion and compare browser, API and SQLite constraints.
+D10 tests each maximum and maximum plus one after trimming, multilingual names, invisible-only values and optional NULLs. The approved Batch 3 corrections removed the employee ID cases. Verify existing data survives the name limit expansion and compare browser, API and SQLite constraints.
 
 ## Batch 2 reliability and security
 
@@ -362,3 +362,184 @@ History loaded without equipment calls and reached page 2. A simulated equipment
 | Combined | 200 | 100% | 8.8 ms | 19.7 ms | 42.6 ms |
 
 Every response returned 200 and 50 unique records. A separate four-page traversal returned all 200 distinct request IDs. The threshold is 95% within three seconds. This measures local page latency. Other browsers, production deployment and student manual verification remain pending.
+
+## Batch 3 profiles, accounts and asset tags
+
+Run on 30 December 2026 on Windows, .NET 10, EF Core 10.0.16, SQLite, Node 24.19.0 and local Chrome. All runs used isolated synthetic databases. The active database and the earlier QA database kept their SHA-256 hashes.
+
+| Check | Result |
+|---|---|
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as two parallel filtered halves | 101 passed (28 + 73), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | No pending changes |
+| `git diff --check` | Passed |
+
+The count before the four approved removals was 98, excluding a temporary browser host that needed its own environment variable. Removing EmployeeId deleted one concurrency test and replaced one normalization test with a profile round trip. A new theory adds four cases that prove each removed field is rejected. 98 − 1 + 4 = 101. The first run of the new upgrade assertion failed four cases because the test composed a raw SQL query incorrectly. A single scalar query fixed the test.
+
+### Batch 3 migration
+
+- A fresh database applied all six migrations.
+- A populated v0.4.0 database with 40 users, 50 equipment and 200 requests upgraded with every row preserved. Foreign key and integrity checks passed. Unknown legacy dates stayed NULL and the schema matched a fresh install.
+- Downgrade to AddReliabilityControls, upgrade and a repeated update passed.
+- AddProfiles was corrected in place. It appeared in no commit, local ref or checked remote head, and the active database had not applied it. The earlier QA database holds the superseded version and must not be used with this build.
+- SQLite rebuilds tables with foreign keys switched off outside a transaction. An interruption can leave a partial upgrade. Follow the [backup and restore steps](../README.md#back-up-before-upgrading).
+
+### Batch 3 browser verification
+
+A script drove headless Chrome over HTTPS against the real API and Vite server at 1280 × 800 and 360 × 720. All 102 checks passed, including the two NFR-04 checks. They cover:
+
+- facility and user profile fields, validation messages and saved values
+- absence of the four removed fields
+- generated asset tags and the lost-response warning, with one saved record
+- My account, role navigation, denied pages and 403 responses
+- wrong, mismatched and successful password changes, and revocation of a second session
+- deactivation, reactivation and rejection of old sessions
+- page width on each visited screen and unexpected console errors
+
+This is automated evidence in one browser. It does not replace student testing.
+
+### Batch 3 NFR-04
+
+**Passed.** 50 equipment, 200 requests, four supervisors and one technician. Each user made 20 GETs per endpoint. All five calls overlapped in all 40 batches. Every response returned 200 and 50 unique records. The threshold is 95% within three seconds.
+
+| Endpoint | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 19.6 ms | 30.7 ms | 35.6 ms |
+| /api/requests | 100 | 100% | 16.5 ms | 41.7 ms | 47.7 ms |
+| Combined | 200 | 100% | 18.2 ms | 37.2 ms | 47.7 ms |
+
+### Batch 3 student manual testing
+
+| Area | Student-reported result |
+|---|---|
+| Facility profile | Passed before the approved removals. Recheck the corrected form. |
+| User profile | Creation completed. Remaining checks pending. |
+| Equipment profile and asset tags | Passed |
+| Deactivation and reactivation | Passed, 7/7 |
+
+Remaining checks on the corrected build:
+
+- [ ] MT-01 Facility shows name, location, description, contact email and phone only. Edit, save and reload.
+- [ ] MT-02 Facility rejects a blank name and an invalid contact email.
+- [ ] MT-03 Add and edit a user with phone and specialization. No employee ID or job title appears.
+- [ ] MT-04 A duplicate email is rejected and the draft stays.
+- [ ] MT-05 My account is read-only and correct for each role.
+- [ ] MT-06 A technician and a supervisor cannot open Users or Facility.
+- [ ] MT-07 A wrong current password and a mismatched confirmation show clear messages.
+- [ ] MT-08 A valid password change returns to sign-in. The old password fails and the new one works.
+- [ ] MT-09 A second browser signed in as the same user loses its session after the change.
+- [ ] MT-10 Repeat MT-01, MT-03 and MT-05 at 360 px width without sideways scrolling.
+- [ ] MT-11 Edit your own administrator account. No password field appears and the text points to My account. A profile change still saves.
+- [ ] MT-12 Reset another user's password. That user is signed out and can sign in with the new password only.
+
+## Final design corrections
+
+Run on 30 December 2026 in the Batch 3 environment with isolated synthetic databases. The active and earlier QA databases kept their SHA-256 hashes.
+
+| Check | Result |
+|---|---|
+| New tests before the fix | 1 failed, 6 passed. The own-account reset returned 204 instead of 400 |
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as two parallel filtered halves | 103 passed (28 + 75), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | No pending changes |
+| Targeted browser check at 1280 and 360 px | 30 of 30 passed |
+
+The two new tests raise the count from 101 to 103. They cover rejection with a new and the current password, rejection when combined with a role change, a stale version, an unchanged account and session, a normal own-profile edit, the My account change, and a reset by another administrator with revoked sessions.
+
+The browser check covers the hidden field, the direct API rejection, a reset of another user, the ended session, the My account change and page width. Its first run reported five failures. The script expected the wrong landing page and exceeded the login limit of five attempts per minute. After correcting the script, the run passed without application changes.
+
+The Batch 3 NFR-04 measurement was not repeated because the list endpoints did not change. D12, D13 and D14 are design decisions. Their migrations and the sensor command do not exist yet, so nothing was tested for them.
+
+## Batch 4 activity log and reopening
+
+Run on 30 December 2026 in the Batch 3 environment with isolated synthetic databases. The active and earlier QA databases kept their SHA-256 hashes.
+
+| Check | Result |
+|---|---|
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as three parallel filtered parts | 129 passed (26 + 28 + 75), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | No pending changes |
+| Batch 4 browser script at 1280 and 360 px, all three roles | 94 of 94 passed |
+| Batch 3 browser regression with NFR-04 | 102 of 102 passed |
+| `git diff --check` | Passed |
+
+All 103 earlier test cases still run. Five needed changes because the old decision columns are gone or the reopen route now exists. They read the decision from ACTIVITY_LOG, expect 400 for an empty reopen body and no longer insert invalid values into removed columns. ACTIVITY_LOG has its own constraint tests. The 26 new cases cover:
+
+- each event type, the actor and time, and absence of secrets
+- no event after stale, unauthorized, duplicate, invalid or replayed operations
+- rollback of nine kinds of change when the event cannot be saved
+- role limits at the API and inside the services, filters and paging
+- reopening rules, three review cycles, durations and competing supervisors
+- database constraints and the refusal to change or delete an event
+
+### Batch 4 migration
+
+- A fresh database applied all seven migrations.
+- A populated v0.4.0 database with 40 users, 50 equipment and 200 requests kept every row. 67 approvals and 67 rejections moved with the same reviewer, time and reason. Foreign key and integrity checks passed. The schema matched a fresh install.
+- Ten kinds of damaged legacy data each stopped the upgrade and left the database unchanged.
+- The process was killed after each of the 27 statements before the final commit. All 27 databases reopened unchanged and the 200 requests matched. In 23 cases an unfinished journal was on disk. A rerun of the upgrade then succeeded.
+- Downgrade restored the original columns and values when only cycle 1 decisions existed. It refused to run when other history would be lost.
+
+### Batch 4 browser verification
+
+The new script covers approval, reopening and rejection with history, required and blank reasons, cancellation, a lost response, a failed action from the details and the list, a stale second supervisor, technician history, denied pages and 403 responses, and every filter and state of the activity log.
+
+### Batch 4 NFR-04
+
+**Passed.** Same workload as Batch 3, with 150 of the 200 requests decided and 50 of those reopened. All five calls overlapped in all 40 batches.
+
+| Endpoint | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 12.0 ms | 27.8 ms | 79.2 ms |
+| /api/requests | 100 | 100% | 13.1 ms | 26.4 ms | 56.2 ms |
+| Combined | 200 | 100% | 12.7 ms | 27.8 ms | 79.2 ms |
+
+### Failures and corrections
+
+- Two new tests first failed because the response time could not be rebuilt by the test client. The history now also returns the start time of the cycle.
+- The first interruption script killed the upgrade only after it had committed, so it proved nothing. The statement-by-statement test above replaced it.
+- The browser script found that a fast click after Cancel could close the next dialog. Fixed and rerun.
+
+### Batch 4 student manual testing
+
+Pending. Use a new isolated database, because the Batch 3 QA database has the earlier schema. MT-01 to MT-12 also remain pending.
+
+- [ ] MT-13 As a supervisor, approve a request. Its history shows the decision, your name, the time and the response time.
+- [ ] MT-14 Reopen that request. A blank reason is refused. A valid reason returns it to Pending in review cycle 2 and keeps the first decision.
+- [ ] MT-15 Reject the reopened request. The history shows all three entries in order.
+- [ ] MT-16 As the technician who submitted it, read the history. No Approve, Reject or Reopen button appears.
+- [ ] MT-17 Open the same request as two supervisors. Decide in one window, then in the other. The second sees the latest state and saves nothing.
+- [ ] MT-18 As an administrator, change a user, the facility and an equipment record. Each change appears in the Activity log with your name.
+- [ ] MT-19 Filter the Activity log by type, person, target and date. Clear restores the full list.
+- [ ] MT-20 As a supervisor and as a technician, open `#activity`. Access is denied.
+- [ ] MT-21 Repeat MT-14 and MT-19 at 360 px width without sideways scrolling.
+
+## Batch 4 unchanged updates
+
+Run on 30 December 2026 in the same environment with isolated databases.
+
+| Check | Result |
+|---|---|
+| New tests before the fix | 1 failed, 4 passed. The unchanged save attempted a write |
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as three parallel filtered parts | 134 passed (31 + 28 + 75), zero failed or skipped |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| Pending model changes | None. No migration was needed |
+| Batch 4 browser script, with six unchanged-save checks added | 100 of 100 passed |
+| Batch 3 browser regression with NFR-04 | 102 of 102 passed |
+| `git diff --check` | Passed |
+
+The five new tests cover:
+
+- identical data and data that differs only in spaces, email case or blank optional fields, with database triggers that reject any write
+- role, sign-in, CSRF, validation, stale version, duplicate email and own-password checks on unchanged data
+- each editable field of the three records, one version step and one event per change
+- password resets and role changes with unchanged details, including a reset to the same password
+- an unchanged save competing with a real edit
+
+`EachCatalogedChangeRecordsItsEventsWithoutSecrets` expected an event for an unchanged save. It now expects none.
+
+- [ ] MT-22 Save a user, the facility and an equipment record without changing anything. The save succeeds and the Activity log shows no new entry. Pending with the other manual checks.

@@ -76,3 +76,37 @@ Student inspection found that annotation panels had replaced model elements. The
 | Submission recovery | Independent review identified a delayed response that could clear a newer retry key. Storage reads could throw on blocked access or malformed JSON. | Guarded cleanup by attempt ID and form lifetime. Blocked unsafe writes on storage failure. The delayed-response test returned one row for the newer attempt and history remained accessible. |
 
 The [test record](testing.md#batch-2-reliability-and-security) includes migration and regression evidence.
+
+## Batch 3 corrections
+
+| Module | Reason | Change and result |
+|---|---|---|
+| User and Facility profiles | The student found four attributes redundant with identity, role and location data. | Removed B3-C01 to B3-C04 with the EmployeeId normalization, index and conflict handling. Tests moved from 98 to 101 passing. |
+| [Equipment form](../src/frontend/src/Equipment.tsx) | Independent review found that a lost response invited a retry that registers a second record. Generated tags had removed the old duplicate-tag protection. | Network failures and server errors on registration now say the record may exist. The browser check dropped a committed response and found one record and an intact draft. |
+| [AuthService](../src/backend/Services/AuthService.cs) | Review found a small race where a competing change could report the wrong error. Found by reading, not reproduced. | Recheck the version before verifying the password. The existing concurrency test still passes. |
+| [Equipment tests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) | Several invalid bodies also sent `assetTag`, so they failed for that reason alone. | Each body now has one defect. All still return 400. |
+
+## Final design corrections
+
+| Module | Reason | Change and result |
+|---|---|---|
+| [AdministrationService](../src/backend/Services/AdministrationService.cs), [Users form](../src/frontend/src/Users.tsx) | An administrator could replace their own password without the current one. A new test reproduced it with a 204 response. | Added one check in the existing write transaction and a specific error. The form hides the field and reuses one own-account condition. Tests moved from 101 to 103 passing. |
+| [Account tests](../tests/Mms.Api.Tests/AccountSecurityTests.cs) | Independent review found an unused role argument, so a role change combined with an own password was untested. | Added that case. It returns 400 as expected. |
+
+## Batch 4 activity log and reopening
+
+| Module | Reason | Change and result |
+|---|---|---|
+| [MaintenanceRequest](../src/backend/Domain/MaintenanceRequest.cs) | Decision fields would duplicate the activity history and lose earlier cycles. | Removed the four members. Decisions return their event. The list and detail responses keep the same fields. |
+| [MaintenanceService](../src/backend/Services/MaintenanceService.cs) | Reopening needs the same checks as approval and rejection. | One shared transition method replaces the review method. Existing review tests still pass. |
+| MaintenanceService | Independent review: a server clock behind the last event gave an unexplained 500. | Returns a specific 409. The order test now also fails if the last event is ignored. |
+| [Requests](../src/frontend/src/Requests.tsx) | Independent review: a failed action ended in a success notice and lost the typed reason. | The dialog returns with the reason and says the action was not saved. Browser checks cover both views. |
+| Requests | A late close event could clear a newly opened dialog. Found by the browser script. | Cancel clears the state directly and old events are ignored. 88 of 88 checks passed after the fix. |
+| [MmsDbContext](../src/backend/Data/MmsDbContext.cs) | Independent review: a tracked event could be deleted. | Saving a deleted event is refused and tested. |
+| [Service tests](../tests/Mms.Api.Tests/ReopeningTests.cs) | Independent review: the role checks inside the services had no direct test. | Added one test that calls the services without the controllers. |
+
+## Batch 4 unchanged updates
+
+| Module | Reason | Change and result |
+|---|---|---|
+| User, Facility and Equipment, AdministrationService | Saving a form without changes advanced the version and recorded an event. A new test with blocked writes reproduced it with a 500. | The update methods compare normalized values and return whether they changed. The service stops before saving when nothing changed. The new password hash is part of the same update, so the version still advances once. Tests moved from 129 to 134 passing. |

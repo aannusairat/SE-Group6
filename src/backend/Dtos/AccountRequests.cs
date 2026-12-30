@@ -19,7 +19,7 @@ public sealed class LoginRequest
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class AccountRequest
 {
-    [Required, VisibleLabel(100)]
+    [Required, VisibleLabel(150)]
     public required string FullName { get; init; }
 
     [Required, AccountEmail]
@@ -31,7 +31,14 @@ public class AccountRequest
     [StringLength(128, MinimumLength = 12), RegularExpression(@"[\s\S]*\S[\s\S]*")]
     public string? Password { get; init; }
 
-    public AccountChanges Changes() => new(FullName, Email, Enum.Parse<UserRole>(Role), Password);
+    [OptionalLabel(30)]
+    public string? PhoneNumber { get; init; }
+
+    [OptionalLabel(100)]
+    public string? Specialization { get; init; }
+
+    public AccountChanges Changes() => new(FullName, Email, Enum.Parse<UserRole>(Role), Password,
+        new UserProfile(PhoneNumber, Specialization));
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -42,8 +49,24 @@ public sealed class UpdateAccountRequest : AccountRequest
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed class DeactivateRequest
+public sealed class AccountStateRequest
 {
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int ExpectedVersion { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class ChangePasswordRequest
+{
+    [Required, MaxLength(128)]
+    public required string CurrentPassword { get; init; }
+
+    [Required, StringLength(128, MinimumLength = 12), RegularExpression(@"[\s\S]*\S[\s\S]*")]
+    public required string NewPassword { get; init; }
+
+    [Required, Compare(nameof(NewPassword))]
+    public required string Confirmation { get; init; }
+
     [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
     public required int ExpectedVersion { get; init; }
 }
@@ -56,11 +79,13 @@ public sealed class AccountEmailAttribute : ValidationAttribute
         RegexOptions.NonBacktracking);
 
     public override bool IsValid(object? value) =>
-        value is string email && email.Trim().Length <= 254 && Email.IsMatch(email.Trim());
+        value is null || value is string email && (string.IsNullOrWhiteSpace(email) || email.Trim().Length <= 254 && Email.IsMatch(email.Trim()));
 }
 
-public sealed record UserResponse(int UserId, string FullName, string Email, string Role, bool IsActive, int Version)
+public sealed record UserResponse(int UserId, string FullName, string Email, string Role, bool IsActive, int Version,
+    string? PhoneNumber, string? Specialization, DateTime? CreatedAt, DateTime? LastLoginAt)
 {
     public static UserResponse From(ActiveUser user) =>
-        new(user.UserId, user.FullName, user.Email, user.Role.ToString(), true, user.Version);
+        new(user.UserId, user.FullName, user.Email, user.Role.ToString(), true, user.Version,
+            user.PhoneNumber, user.Specialization, user.CreatedAt, user.LastLoginAt);
 }

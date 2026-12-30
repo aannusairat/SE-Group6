@@ -12,7 +12,7 @@ The IoT simulator is entirely internal to the backend. An internal scheduler per
 
 ## 2. Architecture Views
 
-The [native export checklist](../uml/rendered/README.md) records the current diagram review status. Use editable sources during Batch 1 review.
+The [native export checklist](../uml/rendered/README.md) records the current diagram review status. The diagrams show the final design. Section 13 states what is implemented.
 
 | View | Diagram |
 |---|---|
@@ -31,7 +31,7 @@ The application API dispatches requests to the following service components, def
 | AuthService | Login, logout, self-service password change, active sessions and authorization. |
 | AdministrationService | User accounts, roles, facility, equipment and spare part inventory. Account writes check BR-02 inside the SQLite transaction before deactivation or demotion. |
 | MaintenanceService | Idempotent submission, review and reopening, preventive schedules, and manual corrective/preventive work order creation and assignment. |
-| WorkOrderService | Controlled reassignment, assigned work execution and review, downtime, part usage, costs and atomic completion. |
+| WorkOrderService | Active technician lookup, controlled reassignment, assigned work execution and review, downtime, part usage, costs and atomic completion. |
 | ReportingService | Equipment maintenance history, dashboard and operational reports. |
 | MonitoringService | Presents sensor readings and alerts to authorized users. |
 | InternalScheduler | Periodically invokes the internal sensor worker, independently of user requests. |
@@ -92,7 +92,7 @@ Reviewed all documentation, course instructions, 18 Draw.io sources and their SV
 
 Keep the existing three tiers. Controllers validate explicit DTOs and expected versions. AuthService owns credential changes. AdministrationService owns profiles, activation and tag allocation. MaintenanceService owns request cycles and order creation. WorkOrderService owns reassignment and execution. Each service appends its own events through the same scoped EF context and transaction. General audit queries belong to AdministrationService. MaintenanceService projects owner-scoped decision history. ReportingService derives first and cycle durations. See [data model](data_model.md), [security](security.md) and [delivery order](enhancement_checklist.md).
 
-The approved design supersedes the baseline table count and review rules. The released application still uses four tables. The in-process sensor worker and transient sessions retain their existing boundaries.
+The approved design supersedes the baseline table count and review rules. The released v0.4.0 application uses four tables. The current branch adds the fifth, ACTIVITY_LOG. The in-process sensor worker and transient sessions retain their existing boundaries.
 
 ## 11. Final design decisions
 
@@ -111,3 +111,43 @@ The [HTTP contracts](../src/backend/Dtos/Pagination.cs) accept `page` and `pageS
 Search uses a trimmed literal substring of up to 200 UTF-16 units. SQLite handles matching. Offset pages reflect the current data at each read. Concurrent inserts or edits can move records between pages. Existing asset-tag and owner/request indexes support equipment and technician queries. Supervisor ordering uses the request primary key. The current user workload uses a database sort with a bounded result.
 
 The [administration service](../src/backend/Services/AdministrationService.cs) and [maintenance service](../src/backend/Services/MaintenanceService.cs) use scoped EF queries. The [browser](../src/frontend/src/Pages.tsx) cancels obsolete reads and offers a separate retry on each list. Supervisor cards retain the description and decision details required by the existing quick review. The technician picker loads equipment independently of history.
+
+## 13. Final design corrections
+
+The student approved D11 to D14 on 30 December 2026. The [decision record](enhancement_checklist.md#final-design-corrections) lists them. The three tiers, 13 entities and service boundaries stay the same.
+
+| Topic | Implemented now | Final design |
+|---|---|---|
+| Tables | Five, including the first stage of ACTIVITY_LOG | 13, added in [stages](data_model.md#staged-schema-delivery) |
+| Own password | Blocked in user management and changed under My account | Same. ActivityLog records both |
+| Services | Auth, Administration and Maintenance | Adds WorkOrder, Reporting, Monitoring, scheduler and sensor worker |
+
+AuthService and AdministrationService both use the transient session store. AdministrationService revokes a user's sessions after a password reset, role change or deactivation.
+
+Two lookups are design contracts for later releases. Neither is implemented.
+
+| Operation | Release | Access and result |
+|---|---|---|
+| `listActiveTechnicians()` in WorkOrderService | v0.5.0 | Supervisors only. Returns the ID and full name of active technicians for assignment and reassignment. Excludes email, phone and other profile fields. The write transaction rechecks eligibility. Order creation and reassignment use one shared check. |
+| `listSpareParts(page)` in AdministrationService | v0.7.0 | Administrators read the full inventory. A technician with an InProgress order assigned to them reads part ID, name, description and available quantity to record usage, without prices. Supervisors read parts, quantities and prices (D15). Everyone else receives 403. |
+
+Lists of preventive activities, work orders, equipment history, readings and alerts take a page argument and follow the bounds in section 12.
+
+## 14. Batch 4 implementation
+
+[ActivityLog](../src/backend/Domain/ActivityLog.cs) is an append-only entity in the existing context. No new service, repository or package was added.
+
+- [AdministrationService](../src/backend/Services/AdministrationService.cs) saves the change, appends its events and commits both together. It also serves the administrator list.
+- `User`, `Facility` and `Equipment` normalize an update, compare it with the current values and report whether anything changed. The service saves and records an event only for a real change.
+- [MaintenanceService](../src/backend/Services/MaintenanceService.cs) uses one transition method for approval, rejection and reopening. It checks the supervisor, version, cycle and status under the SQLite writer.
+- [MaintenanceRequest](../src/backend/Domain/MaintenanceRequest.cs) keeps only the current status, version and cycle. Reviewer, response time and reason come from the decision event of the current cycle.
+
+| Route | Access | Behavior |
+|---|---|---|
+| GET /api/activity | Administrator | General events, newest first. Filters: `eventType`, `actor`, `search` for the target, `from` and exclusive `before` |
+| GET /api/requests/{id}/history | Supervisor, owning technician | Decisions and reopenings, oldest first, with the response time of each decided cycle |
+| POST /api/requests/{id}/reopen | Supervisor | Send `expectedVersion`, `expectedCycle`, `reason` and `confirmed: true` |
+
+Both lists use the page bounds in section 12. CD02 and SD02 now show the page argument on `decisionHistory`.
+
+First response is the cycle 1 decision minus the submission time. Later cycles start at their reopening. A pending cycle has no duration.

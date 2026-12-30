@@ -43,8 +43,8 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers t
 - **Primary actor:** Administrator
 - **Requirements:** FR-02
 - **Precondition:** Administrator authenticated.
-- **Main success scenario:** Create or edit a profile, assign one role, deactivate or reactivate an account. Require fresh login on reactivation. Record sensitive changes atomically. Apply D10 profile validation and check active assignments in the same transaction.
-- **Alternative flow:** Reject a duplicate email or EmployeeId, stale version, invalid role, change stranding an open order or change that would leave no active Administrator. Keep the account and session intact on rejection. An Administrator may deactivate or demote themselves when another active Administrator remains.
+- **Main success scenario:** Create or edit a profile, assign one role, deactivate or reactivate an account. Require fresh login on reactivation. Reset the password of another account when needed and revoke its sessions. Record sensitive changes atomically. Apply D10 profile validation and check active assignments in the same transaction.
+- **Alternative flow:** Reject a duplicate email, stale version, invalid role, change stranding an open order, reset of the administrator’s own password or change that would leave no active Administrator. Direct the administrator to UC20 for their own password. Keep the account and session intact on rejection. An Administrator may deactivate or demote themselves when another active Administrator remains.
 - **Postcondition:** Account changes saved.
 
 ## UC06 — Update Facility Information
@@ -70,7 +70,7 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers t
 - **Primary actor:** Administrator
 - **Requirements:** FR-13
 - **Precondition:** Administrator authenticated.
-- **Main success scenario:** Register or edit spare part, unit price and stock quantity.
+- **Main success scenario:** Browse the paged inventory. Register or edit spare part, unit price and stock quantity.
 - **Alternative flow:** Negative price or stock: reject.
 - **Postcondition:** Inventory data saved.
 
@@ -106,7 +106,7 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers t
 - **Primary actor:** Supervisor
 - **Requirements:** FR-08
 - **Precondition:** Supervisor authenticated and active technician available. Creation requires an approved request or active schedule. Reassignment requires an existing Assigned or InProgress order.
-- **Main success scenario:** Select exactly one valid source; derive equipment; set priority and assign technician; save Assigned order. If preventive, advance schedule due date in same transaction.
+- **Main success scenario:** Select exactly one valid source; derive equipment; choose from the active technician list, which shows names only; set priority and assign technician; save Assigned order. If preventive, advance schedule due date in same transaction.
 - **Alternative flow:** Source invalid, duplicate occurrence/request, or inactive technician: no write.
 - **Postcondition:** Assigned order created; next schedule date advanced only for preventive source.
 - **Reassignment flow:** Keep the source and due date unchanged. For reassignment, the supervisor selects an Assigned or InProgress order, confirms a different active technician and supplies a reason. Check the version, eligibility and status in the write transaction. Preserve status, start and maintenance data. Append the actor, UTC time, reason and both assignees atomically. Cancel without writes or reject stale, invalid, Completed or Reviewed orders. The former assignee immediately loses progress access.
@@ -125,7 +125,7 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers t
 - **Primary actor:** Administrator or Supervisor
 - **Requirements:** FR-17, FR-18
 - **Precondition:** Administrator or supervisor authenticated.
-- **Main success scenario:** Show equipment, requests, orders, upcoming maintenance, alerts and metrics: first response time and cycle durations, separate corrective and preventive downtime and repair cost.
+- **Main success scenario:** Show equipment, requests, orders, upcoming maintenance, alerts and metrics: first response time and cycle durations, and equipment downtime and repair cost, each reported separately for corrective and preventive work.
 - **Alternative flow:** No data: show empty/zero as appropriate; an unanswered cycle has no duration. Retain first response after reopening.
 - **Postcondition:** Operational summaries displayed.
 
@@ -169,20 +169,20 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers t
 
 - **Trigger:** Time (Periodic Trigger); the simulation is executed by the internal IoT component.
 - **Requirements:** FR-19
-- **Precondition:** Internal simulation worker runs; active configured sensors exist.
+- **Precondition:** The one-time setup command has registered sensors for existing equipment. The internal simulation worker runs.
 - **Main success scenario:** At configured interval generate and store reading per active sensor; evaluate its threshold; create linked alert if exceeded.
 - **Alternative flow:** No active sensors: no readings; failed write: avoid incomplete or duplicate record.
 - **Postcondition:** Reading stored; alert generated only when threshold exceeded.
 
 ## UC20 — Change own password
 
-- **Actor:** Any active account. **Requirement:** FR-01.
+- **Actor:** Any active account, through My account. **Requirement:** FR-01.
 - Verify the current password and new password policy. Commit the new hash and PasswordChanged event together. Revoke all sessions and require login. Invalid credentials or stale state leave the account unchanged.
 
 ## UC21 — Read administrative activity
 
 - **Actor:** Administrator. **Requirement:** FR-21, BR-13.
-- Read paged general events by time, actor or event type. Exclude request decisions and all secrets. Deny other roles. UC09 and UC16 provide the separate history projection.
+- Read paged general events by time, actor or event type. Exclude request decisions and all secrets. Deny other roles. The first Administrator created from the command line has no event (D13). UC09 and UC16 provide the separate history projection.
 
 ## Detailed sub-cases
 
@@ -212,7 +212,7 @@ Approval/rejection, starting versus viewing, administrative CRUD operations and 
 | Execute, reassign and review orders | UC12, UC17, UC18, UC13 | [SD04](../uml/Sequence%20Diagram/SD04_work_order_execution.drawio) | [AD03](../uml/Activity%20Diagram/AD03_work_order_execution.drawio) |
 | Internal IoT monitoring | UC19, UC15 | [SD05](../uml/Sequence%20Diagram/SD05_internal_iot_monitoring.drawio) | [AD04](../uml/Activity%20Diagram/AD04_internal_iot_monitoring.drawio) |
 
-These diagrams model the core behavior; CRUD and reporting remain covered by their existing use cases. Service operations are represented in the [application service class diagram](../uml/Class%20Diagram/CD02_application_services.drawio), while persistent domain entities and invariants are represented in the [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio) and [ERD](../uml/ERD/erd_diagram.drawio). Implementation remains pending.
+These diagrams model the core behavior; CRUD and reporting remain covered by their existing use cases. Service operations are represented in the [application service class diagram](../uml/Class%20Diagram/CD02_application_services.drawio), while persistent domain entities and invariants are represented in the [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio) and [ERD](../uml/ERD/erd_diagram.drawio). The [traceability matrix](traceability_matrix.md) records which use cases are implemented.
 
 ### Planned B5 list behavior
 

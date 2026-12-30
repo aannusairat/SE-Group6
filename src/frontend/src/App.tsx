@@ -3,9 +3,11 @@ import { ApiError, errorMessage } from './api'
 import { AuthProvider, useAuth } from './Auth'
 import { EmailField, Notice, PasswordField } from './Shared'
 import { Users } from './Users'
+import { Account } from './Account'
 import { Facility } from './Facility'
 import { Equipment } from './Equipment'
 import { Requests } from './Requests'
+import { Activity } from './Activity'
 
 function Login() {
   const { signIn, notice } = useAuth()
@@ -34,7 +36,7 @@ function Login() {
         Maintenance Management System
       </div>
       <h1 className="h3 fw-bold mb-4">Sign in</h1>
-      <Notice message={error || notice} success={!error && notice === 'You have signed out.'} />
+      <Notice message={error || notice} success={!error && (notice === 'You have signed out.' || notice.startsWith('Password changed.'))} />
       <form onSubmit={submit}>
         <fieldset disabled={busy}>
           <EmailField login />
@@ -76,7 +78,7 @@ function Layout() {
   if (!user) return <Login />
   const admin = user.role === 'Administrator'
   const activePage = page || (admin ? '#users' : '#account')
-  const restricted = activePage === '#users' || activePage === '#facility'
+  const restricted = ['#users', '#facility', '#activity'].includes(activePage)
   const denied = restricted ? !admin : activePage === '#requests' && admin
 
   return <div className="workspace">
@@ -87,6 +89,7 @@ function Layout() {
         {admin && <a href="#users" aria-current={activePage === '#users' ? 'page' : undefined}>Users</a>}
         {admin && <a href="#facility" aria-current={activePage === '#facility' ? 'page' : undefined}>Facility</a>}
         <a href="#equipment" aria-current={activePage === '#equipment' ? 'page' : undefined}>Equipment</a>
+        {admin && <a href="#activity" aria-current={activePage === '#activity' ? 'page' : undefined}>Activity log</a>}
         {!admin && <a href="#requests" aria-current={activePage === '#requests' ? 'page' : undefined}>Requests</a>}
       </nav>
       <button type="button" className="btn sign-out" onClick={logout} disabled={busy}>
@@ -99,15 +102,9 @@ function Layout() {
         activePage === '#requests' ? <Requests technician={user.role === 'Technician'} /> :
         activePage === '#users' ? <Users /> :
         activePage === '#facility' ? <Facility /> :
+        activePage === '#activity' ? <Activity /> :
         activePage === '#equipment' ? <Equipment /> :
-        <>
-          <h1>My account</h1>
-          <dl className="account border rounded-3 p-4">
-            <dt>Full name</dt><dd>{user.fullName}</dd>
-            <dt>Email</dt><dd>{user.email}</dd>
-            <dt>Role</dt><dd className="mb-0">{user.role}</dd>
-          </dl>
-        </>}
+        <Account user={user} />}
     </main>
   </div>
 }

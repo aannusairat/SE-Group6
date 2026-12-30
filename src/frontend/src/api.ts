@@ -7,6 +7,10 @@ export interface User {
   email: string
   role: typeof roles[number]
   isActive: boolean
+  phoneNumber: string | null
+  specialization: string | null
+  createdAt: string | null
+  lastLoginAt: string | null
 }
 
 export class ApiError extends Error {
@@ -35,16 +39,26 @@ async function send(path: string, options: RequestInit) {
   })
   if (!response.ok) {
     const status = response.status
-    if (status === 409) {
+    if (status === 409 || status === 400) {
       const problem = await response.json()
+      if (problem.type === 'urn:mms:current-password')
+        throw new ApiError(status, 'Current password is incorrect.', problem.type)
+      if (problem.type === 'urn:mms:own-password')
+        throw new ApiError(status, 'Change your own password under My account.', problem.type)
+      if (problem.type === 'urn:mms:account-state')
+        throw new ApiError(status, 'The account already has this status. Refresh the account.', problem.type)
+      if (problem.type === 'urn:mms:tag-exhausted')
+        throw new ApiError(status, 'No further asset tags are available.', problem.type)
       if (problem.type === 'urn:mms:stale-version')
         throw new ApiError(status, 'This record changed. Refresh to compare it with your draft.', problem.type)
       if (problem.type === 'urn:mms:submission-conflict')
         throw new ApiError(status, 'This submission ID belongs to a different request. Check your history.', problem.type)
       if (problem.type === 'urn:mms:request-reviewed')
         throw new ApiError(status, 'Another review already resolved this request. Check the latest decision.')
-      if (problem.type === 'urn:mms:duplicate-tag')
-        throw new ApiError(status, 'Asset tag already in use. Enter a different tag.')
+      if (problem.type === 'urn:mms:request-pending')
+        throw new ApiError(status, 'This request is already pending. Check the latest status.')
+      if (problem.type === 'urn:mms:server-clock')
+        throw new ApiError(status, 'The server clock is behind the last recorded change. Ask an administrator to check it.', problem.type)
       if (problem.type === 'urn:mms:last-administrator')
         throw new ApiError(status, 'Keep at least one active administrator. Assign another administrator first.')
     }

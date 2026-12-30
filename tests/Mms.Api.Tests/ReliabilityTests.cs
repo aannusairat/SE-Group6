@@ -23,7 +23,7 @@ public sealed class ReliabilityTests : MmsApiTest
         await Login(admin);
         var account = new { fullName = name, email = StaffEmail, role = "Technician", password };
         Assert.Equal(HttpStatusCode.BadRequest, (await Write(admin, "users", account)).StatusCode);
-        var asset = new { name, assetTag = "P-1", status = "Operational" };
+        var asset = new { name, category = "Pumps", location = "Amman", status = "Operational" };
         Assert.Equal(HttpStatusCode.BadRequest, (await Write(admin, "equipment", asset)).StatusCode);
         var facility = new { name = "Plant", location = name, expectedVersion = 1 };
         Assert.Equal(HttpStatusCode.BadRequest, (await Write(admin, "facility", facility, HttpMethod.Put)).StatusCode);
@@ -34,14 +34,14 @@ public sealed class ReliabilityTests : MmsApiTest
         Assert.Equal(HttpStatusCode.BadRequest, (await Write(admin, "users/2",
             new { fullName = name, email = StaffEmail, role = "Technician", expectedVersion = 1 }, HttpMethod.Put)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Write(admin, "equipment/1",
-            new { name, status = "Operational", expectedVersion = 1 }, HttpMethod.Put)).StatusCode);
+            new { name, status = "Operational", expectedVersion = 1, category = "Pumps", location = "Amman" }, HttpMethod.Put)).StatusCode);
     }
 
     [Fact]
     public async Task LabelLimitsApplyAfterTrimmingAndWritesRequirePositiveVersions()
     {
         await Login(admin);
-        var name = new string('a', 100);
+        var name = new string('a', 150);
         var location = new string('ب', 200);
         var details = new { name = " " + name + " ", location = " " + location + " ", expectedVersion = 1 };
         Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "facility", details, HttpMethod.Put)).StatusCode);
@@ -65,10 +65,10 @@ public sealed class ReliabilityTests : MmsApiTest
         Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "users", account)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Write(admin, "users", account with { email = "b" + email })).StatusCode);
         var description = new string('a', 2000);
-        var asset = new { name = "Pump", assetTag = "P-1", status = "Operational", description = " " + description + " " };
-        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "equipment", asset)).StatusCode);
+        var asset = new { name = "Pump", category = "Pumps", location = "Amman", status = "Operational", description = " " + description + " " };
+        Assert.Equal(HttpStatusCode.OK, (await Write(admin, "equipment", asset)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Write(admin, "equipment",
-            asset with { assetTag = "P-2", description = description + "a" })).StatusCode);
+            asset with { description = description + "a" })).StatusCode);
         Assert.Equal(description, (await admin.GetFromJsonAsync<EquipmentResponse>("/api/equipment/1"))!.Description);
     }
 
@@ -111,8 +111,8 @@ public sealed class ReliabilityTests : MmsApiTest
         var name = " " + label + " ";
         var account = new { fullName = name, email = StaffEmail, role = "Technician", password };
         Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "users", account)).StatusCode);
-        var asset = new { name, assetTag = "P-1", status = "Operational" };
-        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "equipment", asset)).StatusCode);
+        var asset = new { name, category = "Pumps", location = "Amman", status = "Operational" };
+        Assert.Equal(HttpStatusCode.OK, (await Write(admin, "equipment", asset)).StatusCode);
         var facility = new { name, location = name, expectedVersion = 1 };
         Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "facility", facility, HttpMethod.Put)).StatusCode);
         Assert.Equal(label, (await admin.GetFromJsonAsync<UserResponse>("/api/users/2"))!.FullName);
@@ -128,13 +128,13 @@ public sealed class ReliabilityTests : MmsApiTest
     {
         await Login(admin);
         await AddStaff();
-        await Write(admin, "equipment", new { name = "Pump", assetTag = "P-1", status = "Operational" });
+        await Write(admin, "equipment", new { name = "Pump", category = "Pumps", location = "Amman", status = "Operational" });
         using var other = Client();
         await Login(other);
         object Changes(string name, int expectedVersion = 1) => path switch
         {
             "facility" => new { name, location = "Amman", expectedVersion },
-            "equipment/1" => new { name, status = "Operational", expectedVersion },
+            "equipment/1" => new { name, status = "Operational", expectedVersion, category = "Pumps", location = "Amman" },
             _ => new { fullName = name, email = StaffEmail, role = "Technician", expectedVersion }
         };
         var results = await Task.WhenAll(Write(admin, path, Changes("First"), HttpMethod.Put),
@@ -164,8 +164,8 @@ public sealed class ReliabilityTests : MmsApiTest
         Assert.False(next!.HasNext);
         Assert.Equal(2, Assert.Single(first.Items).UserId);
         Assert.Equal(3, Assert.Single(next.Items).UserId);
-        await Write(admin, "equipment", new { name = "Pump", assetTag = "P-1", status = "Operational" });
-        var list = await admin.GetFromJsonAsync<PageResult<EquipmentSummary>>("/api/equipment?search=P-1&status=Operational");
+        await Write(admin, "equipment", new { name = "Pump", category = "Pumps", location = "Amman", status = "Operational" });
+        var list = await admin.GetFromJsonAsync<PageResult<EquipmentSummary>>("/api/equipment?search=EQP-000001&status=Operational");
         Assert.Equal("Pump", Assert.Single(list!.Items).Name);
         foreach (var query in new[] { "page=0", "page=2147483647", "pageSize=101", "pageSize=-1", "status=Unknown", "page=bad" })
             Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync("/api/equipment?" + query)).StatusCode);

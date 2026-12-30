@@ -189,7 +189,7 @@ These engineering decision IDs are independent of the detailed use case IDs in t
 | D07 | FR-02/08/09, BR-05/06/13/15, UC05/12/17/18, AD03, SD04, SD06, CD01/CD02, ERD | v0.5.0 handoff, audit, access and account races |
 | D08 | FR-09/17, BR-10, UC14/18, AD03, SD04, SD07, ERD | v0.5.0 and v0.6.0 intervals, v0.8.0 source totals |
 | D09 | NFR-02/06, UX-023, UCD01, SD01 | B5 and future landing transitions |
-| D10 | FR-02–04, NFR-07, UC05–07, CD01, SD06, ERD | B2/B3 boundaries, multilingual inputs, upgrade and uniqueness |
+| D10 | FR-02–04, NFR-07, UC05–07, CD01, SD06, ERD | B2/B3 boundaries, multilingual inputs and upgrade |
 
 ### Corrected model coverage
 
@@ -218,3 +218,46 @@ The [test record](testing.md#batch-2-reliability-and-security) covers the local 
 | FR-06, BR-14, D04, A05 | UC16, SD02, ERD | [Migration](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs), [service](../src/backend/Services/MaintenanceService.cs), [retry form](../src/frontend/src/Requests.tsx) | [Upgrade, owner isolation and replay](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs), browser response loss |
 | FR-02/05/06/07, BR-12, NFR-02/04, UX-007/015 | UC03/05/07/09/16, CD02 | [Paging](../src/backend/Dtos/Pagination.cs), [browser pages](../src/frontend/src/Pages.tsx) | [SQL projection and paging](../tests/Mms.Api.Tests/ReliabilityTests.cs), [workload](testing.md#batch-2-nfr-04) |
 | FR-02/06, NFR-06/07, UX-004/026, A07/08 | UC05/16, SD02/06 | [Users](../src/frontend/src/Users.tsx), [Requests](../src/frontend/src/Requests.tsx) | [Desktop and mobile checks](testing.md#batch-2-browser-verification) |
+
+## Batch 3 implementation
+
+The [test record](testing.md#batch-3-profiles-accounts-and-asset-tags) covers the local candidate. The student gave technical approval. Manual acceptance is pending.
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-03, UX-016, B3-C03/C04 | UC06, CD01, SD06, ERD | [Facility](../src/backend/Domain/Facility.cs), [page](../src/frontend/src/Facility.tsx) | [ProfileTests](../tests/Mms.Api.Tests/ProfileTests.cs), browser checks |
+| FR-02, UX-017, D10, B3-C01/C02 | UC05, CD01, SD06, ERD | [User](../src/backend/Domain/User.cs), [DTOs](../src/backend/Dtos/AccountRequests.cs), [page](../src/frontend/src/Users.tsx) | Round trip, rejected removed fields, limits |
+| FR-02, BR-02/15 reactivation | UC05, SD06 | [AdministrationService](../src/backend/Services/AdministrationService.cs) | [AccountSecurityTests](../tests/Mms.Api.Tests/AccountSecurityTests.cs), browser checks |
+| FR-01 password change | UC20, SD01 | [AuthService](../src/backend/Services/AuthService.cs), [Account](../src/frontend/src/Account.tsx) | AccountSecurityTests, two-session browser check |
+| FR-04/05, UX-019 | UC07, SD06, ERD | [Equipment service](../src/backend/Services/AdministrationService.Equipment.cs), [page](../src/frontend/src/Equipment.tsx) | [FacilityEquipmentTests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs), lost-response check |
+| NFR-04 | UC03, UC09 | List endpoints | [Workload](testing.md#batch-3-nfr-04) |
+| NFR-05, data preservation | ERD | [AddProfiles](../src/backend/Data/Migrations/20261230092850_AddProfiles.cs) | [Fresh and upgrade runs](testing.md#batch-3-migration) |
+
+## Final design corrections
+
+The student approved the corrections and the design baseline. Manual acceptance is pending.
+
+| Decision | Requirement and design | Implementation | Evidence |
+|---|---|---|---|
+| D11 | FR-01/02, BR-02/15, UC05, UC20, CD02, SD01, SD06 | [AdministrationService](../src/backend/Services/AdministrationService.cs), [UsersController](../src/backend/Controllers/UsersController.cs), [Users](../src/frontend/src/Users.tsx) | [AccountSecurityTests](../tests/Mms.Api.Tests/AccountSecurityTests.cs), [browser check](testing.md#final-design-corrections) |
+| D12 | FR-21, BR-13, CD01, ERD, [stages](data_model.md#staged-schema-delivery) | First stage in [Batch 4](#batch-4-implementation). v0.5.0 planned | [Populated upgrade](testing.md#batch-4-migration). v0.5.0 comparison planned |
+| D13 | FR-21, BR-13, UC21 | Implemented in Batch 4 | [ActivityLogTests](../tests/Mms.Api.Tests/ActivityLogTests.cs) |
+| D14 | FR-08/11/19, BR-04/11, UC10, UC12, UC19, ERD | Planned for v0.5.0 and v0.9.0 | Migration order and repeated setup run planned |
+| M2 lookups | FR-08/14, BR-05/08/12, UC08, UC12, UC18, CD02 | Planned for v0.5.0 and v0.7.0 | Role, resource and field exposure tests planned |
+| L7 | FR-17, UC14, SD07 | Planned for v0.8.0 | Separate downtime and cost totals planned |
+
+## Batch 4 implementation
+
+The [test record](testing.md#batch-4-activity-log-and-reopening) covers the local candidate. The student gave technical approval. Manual acceptance is deferred.
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-21, BR-13, FE-003, D01, D12, D13 | UC21, CD01, ERD, SD06 | [ActivityLog](../src/backend/Domain/ActivityLog.cs), [mapping](../src/backend/Data/MmsDbContext.cs), [administration](../src/backend/Services/AdministrationService.cs), [password change](../src/backend/Services/AuthService.cs) | [ActivityLogTests](../tests/Mms.Api.Tests/ActivityLogTests.cs): coverage, rollback, refused changes, constraints |
+| FR-21, BR-13 reading | UC21, CD02 | [Query](../src/backend/Services/AdministrationService.Activity.cs), [page](../src/frontend/src/Activity.tsx) | Role, filter and paging tests, browser checks |
+| FR-07, BR-03/15, FE-002 | UC09, SD02, CD01/02 | [MaintenanceRequest](../src/backend/Domain/MaintenanceRequest.cs), [MaintenanceService](../src/backend/Services/MaintenanceService.cs), [Requests](../src/frontend/src/Requests.tsx) | [ReopeningTests](../tests/Mms.Api.Tests/ReopeningTests.cs), browser checks |
+| FR-06/07, UX-009 history | UC09, UC16, SD02 | MaintenanceService, Requests | Owner, supervisor and denied reads |
+| FR-17, D05 metrics | UC14, SD07 | Calculated in [request DTOs](../src/backend/Dtos/MaintenanceRequests.cs) | First response and cycle durations across three cycles |
+| NFR-05, A01 | ERD, [migration](data_model.md#batch-4-physical-migration) | [AddActivityLog](../src/backend/Data/Migrations/20261230113211_AddActivityLog.cs) | [ActivityMigrationTests](../tests/Mms.Api.Tests/ActivityMigrationTests.cs), populated upgrade |
+| FR-02/03/04, FR-21, BR-15 unchanged updates | UC05, UC06, UC07, SD06 | [User](../src/backend/Domain/User.cs), [Facility](../src/backend/Domain/Facility.cs), [Equipment](../src/backend/Domain/Equipment.cs) and AdministrationService | [UnchangedUpdateTests](../tests/Mms.Api.Tests/UnchangedUpdateTests.cs), browser checks |
+| BR-04 linked-order limit | UC12, SD02 | Planned for v0.5.0 | [Mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050) |
+| D15, D16 | FR-13/14/19, UC08, UC18, UC19 | Planned for v0.7.0 and v0.9.0 | Role and repeated-setup tests planned |
