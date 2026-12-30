@@ -715,3 +715,13 @@ Pending. Start with the [review script](../tests/README.md#review-the-interface)
 - [ ] MT-38 As an administrator, deactivate a technician with open work. MMS refuses and explains why. The Activity log shows the reassignment from MT-37.
 - [ ] MT-39 Repeat MT-33 and MT-34 at 390 px width.
 - [ ] MT-40 Fill in a completion form and wait more than 30 minutes, then save. Sign in again as the same technician. Your entries are back and the order is still in progress.
+
+## Developer setup check
+
+Run on 30 December 2026 on one Windows computer with the certificate folder set up as in the [README](../README.md#first-time-setup).
+
+- The access lists of the certificate folder, `localhost.pem` and `localhost.key` name only the current Windows account.
+- The review script started MMS over HTTPS with that certificate. The health check returned 200 with certificate validation on.
+- All three review accounts signed in with the password read from the printed path.
+
+Not covered: a clean computer, and administrators, who can override access lists.

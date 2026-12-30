@@ -126,23 +126,75 @@ The repository is organized to separate application source code, documentation, 
 
 ### 4.3 Run MMS locally
 
-Use Windows PowerShell from the repository root. Install the .NET 10 SDK and Node.js 24 with npm 11. Verified with SDK 10.0.405, Node.js 24.19.0 and npm 11.17.0. Restore from NuGet and npm, build, test and apply the migration.
+Run every command in Windows PowerShell from the repository root.
+
+**Prerequisites:** Git, .NET 10 SDK, and Node.js 24 with npm 11. The [browser tests](tests/README.md#run-the-browser-tests) also need Google Chrome.
+
+#### First-time setup
 
 ```powershell
 dotnet tool restore
 dotnet restore MMS.slnx
-dotnet build MMS.slnx --no-restore
-dotnet test MMS.slnx --no-build
-dotnet ef database update --project src/backend --no-build
 npm.cmd --prefix src/frontend ci
-npm.cmd --prefix src/frontend run build
+
+$mmsCertDir = Join-Path $env:LOCALAPPDATA "MMS\tls"
+New-Item -ItemType Directory -Force $mmsCertDir
+icacls $mmsCertDir /inheritance:r /grant:r "$(whoami):(OI)(CI)F"
+dotnet dev-certs https --trust
+dotnet dev-certs https --export-path "$mmsCertDir\localhost.pem" --format PEM --no-password
+icacls $mmsCertDir
+icacls "$mmsCertDir\*"
 ```
 
-The migrations create or upgrade `%LOCALAPPDATA%\MMS\mms.db` with one sample facility and empty `USERS`, `EQUIPMENT` and `MAINTENANCE_REQUEST` tables on a fresh install. `AddMaintenanceRequests` upgrades v0.3.0 with request history, retaining the facility, users and equipment. To override the path, set `$env:Database__Path` to an absolute file path in the migration, bootstrap and API shells. `AddReliabilityControls` adds record versions and submission IDs. `AddProfiles` adds the facility, user and equipment profile fields. `AddActivityLog` adds the `ACTIVITY_LOG` table and moves existing request decisions into it. `AddWorkOrders` adds the work order tables and extends the log. The API opens an existing database. Health returns 503 for a missing file.
+The export includes an unencrypted private key, `localhost.key`. The first `icacls` command limits the folder to the signed-in Windows account. The last two must list only that account for the folder and both files. Trust only your own development certificate, never share the folder, and delete it when you stop working on MMS.
+
+#### Quick Start
+
+Use this for development checks and manual testing. It fills a new isolated database with sample records and never opens your development database.
+
+1. Start MMS:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tests/visual-review/start.ps1
+   ```
+
+2. Wait for the line `Password:   stored in <path>`.
+3. In a second terminal, read the password from that exact path:
+
+   ```powershell
+   Get-Content "<path>"
+   ```
+
+4. Open [MMS](https://localhost:5173/) and sign in. All three accounts share that password.
+
+   | Role | Email | Starts on |
+   |---|---|---|
+   | Administrator | admin@mms.example | Equipment |
+   | Supervisor | supervisor@mms.example | Maintenance requests |
+   | Technician | technician@mms.example | My work orders |
+
+5. Press Ctrl+C in the first terminal to stop MMS.
+
+Each start creates another database and password. To reopen one, see [review the interface](tests/README.md#review-the-interface). Never commit passwords, certificates or database files.
+
+#### Persistent development database
+
+Use this to keep your own data between sessions. The default file is `%LOCALAPPDATA%\MMS\mms.db`. For another file, set `$env:Database__Path` to the same absolute path in every terminal used below.
+
+1. Stop the API and [back up](#back-up-before-upgrading) an existing database.
+2. Build MMS, then create or upgrade the database:
+
+   ```powershell
+   dotnet build MMS.slnx
+   dotnet ef database update --project src/backend --no-build
+   ```
+
+3. For a new database, [create the first administrator](#create-the-first-administrator).
+4. [Start the application](#start-the-https-application).
 
 #### Back up before upgrading
 
-`AddProfiles` rebuilds SQLite tables. If it is interrupted, the database can be left partly upgraded. `AddActivityLog` and `AddWorkOrders` each run in one transaction. `AddActivityLog` stops without changes if an existing decision is incomplete. Stop the API, then copy the database and any `-wal` and `-shm` files beside it.
+An interrupted `AddProfiles` migration can leave the database partly upgraded, so always keep a copy. With the API stopped, copy the database and any `-wal` and `-shm` files beside it:
 
 ```powershell
 $mmsDb = if ($env:Database__Path) { $env:Database__Path } else { Join-Path $env:LOCALAPPDATA "MMS\mms.db" }
@@ -155,7 +207,7 @@ To restore, keep the API stopped, move the failed database files aside and copy 
 
 #### Create the first administrator
 
-For a fresh database, run once after migration, with the API stopped. Existing v0.2.0 installations can sign in with their existing accounts. The command accepts process-local configuration and exits. It requires an empty `USERS` table. Choose a unique email and a password of 12–128 characters. Use a private terminal and keep the password out of command history.
+Run this once on a migrated database without users, with the API stopped. Choose a password of 12–128 characters. The prompt keeps it out of the command history.
 
 ```powershell
 $env:Bootstrap__FullName = Read-Host "Administrator name"
@@ -170,53 +222,35 @@ try {
 }
 ```
 
-A successful command prints `Administrator created.` and exits with code 0. A repeat or invalid configuration exits with code 1. The API rejects a demotion or deactivation that would leave no active Administrator. Assign another active Administrator first.
+Success prints `Administrator created.` and exits with code 0. Invalid values or existing users exit with code 1.
 
 #### Start the HTTPS application
 
-Use a private local directory outside the repository. The following exports the development certificate and an unencrypted private key for Vite. Protect the directory with user-only permissions and remove the export after use. Trust only your own local development certificate.
-
-```powershell
-dotnet dev-certs https --trust
-$mmsCertDir = Join-Path $env:LOCALAPPDATA "MMS\tls"
-New-Item -ItemType Directory -Force $mmsCertDir
-$env:MMS_DEV_CERT = Join-Path $mmsCertDir "localhost.pem"
-dotnet dev-certs https --export-path $env:MMS_DEV_CERT --format PEM --no-password
-$env:NODE_EXTRA_CA_CERTS = $env:MMS_DEV_CERT
-```
-
-Start the API in a second terminal from the repo root.
+Start the API in one terminal:
 
 ```powershell
 dotnet run --project src/backend --no-build --launch-profile Mms.Api
 ```
 
-In the terminal with the certificate variables, start Vite.
+Start the interface in another:
 
 ```powershell
+$env:MMS_DEV_CERT = Join-Path $env:LOCALAPPDATA "MMS\tls\localhost.pem"
+$env:NODE_EXTRA_CA_CERTS = $env:MMS_DEV_CERT
 npm.cmd --prefix src/frontend run dev
 ```
 
-Open [MMS](https://localhost:5173/) and sign in. Each role starts on its main page.
+Open [MMS](https://localhost:5173/) and sign in. Press Ctrl+C in both terminals to stop.
 
-| Role | Starts on | Can do |
-|---|---|---|
-| Administrator | Equipment | Register and edit equipment, manage users and the facility, and search recorded changes in the Activity log |
-| Supervisor | Maintenance requests | Approve, reject with a reason or reopen a request, create, reassign and review work orders, and view equipment |
-| Technician | My work orders | Start and complete assigned work orders, submit a request for registered equipment, follow its decisions, and view equipment |
+#### Troubleshooting
 
-- Click a total above a list to filter by that status. Lists show 10 records per page, or 25 or 50.
-- MMS generates each asset tag at registration. The tag never changes.
-- Request details show every decision. If two supervisors act on the same request, the second sees the saved decision.
-- Create a work order from an approved request. The request can then no longer be reopened. Reassign the open orders of a technician before deactivating the account.
-- Every user can view their profile and change their password from the profile menu. A password change ends all their sessions.
-- Sign out from the sidebar or the profile menu.
+- **Port in use:** stop the other MMS instance. MMS needs ports 5173 and 7180.
+- **Database problem:** open the [health check](https://localhost:7180/api/health). It returns 200 when MMS can read the facility. For 503, check the database path and apply the migrations.
+- **Certificate error:** repeat both `dotnet dev-certs` commands and restart MMS.
 
-Stop both processes with Ctrl+C. To see the interface with sample records instead of your own database, use the [visual review script](tests/README.md#review-the-interface).
+See [contributing](CONTRIBUTING.md), [security](docs/security.md) and [testing](docs/testing.md).
 
-[System status](https://localhost:5173/status) checks [health](https://localhost:5173/api/health). Expect HTTP 200 and `{"status":"healthy"}` when the facility is readable. Check the database path and migration for 503. For a TLS error, verify both certificate paths, re-export the current development certificate and restart Vite. Without `MMS_DEV_CERT`, the [HTTP status page](http://localhost:5173/status) supports the Foundation health demonstration only. The development API exposes [OpenAPI JSON](https://localhost:7180/openapi/v1.json).
-
-See [contributing](CONTRIBUTING.md), [security](docs/security.md) and [verification](docs/testing.md).
+---
 
 ## 5. Incremental Development
 
@@ -230,8 +264,21 @@ The MMS will be developed through design checkpoints and functional increments, 
 | `v0.2.1-design`, `v0.3.0-design` | `465ca8b` | Documentation fixes and structural milestone |
 | `v0.4.0-design` | `66baca2` | Complete revised requirements, design and traceability |
 
-The working releases are v0.1.0 foundation, v0.2.0 authentication and accounts, v0.3.0 facility and equipment, and v0.4.0 requests (PR #5, merge `0bb1382`). The [approved enhancements](docs/enhancement_checklist.md) in Batches 1 to 5 form the v0.4.1 baseline (PR #6, merge `91ad913`). Setup above describes the current branch, which adds v0.5.0 work orders. v0.5.0 awaits student review. Manual acceptance of Batches 3 to 5 and v0.5.0 is pending.
+### 5.2 Working releases
+
+| Version | Pull request and merge | Scope |
+|---|---|---|
+| v0.1.0 | PR #2, `e12993e` | Application foundation |
+| v0.2.0 | PR #3, `f391a2b` | Authentication and accounts |
+| v0.3.0 | PR #4, `ba3782e` | Facility and equipment |
+| v0.4.0 | PR #5, `0bb1382` | Maintenance requests |
+| v0.4.1 | PR #6, `91ad913` | [Approved enhancements](docs/enhancement_checklist.md), Batches 1 to 5 |
+| v0.5.0 | PR #7, `b09499d` | Corrective work orders |
+
+v0.5.0 is the current release. The initial student visual review is complete. Formal [manual acceptance](docs/testing.md#v050-student-manual-testing) of Batches 3 to 5 and v0.5.0 is pending. The [increment plan](docs/incremental_development_plan.md) lists the next versions.
+
+---
 
 ## 6. Contributions
 
-The team will confirm responsibilities and reconcile author aliases during student review. Run `git shortlog -sn HEAD` for commit counts by Git author. See the [AI development log](docs/ai_development_log.md) for task and review records.
+The Git history, pull requests and [AI development log](docs/ai_development_log.md) record contributions and reviews. Run `git shortlog -sn HEAD` for commit counts by Git author.

@@ -219,7 +219,7 @@ The student approved these on 30 December 2026. All are implemented.
 
 ## v0.5.0 implementation
 
-The [student brief](../prompts/v0.5.0-work-orders.md) defines this scope. [Traceability](traceability_matrix.md#v050-implementation) holds the mapping. Student review and [manual acceptance](testing.md#v050-student-manual-testing) are pending.
+The [student brief](../prompts/v0.5.0-work-orders.md) defines this scope. [Traceability](traceability_matrix.md#v050-implementation) holds the mapping. Released in PR #7, merge `b09499d`. Initial student visual review completed. Formal [manual acceptance](testing.md#v050-student-manual-testing) is pending.
 
 | Task | Implemented |
 |---|---|
