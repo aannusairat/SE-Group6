@@ -6,7 +6,7 @@ using Mms.Api.Dtos;
 
 namespace Mms.Api.Services;
 
-public enum WorkOrderResult { Saved, Unauthorized, Missing, Stale, WrongStatus, TechnicianUnavailable, InvalidDowntime, ClockBehind }
+public enum WorkOrderResult { Saved, Unauthorized, Missing, Stale, StalePart, WrongStatus, TechnicianUnavailable, InvalidDowntime, ClockBehind, InvalidParts, InsufficientStock }
 
 public sealed class WorkOrderService(MmsDbContext db, AuthService auth, TimeProvider clock)
 {
@@ -86,7 +86,25 @@ public sealed class WorkOrderService(MmsDbContext db, AuthService auth, TimeProv
                           order.CompletedAt, order.ReviewedAt, reviewer!.FullName, order.MaintenanceDescription,
                           order.CompletedAt == null ? null : (decimal?)order.OtherCost,
                           record!.DowntimeStart, record.DowntimeEnd, order.Version);
-        return await details.SingleOrDefaultAsync(cancellationToken);
+        var result = await details.SingleOrDefaultAsync(cancellationToken);
+        if (result is null || result.CompletedAt is null)
+            return result;
+        var usedParts = await (from usage in db.WorkOrderSpareParts.AsNoTracking()
+                               join part in db.SpareParts.AsNoTracking() on usage.SparePartId equals part.SparePartId
+                               where usage.WorkOrderId == id
+                               orderby part.Name, part.SparePartId
+                               select new { usage, part.Name }).ToListAsync(cancellationToken);
+        var canSeePrices = user.Role == UserRole.Supervisor;
+        var partsCost = usedParts.Sum(x => x.usage.UnitPrice * x.usage.Quantity);
+        var rows = usedParts.Select(x => new UsedPartResponse(x.usage.SparePartId, x.Name, x.usage.Quantity,
+            canSeePrices ? x.usage.UnitPrice : null,
+            canSeePrices ? x.usage.UnitPrice * x.usage.Quantity : null)).ToArray();
+        return result with
+        {
+            UsedParts = rows,
+            PartsCost = canSeePrices ? partsCost : null,
+            TotalCost = canSeePrices ? partsCost + result.OtherCost.GetValueOrDefault() : null
+        };
     }
 
     // Supervisors choose from names only. The write transaction checks the choice again.
@@ -109,13 +127,34 @@ public sealed class WorkOrderService(MmsDbContext db, AuthService auth, TimeProv
 
     public Task<WorkOrderResult> CompleteAsync(ClaimsPrincipal actor, int id, CompleteRequest work, CancellationToken cancellationToken) =>
         ChangeAsync(actor, UserRole.Technician, id, work.ExpectedVersion, order => order.Status == WorkOrderStatus.InProgress,
-            (order, technician, now) =>
+            async (order, technician, now) =>
             {
                 if (!MaintenanceRecord.IsValidDowntime(work.DowntimeStart, work.DowntimeEnd, now))
-                    return Task.FromResult(WorkOrderResult.InvalidDowntime);
+                    return WorkOrderResult.InvalidDowntime;
+                var parts = work.Parts ?? [];
+                if (parts.Any(p => p.SparePartId <= 0 || p.Quantity <= 0)
+                    || parts.Select(p => p.SparePartId).Distinct().Count() != parts.Count)
+                    return WorkOrderResult.InvalidParts;
+                var partIds = parts.Select(p => p.SparePartId).ToArray();
+                var selected = parts.Count == 0 ? new List<SparePart>() : await db.SpareParts
+                    .Where(p => partIds.Contains(p.SparePartId))
+                    .ToListAsync(cancellationToken);
+                if (selected.Count != parts.Count)
+                    return WorkOrderResult.InvalidParts;
+                var byId = selected.ToDictionary(p => p.SparePartId);
+                if (parts.Any(input => byId[input.SparePartId].Version != input.ExpectedVersion))
+                    return WorkOrderResult.StalePart;
+                if (parts.Any(input => byId[input.SparePartId].StockQuantity < input.Quantity))
+                    return WorkOrderResult.InsufficientStock;
+                foreach (var input in parts)
+                {
+                    var part = byId[input.SparePartId];
+                    db.WorkOrderSpareParts.Add(WorkOrderSparePart.Create(order.WorkOrderId, part, input.Quantity));
+                    part.Deduct(input.Quantity);
+                }
                 db.MaintenanceRecords.Add(order.Complete(technician, work.MaintenanceDescription, work.OtherCost,
                     work.DowntimeStart, work.DowntimeEnd, now));
-                return Task.FromResult(WorkOrderResult.Saved);
+                return WorkOrderResult.Saved;
             }, cancellationToken);
 
     public Task<WorkOrderResult> ReviewAsync(ClaimsPrincipal actor, int id, int expectedVersion, CancellationToken cancellationToken) =>

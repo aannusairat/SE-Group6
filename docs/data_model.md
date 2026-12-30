@@ -91,7 +91,7 @@ The ERD and CD01 describe the finished system. Each release creates only the tab
 | B4 | ACTIVITY_LOG, first stage | Implemented |
 | v0.5.0 | PREVENTIVE_SCHEDULE, WORK_ORDER, MAINTENANCE_RECORD. Completes ACTIVITY_LOG | Implemented |
 | v0.6.0 | None. Adds schedule functions to the existing table | Implemented, in review |
-| v0.7.0 | SPARE_PART, WORK_ORDER_SPARE_PART | Planned |
+| v0.7.0 | SPARE_PART, WORK_ORDER_SPARE_PART | Implemented on feature branch; migration verification pending |
 | v0.9.0 | SENSOR, SENSOR_READING, ALERT | Planned |
 
 **ACTIVITY_LOG in B4.** Omit `work_order_id`, `previous_assignee_id`, `new_assignee_id` and the WorkOrderReassigned event. Only `work_order_id` depends on WORK_ORDER. The assignee columns reference USERS and wait because only reassignment uses them. Require exactly one of the four available targets, matching the event family.
@@ -99,6 +99,10 @@ The ERD and CD01 describe the finished system. Each release creates only the tab
 **ACTIVITY_LOG in v0.5.0.** Create PREVENTIVE_SCHEDULE before WORK_ORDER, then complete the log. SQLite cannot alter a CHECK constraint, so rebuild the table to extend the event list, target rule and assignee rules. Copy every row with its original key, actor, time, event, target, cycle and reason. Set the three new columns to NULL. Recreate the indexes and restricted foreign keys. Before release, test the upgrade on a populated copy and compare row counts and values. Run foreign key and integrity checks and confirm that the application still only appends. No other table references ACTIVITY_LOG.
 
 **Bootstrap (D13).** The command that creates the first Administrator writes no event. `USERS.created_at` is its evidence. Never insert an invented actor or event. Every later operation in the event list is recorded.
+
+### v0.7.0 physical migration
+
+`AddSparePartsCosts` creates `SPARE_PART` and `WORK_ORDER_SPARE_PART`. Spare parts have a positive version, a visible name, optional description, JOD unit price with at most three decimals and nonnegative stock. The usage table has the composite key `(work_order_id, spare_part_id)`, positive quantity, historical unit price and restricted foreign keys to both parent rows. Inventory is deducted and usage is inserted in the same transaction that completes the work order. Migration application and upgrade checks remain pending until the .NET toolchain is available.
 
 **Sensors (D14).** The v0.9.0 setup command registers simulated sensors for existing equipment from a version-controlled configuration. It runs in one transaction. It skips a sensor type already registered on that equipment, so a second run adds nothing and leaves existing sensors, thresholds and readings unchanged. Different approved sensor types can share one equipment record (D16). It needs no extra entity and no administration screen.
 

@@ -57,6 +57,20 @@ public sealed class CompleteRequest : WorkOrderCommand
     public DateTime? DowntimeStart { get; init; }
 
     public DateTime? DowntimeEnd { get; init; }
+
+    public List<UsedPartInput>? Parts { get; init; }
+}
+
+public sealed class UsedPartInput
+{
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int SparePartId { get; init; }
+
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int Quantity { get; init; }
+
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int ExpectedVersion { get; init; }
 }
 
 public sealed class WorkCostAttribute : ValidationAttribute
@@ -84,4 +98,9 @@ public sealed record WorkOrderResponse(int WorkOrderId, string Source, int? Requ
 {
     // Zero when the completed work needed no shutdown. Never derived from the duration of the work (BR-10).
     public double? DowntimeSeconds => CompletedAt is null ? null : (DowntimeEnd - DowntimeStart)?.TotalSeconds ?? 0;
+    public IReadOnlyList<UsedPartResponse> UsedParts { get; init; } = Array.Empty<UsedPartResponse>();
+    public decimal? PartsCost { get; init; }
+    public decimal? TotalCost { get; init; }
 }
+
+public sealed record UsedPartResponse(int SparePartId, string Name, int Quantity, decimal? UnitPrice, decimal? LineCost);

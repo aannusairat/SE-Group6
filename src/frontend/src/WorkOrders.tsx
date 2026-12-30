@@ -48,7 +48,12 @@ interface Order extends OrderSummary {
   downtimeStart: string | null
   downtimeEnd: string | null
   downtimeSeconds: number | null
+  usedParts: UsedPart[]
+  partsCost: number | null
+  totalCost: number | null
 }
+
+interface UsedPart { sparePartId: number; name: string; quantity: number; unitPrice: number | null; lineCost: number | null }
 
 interface Counts { total: number; assigned: number; inProgress: number; completed: number; reviewed: number }
 interface Back { href: string; label: string }
@@ -232,6 +237,10 @@ function OrderDetails({ item, technician, back, updated }: { item: Order; techni
   const name = 'Work order #' + item.workOrderId
   const expected = { expectedVersion: item.version }
   const open = item.status === 'Assigned' || item.status === 'InProgress'
+  const costItems: [string, ReactNode][] = item.totalCost === null ? [] : [
+    ['Spare parts', <Money>{item.partsCost ?? 0}</Money>],
+    ['Total maintenance cost', <Money>{item.totalCost}</Money>],
+  ]
 
   const begin = () => start({
     item, path: path + '/start', body: () => expected, saved: name + ' started.',
@@ -269,12 +278,17 @@ function OrderDetails({ item, technician, back, updated }: { item: Order; techni
           <UserText block>{item.maintenanceDescription}</UserText>
           <Facts items={[
             ['Additional repair cost', <Money>{item.otherCost ?? 0}</Money>],
+            ...costItems,
             ['Equipment downtime', downtime(item.downtimeSeconds)],
             ...item.downtimeStart ? [
               ['Shutdown start', <DateTime value={item.downtimeStart} />],
               ['Shutdown end', <DateTime value={item.downtimeEnd} />],
             ] satisfies [string, ReactNode][] : [],
           ]} />
+          {item.usedParts.length > 0 && <div className="facts"><h3>Spare parts used</h3><ul>
+            {item.usedParts.map(part => <li key={part.sparePartId}><UserText>{part.name}</UserText> — {part.quantity.toLocaleString('en')} used
+              {part.lineCost !== null && <> · <Money>{part.lineCost}</Money></>}</li>)}
+          </ul></div>}
         </Panel>}
         <Panel title="Assignment">
           <Facts items={[
@@ -311,11 +325,36 @@ const shutdownTime = (label: string) => (value: string, values: Record<string, s
 }
 
 function CompletionForm({ item, back, updated }: { item: Order; back: Back; updated: (item: Order) => void }) {
+  const { request } = useAuth()
   const { navigate } = useRouter()
   const toast = useToast()
   const mounted = useMounted()
   const details = 'work-orders/' + item.workOrderId
   const kept = useKeptDraft(details)
+  const [available, setAvailable] = useState<{ sparePartId: number; name: string; description: string | null; unitPrice: number | null; stockQuantity: number; version: number }[]>()
+  const [partFailure, setPartFailure] = useState('')
+  const [quantities, setQuantities] = useState<Record<number, string>>(() => {
+    try { return kept?.parts ? JSON.parse(kept.parts) as Record<number, string> : {} }
+    catch { return {} }
+  })
+  useEffect(() => {
+    const controller = new AbortController()
+    async function load() {
+      const parts: NonNullable<typeof available> = []
+      let page = 1
+      while (true) {
+        const result = await request<{ items: NonNullable<typeof available>; hasNext: boolean }>(
+          'spare-parts?' + new URLSearchParams({ page: String(page), pageSize: '100' }), 'GET', undefined, controller.signal)
+        parts.push(...result.items)
+        if (!result.hasNext) break
+        page++
+      }
+      if (!controller.signal.aborted) setAvailable(parts)
+    }
+    load()
+      .catch(error => { if (!controller.signal.aborted) setPartFailure(errorMessage(error)) })
+    return () => controller.abort()
+  }, [request, item.workOrderId])
   const form = useForm({ details: '', cost: '', shutdown: '', start: '', end: '' }, {
     details: text('the maintenance details', 2000, { required: true, multiline: true }), cost,
     shutdown: value => value ? '' : 'Choose whether the equipment was shut down.',
@@ -330,16 +369,26 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
     if (outcome === 'conflict') toast('This work order was already completed. Check the saved details.', 'info')
     navigate(details, { saved: true, replace: true })
   })
-  useUnsaved(form.dirty)
-  useKeepDraft(details, values, form.dirty)
+  useUnsaved(form.dirty || Object.values(quantities).some(value => value !== '' && value !== '0'))
+  const changedParts = Object.values(quantities).some(value => value !== '' && value !== '0')
+  useKeepDraft(details, { ...values, parts: JSON.stringify(quantities) }, form.dirty || changedParts)
 
   const seconds = shut && values.start && values.end ? (Date.parse(values.end) - Date.parse(values.start)) / 1000 : -1
 
   function submit(event: FormEvent) {
     event.preventDefault()
     if (locked || !form.validate()) return
+    const parts = Object.entries(quantities).filter(([, quantity]) => quantity && Number(quantity) > 0)
+      .map(([sparePartId, quantity]) => ({ sparePartId: Number(sparePartId), quantity: Number(quantity),
+        expectedVersion: available?.find(part => part.sparePartId === Number(sparePartId))?.version ?? 0 }))
+    if (Object.values(quantities).some(quantity => quantity && (!/^\d+$/.test(quantity) || Number(quantity) < 0))) {
+      setPartFailure('Enter a whole quantity of 0 or more for each part.')
+      return
+    }
+    setPartFailure('')
     const work = {
       expectedVersion: item.version, maintenanceDescription: trimText(values.details), otherCost: Number(trimText(values.cost)),
+      parts,
       // The fields hold local time. The server stores UTC.
       ...shut ? { downtimeStart: new Date(values.start).toISOString(), downtimeEnd: new Date(values.end).toISOString() } : {},
     }
@@ -362,6 +411,20 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
       <div className="fields">
         <TextField {...form.field('details')} label="Maintenance details" rows={6} limit={2000} hint="Say what you found, what you did and what you replaced." />
         <TextField {...form.field('cost')} label={'Additional repair cost (' + currency + ')'} inputMode="decimal" hint="Costs other than spare parts, such as a contractor. Enter 0 if there were none." />
+        <section className="field field-wide" aria-labelledby="parts-heading">
+          <h2 id="parts-heading">Spare parts used</h2>
+          <p className="field-hint">Enter the quantity used for each part. Stock is deducted when you complete this work order.</p>
+          {partFailure && <p className="field-error">{partFailure}</p>}
+          {!available && !partFailure && <p className="field-hint">Loading the available inventory…</p>}
+          {available?.length === 0 && <p className="field-hint">No spare parts are registered yet.</p>}
+          {available?.map(part => <label className="field" key={part.sparePartId}>
+            <span>{part.name} <span className="optional">({part.stockQuantity.toLocaleString('en')} available)</span></span>
+            <input className="control" type="number" min="0" max={part.stockQuantity} step="1" inputMode="numeric"
+              aria-label={'Quantity used for ' + part.name} value={quantities[part.sparePartId] ?? '0'}
+              onChange={event => setQuantities({ ...quantities, [part.sparePartId]: event.target.value })} />
+            {part.description && <span className="field-hint">{part.description}</span>}
+          </label>)}
+        </section>
         <SelectField {...form.field('shutdown')} label="Was the equipment shut down?" options={[['', 'Choose an answer'], ['no', 'No'], ['yes', 'Yes']]}
           hint="Downtime counts only the time the equipment was actually stopped." />
         {shut && <>
@@ -371,7 +434,7 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
         </>}
       </div>
       <div className="form-actions">
-        <Button type="submit" kind="primary" disabled={locked}>Complete work</Button>
+        <Button type="submit" kind="primary" disabled={locked || !available}>Complete work</Button>
         <Button onClick={() => navigate(back.href)}>Cancel</Button>
       </div>
     </form>

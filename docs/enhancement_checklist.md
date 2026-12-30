@@ -255,3 +255,13 @@ The approved design does not settle these points. The code uses the default belo
 | Used due date | A schedule cannot return to a due date that already has an order |
 | Task text | Existing orders show the current text of their schedule, because the approved schema has no copy on the order |
 | Activity log | No schedule events, because the approved event list has none |
+
+## v0.7.0 implementation
+
+The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment. The implementation is on `feature/spare-parts-costs`; build, SQLite migration, integration and browser verification are pending because the local .NET SDK and npm dependencies are unavailable. Student review and the v0.7.0 tag remain pending.
+
+| Task | Implemented |
+|---|---|
+| Inventory · FR-13, D15 | Administrator list, create and update. Supervisors may read stock and prices. |
+| Part usage · FR-14, BR-08 | Assigned technician can select quantities only for their own InProgress order. Completion rejects duplicate or insufficient quantities. |
+| Cost · FR-15, BR-09 | Usage stores price at completion; stock deduction, usage, maintenance record and completion share one transaction. Supervisor work order details calculate parts and total costs. |

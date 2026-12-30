@@ -56,9 +56,9 @@ public sealed class WorkOrderTests : MmsApiTest
         Write(client ?? technician, "work-orders/1/start", new { expectedVersion = version });
 
     private Task<HttpResponseMessage> Complete(int version = 2, HttpClient? client = null, string details = "Replaced seal",
-        decimal cost = 12.5m, DateTime? from = null, DateTime? to = null) =>
+        decimal cost = 12.5m, DateTime? from = null, DateTime? to = null, object[]? parts = null) =>
         Write(client ?? technician, "work-orders/1/complete", new { expectedVersion = version, maintenanceDescription = details,
-            otherCost = cost, downtimeStart = from, downtimeEnd = to });
+            otherCost = cost, downtimeStart = from, downtimeEnd = to, parts });
 
     private Task<HttpResponseMessage> Review(int version = 3, HttpClient? client = null) =>
         Write(client ?? supervisor, "work-orders/1/review", new { expectedVersion = version });
@@ -149,6 +149,128 @@ public sealed class WorkOrderTests : MmsApiTest
         var order = await Order(technician);
         Assert.Equal((null, null, 0d, 0m), (order.DowntimeStart, order.DowntimeEnd, order.DowntimeSeconds, order.OtherCost));
         Assert.Equal(1, await Read(db => db.MaintenanceRecords.CountAsync()));
+    }
+
+    [Fact]
+    public async Task PartsArePrivateToWorkingTechniciansAndCompletionDeductsStockAtHistoricalPrice()
+    {
+        await Seed();
+        using var created = await Write(admin, "spare-parts", new
+        {
+            name = "Bearing", description = "Pump bearing", unitPrice = 2.125m, stockQuantity = 5
+        });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var partId = (await created.Content.ReadFromJsonAsync<SparePartResponse>())!.SparePartId;
+        var supervisorInventory = (await supervisor.GetFromJsonAsync<PageResult<SparePartResponse>>("/api/spare-parts"))!;
+        Assert.Equal(2.125m, Assert.Single(supervisorInventory.Items).UnitPrice);
+        Assert.Equal(HttpStatusCode.Forbidden, (await technician.GetAsync("/api/spare-parts")).StatusCode);
+
+        await Ok(Start());
+        Assert.Equal(HttpStatusCode.Forbidden, (await other.GetAsync("/api/spare-parts")).StatusCode);
+        var options = (await technician.GetFromJsonAsync<PageResult<SparePartResponse>>("/api/spare-parts"))!.Items;
+        Assert.Equal(("Bearing", 5, null), (Assert.Single(options).Name, options[0].StockQuantity, options[0].UnitPrice));
+
+        await Refused(Complete(version: 2, parts: [new { sparePartId = partId, quantity = 1, expectedVersion = 1 },
+            new { sparePartId = partId, quantity = 1, expectedVersion = 1 }]), HttpStatusCode.BadRequest, "urn:mms:part-quantity");
+        await Conflict(Complete(version: 2, parts: [new { sparePartId = partId, quantity = 6, expectedVersion = 1 }]), "urn:mms:insufficient-stock");
+        Assert.Equal((5, 0, 0), await Read(async db =>
+        {
+            var part = await db.SpareParts.SingleAsync();
+            return (part.StockQuantity, await db.WorkOrderSpareParts.CountAsync(), await db.MaintenanceRecords.CountAsync());
+        }));
+
+        using var stockEdit = await Write(admin, "spare-parts/" + partId, new
+        {
+            expectedVersion = 1, name = "Bearing", description = "Pump bearing", unitPrice = 2.125m, stockQuantity = 6
+        }, HttpMethod.Put);
+        Assert.Equal(HttpStatusCode.NoContent, stockEdit.StatusCode);
+        await Conflict(Complete(version: 2, parts: [new { sparePartId = partId, quantity = 2, expectedVersion = 1 }]),
+            "urn:mms:stale-part-version");
+        Assert.Equal((6, 0, 0), await Read(async db =>
+        {
+            var part = await db.SpareParts.SingleAsync();
+            return (part.StockQuantity, await db.WorkOrderSpareParts.CountAsync(), await db.MaintenanceRecords.CountAsync());
+        }));
+
+        await Ok(Complete(version: 2, cost: 1m, parts: [new { sparePartId = partId, quantity = 2, expectedVersion = 2 }]));
+        Assert.Equal((4, 2, 2.125m), await Read(async db =>
+        {
+            var part = await db.SpareParts.SingleAsync();
+            var usage = await db.WorkOrderSpareParts.SingleAsync();
+            return (part.StockQuantity, usage.Quantity, usage.UnitPrice);
+        }));
+        var saved = await Order(technician);
+        Assert.Equal(("Bearing", 2, null), (Assert.Single(saved.UsedParts).Name, saved.UsedParts[0].Quantity, saved.UsedParts[0].UnitPrice));
+        Assert.Null(saved.TotalCost);
+
+        using var update = await Write(admin, "spare-parts/" + partId, new
+        {
+            expectedVersion = 3, name = "Bearing", description = "Pump bearing", unitPrice = 3.5m, stockQuantity = 4
+        }, HttpMethod.Put);
+        Assert.Equal(HttpStatusCode.NoContent, update.StatusCode);
+        var priced = await Order(supervisor);
+        Assert.Equal((2.125m, 4.25m, 5.25m),
+            (Assert.Single(priced.UsedParts).UnitPrice, priced.PartsCost, priced.TotalCost));
+    }
+
+    [Fact]
+    public async Task InventoryUpdatesRejectStaleVersionsAndInvalidStockOrPrices()
+    {
+        await Seed();
+        using var created = await Write(admin, "spare-parts", new { name = "Filter", unitPrice = 0m, stockQuantity = 2 });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var item = (await created.Content.ReadFromJsonAsync<SparePartResponse>())!;
+        using var changed = await Write(admin, $"spare-parts/{item.SparePartId}", new
+        {
+            expectedVersion = item.Version, name = "Filter", unitPrice = 1.125m, stockQuantity = 4
+        }, HttpMethod.Put);
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        await Refused(Write(admin, $"spare-parts/{item.SparePartId}", new
+        {
+            expectedVersion = item.Version, name = "Filter", unitPrice = 1m, stockQuantity = 3
+        }, HttpMethod.Put), HttpStatusCode.Conflict, "urn:mms:stale-version");
+        await Refused(Write(admin, "spare-parts", new { name = "Bad stock", unitPrice = 1m, stockQuantity = -1 }), HttpStatusCode.BadRequest);
+        await Refused(Write(admin, "spare-parts", new { name = "Bad price", unitPrice = 1.0001m, stockQuantity = 1 }), HttpStatusCode.BadRequest);
+        Assert.Equal((1.125m, 4, 2), await Read(async db =>
+        {
+            var part = await db.SpareParts.SingleAsync();
+            return (part.UnitPrice, part.StockQuantity, part.Version);
+        }));
+    }
+
+    [Fact]
+    public async Task CompetingCompletionsCannotDeductTheSameStockTwice()
+    {
+        await Seed();
+        using var created = await Write(admin, "spare-parts", new { name = "Fuse", unitPrice = 0.5m, stockQuantity = 1 });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var partId = (await created.Content.ReadFromJsonAsync<SparePartResponse>())!.SparePartId;
+        await Write(other, "requests", new { submissionId = Guid.NewGuid(), equipmentId = 1, description = "Fuse replacement" });
+        await Ok(Write(supervisor, "requests/2/approve", new { expectedVersion = 1, expectedCycle = 1 }));
+        using var secondCreated = await Write(supervisor, "requests/2/work-order", new
+        {
+            expectedVersion = 2, expectedCycle = 1, technicianId = Other, priority = "Low"
+        });
+        Assert.Equal(HttpStatusCode.OK, secondCreated.StatusCode);
+
+        await Ok(Start());
+        await Ok(Write(other, "work-orders/2/start", new { expectedVersion = 1 }));
+        var attempts = await Task.WhenAll(
+            Complete(version: 2, cost: 0, parts: [new { sparePartId = partId, quantity = 1, expectedVersion = 1 }]),
+            Write(other, "work-orders/2/complete", new
+            {
+                expectedVersion = 2, maintenanceDescription = "Replaced fuse", otherCost = 0m,
+                parts = new[] { new { sparePartId = partId, quantity = 1, expectedVersion = 1 } }
+            }));
+        Assert.Single(attempts, result => result.StatusCode == HttpStatusCode.NoContent);
+        Assert.Single(attempts, result => result.StatusCode == HttpStatusCode.Conflict);
+        foreach (var response in attempts)
+            response.Dispose();
+        Assert.Equal((0, 1, 1), await Read(async db =>
+        {
+            var part = await db.SpareParts.SingleAsync();
+            return (part.StockQuantity, await db.WorkOrderSpareParts.CountAsync(), await db.MaintenanceRecords.CountAsync());
+        }));
     }
 
     [Fact]
@@ -322,7 +444,9 @@ public sealed class WorkOrderTests : MmsApiTest
         await Conflict(Reassign(before.Version + 1), Stale);
         await Ok(Reassign(before.Version, reason: "  On leave  "));
 
-        Assert.Equal(before with { AssignedTo = Other, Version = before.Version + 1 }, await Order(other));
+        var after = await Order(other);
+        Assert.Equal((before.WorkOrderId, Other, before.Status, before.StartedAt, before.Version + 1),
+            (after.WorkOrderId, after.AssignedTo, after.Status, after.StartedAt, after.Version));
         Assert.Equal(HttpStatusCode.NotFound, (await technician.GetAsync("/api/work-orders/1")).StatusCode);
         Assert.Empty((await Orders(technician)).Items);
         await Refused(started ? Complete(3) : Start(2), HttpStatusCode.NotFound);

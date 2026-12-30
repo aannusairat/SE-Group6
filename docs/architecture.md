@@ -200,3 +200,7 @@ Schedules use the existing table, tiers and packages. [MaintenanceService](../sr
 - `WorkOrderService` and the Activity log join the request and the schedule as optional sources and take the equipment from the one that exists.
 - Overdue is calculated when a list is read. Nothing stores it, so it cannot become outdated.
 - The request and schedule pages share one order dialog and one equipment picker.
+
+## 18. v0.7.0 implementation
+
+`SparePartsController` exposes the paged inventory boundary. `AdministrationService` checks D15 for each list request and owns inventory updates, while `WorkOrderService` completes the order with any submitted part quantities. `SparePart` validates inventory and stock changes; `WorkOrderSparePart` stores the usage-time price. `MmsDbContext` maps both staged tables. Completion writes part usage, stock changes, the maintenance record and the completed work order in one SQLite transaction. The browser shows administrators the inventory editor, supervisors read-only inventory and technicians only unpriced available quantities while an assigned order is InProgress.

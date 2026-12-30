@@ -67,10 +67,10 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers t
 
 ## UC08 — Manage Spare Parts
 
-- **Primary actor:** Administrator
+- **Primary actor:** Administrator. A supervisor can read inventory, unit prices and stock (D15).
 - **Requirements:** FR-13
-- **Precondition:** Administrator authenticated.
-- **Main success scenario:** Browse the paged inventory. Register or edit spare part, unit price and stock quantity.
+- **Precondition:** Administrator or supervisor authenticated to browse. Only an administrator may register or edit.
+- **Main success scenario:** Browse the paged inventory. Register or edit a spare part, unit price and stock quantity. Supervisors may browse but cannot change inventory. A technician may browse unpriced details and available quantities only while they have an assigned InProgress work order.
 - **Alternative flow:** Negative price or stock: reject.
 - **Postcondition:** Inventory data saved.
 
@@ -161,7 +161,7 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers t
 - **Primary actor:** Technician
 - **Requirements:** FR-09, FR-14, FR-15, FR-16, FR-17
 - **Precondition:** Technician authenticated; own InProgress work order.
-- **Main success scenario:** Record maintenance details, actual shutdown time for either source or zero without shutdown and nonnegative other costs; optionally record used parts; validate and calculate cost; complete with timestamp; make history available.
+- **Main success scenario:** Record maintenance details, actual shutdown time for either source or zero without shutdown and nonnegative other costs; optionally select positive used-part quantities from the unpriced inventory; validate stock, capture each current unit price and calculate cost; atomically complete with timestamp and deduct stock; make history available.
 - **Alternative flow:** Missing details, invalid downtime or quantities, insufficient stock, incorrect status/owner: reject completion and preserve consistency.
 - **Postcondition:** Order Completed with recorded details and cost; stock adjusted once when parts are recorded; history available.
 

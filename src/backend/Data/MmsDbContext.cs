@@ -20,6 +20,8 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
     public DbSet<PreventiveMaintenanceSchedule> Schedules => Set<PreventiveMaintenanceSchedule>();
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<SparePart> SpareParts => Set<SparePart>();
+    public DbSet<WorkOrderSparePart> WorkOrderSpareParts => Set<WorkOrderSparePart>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -188,6 +190,38 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         record.Property(r => r.DowntimeEnd).HasColumnName("downtime_end")
             .HasConversion<DateTime>(value => value!.Value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
         record.HasOne<WorkOrder>().WithOne().HasForeignKey<MaintenanceRecord>(r => r.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+
+        var part = modelBuilder.Entity<SparePart>();
+        part.ToTable("SPARE_PART", table =>
+        {
+            table.HasCheckConstraint("CK_PART_Name", "length(trim(name)) BETWEEN 1 AND 150");
+            table.HasCheckConstraint("CK_PART_Description", "length(description) <= 2000");
+            table.HasCheckConstraint("CK_PART_Price", "CAST(unit_price AS REAL) BETWEEN 0 AND 999999999.999");
+            table.HasCheckConstraint("CK_PART_Stock", "stock_quantity >= 0");
+            table.HasCheckConstraint("CK_PART_Version", "version > 0");
+        });
+        part.HasKey(p => p.SparePartId);
+        part.Property(p => p.SparePartId).HasColumnName("spare_part_id");
+        part.Property(p => p.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken();
+        part.Property(p => p.Name).HasColumnName("name").HasMaxLength(150);
+        part.Property(p => p.Description).HasColumnName("description").HasMaxLength(2000);
+        part.Property(p => p.UnitPrice).HasColumnName("unit_price").HasPrecision(12, 3);
+        part.Property(p => p.StockQuantity).HasColumnName("stock_quantity");
+        part.HasIndex(p => new { p.Name, p.SparePartId });
+
+        var usedPart = modelBuilder.Entity<WorkOrderSparePart>();
+        usedPart.ToTable("WORK_ORDER_SPARE_PART", table =>
+        {
+            table.HasCheckConstraint("CK_ORDER_PART_Quantity", "quantity > 0");
+            table.HasCheckConstraint("CK_ORDER_PART_Price", "CAST(unit_price AS REAL) BETWEEN 0 AND 999999999.999");
+        });
+        usedPart.HasKey(p => new { p.WorkOrderId, p.SparePartId });
+        usedPart.Property(p => p.WorkOrderId).HasColumnName("work_order_id");
+        usedPart.Property(p => p.SparePartId).HasColumnName("spare_part_id");
+        usedPart.Property(p => p.Quantity).HasColumnName("quantity");
+        usedPart.Property(p => p.UnitPrice).HasColumnName("unit_price").HasPrecision(12, 3);
+        usedPart.HasOne<WorkOrder>().WithMany().HasForeignKey(p => p.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+        usedPart.HasOne<SparePart>().WithMany().HasForeignKey(p => p.SparePartId).OnDelete(DeleteBehavior.Restrict);
 
         var activity = modelBuilder.Entity<ActivityLog>();
         activity.ToTable("ACTIVITY_LOG", table =>

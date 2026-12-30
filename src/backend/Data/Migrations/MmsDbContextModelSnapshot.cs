@@ -290,6 +290,84 @@ namespace Mms.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mms.Api.Domain.SparePart", b =>
+                {
+                    b.Property<int>("SparePartId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("spare_part_id");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name");
+
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("stock_quantity");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("unit_price");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
+                    b.HasKey("SparePartId");
+
+                    b.HasIndex("Name", "SparePartId");
+
+                    b.ToTable("SPARE_PART", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PART_Description", "length(description) <= 2000");
+                            t.HasCheckConstraint("CK_PART_Name", "length(trim(name)) BETWEEN 1 AND 150");
+                            t.HasCheckConstraint("CK_PART_Price", "CAST(unit_price AS REAL) BETWEEN 0 AND 999999999.999");
+                            t.HasCheckConstraint("CK_PART_Stock", "stock_quantity >= 0");
+                            t.HasCheckConstraint("CK_PART_Version", "version > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.WorkOrderSparePart", b =>
+                {
+                    b.Property<int>("WorkOrderId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("work_order_id");
+
+                    b.Property<int>("SparePartId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("spare_part_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("WorkOrderId", "SparePartId");
+
+                    b.HasIndex("SparePartId");
+
+                    b.ToTable("WORK_ORDER_SPARE_PART", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ORDER_PART_Price", "CAST(unit_price AS REAL) BETWEEN 0 AND 999999999.999");
+                            t.HasCheckConstraint("CK_ORDER_PART_Quantity", "quantity > 0");
+                        });
+                });
+
             modelBuilder.Entity("Mms.Api.Domain.MaintenanceRecord", b =>
                 {
                     b.Property<int>("WorkOrderId")
@@ -678,6 +756,21 @@ namespace Mms.Api.Data.Migrations
                     b.HasOne("Mms.Api.Domain.Facility", null)
                         .WithMany()
                         .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.WorkOrderSparePart", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.SparePart", null)
+                        .WithMany()
+                        .HasForeignKey("SparePartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mms.Api.Domain.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("WorkOrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
