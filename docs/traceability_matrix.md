@@ -291,7 +291,7 @@ The browser checks named above are the tests in [tests/browser](../tests/README.
 
 ## v0.5.0 implementation
 
-The [test record](testing.md#v050-work-orders) covers the local candidate. Student review and manual acceptance are pending. Preventive orders (FR-08) follow in v0.6.0, and parts and total cost (BR-09) in v0.7.0.
+The [test record](testing.md#v050-work-orders) covers the state before the merge. The [checklist](enhancement_checklist.md#v050-implementation) holds the review status. Preventive orders (FR-08) follow in v0.6.0, and parts and total cost (BR-09) in v0.7.0.
 
 | Requirement | Design | Implementation | Evidence |
 |---|---|---|---|

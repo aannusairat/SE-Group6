@@ -28,11 +28,11 @@ The automated tests use xUnit. Integration tests send real HTTP requests to the 
 - **Unit and component tests** check one part without sending HTTP requests, such as password hashing, cookie settings and the login limiter.
 - **Integration tests** check the API, services and SQLite database together. Most tests are in this group.
 - **Browser tests** use Playwright and Chrome to run each role's workflows in the real interface. They are in [browser](browser/specs/). Results are in the [testing document](../docs/testing.md).
-- **Visual review** uses the [start script](visual-review/start.ps1). It opens MMS with a new isolated database and synthetic records.
+- **Visual review** uses the [start script](visual-review/start.ps1) to open MMS with synthetic records.
 
 ## Run the tests
 
-From the repository root, after the [setup](../README.md#43-run-mms-locally):
+From the repository root, after the [first-time setup](../README.md#first-time-setup):
 
 ```powershell
 dotnet build MMS.slnx --no-restore
@@ -41,13 +41,13 @@ dotnet test MMS.slnx --no-build
 
 ## Run the browser tests
 
-After the setup and the [certificate export](../README.md#start-the-https-application), install Google Chrome, stop any running MMS and run:
+After the [first-time setup](../README.md#first-time-setup), install Google Chrome, stop any running MMS and run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tests/visual-review/start.ps1 -Test
 ```
 
-The script builds MMS, fills a new isolated database with synthetic records, installs the pinned test packages, runs every test and stops. It takes about three minutes. Arguments after `-Test` go to Playwright, for example `--project=desktop-1280` or `search.spec`.
+The script builds MMS, fills a new isolated database with synthetic records, installs the pinned test packages, runs every test and stops. It takes about three to five minutes. Arguments after `-Test` go to Playwright, for example `--project=desktop-1280` or `search.spec`.
 
 | Tests | What they verify |
 |---|---|
@@ -67,10 +67,12 @@ The script builds MMS, fills a new isolated database with synthetic records, ins
 
 ## Review the interface
 
-After the setup and the [certificate export](../README.md#start-the-https-application), stop any running MMS and run:
+The [Quick Start](../README.md#quick-start) covers starting MMS, signing in and stopping.
+
+Each start creates a folder such as `%LOCALAPPDATA%\MMS\QA\Batch5-20261230-182848`, named after the start time. It holds the database, the password file and the server logs. To open the same data again, pass its folder:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tests/visual-review/start.ps1
+powershell -ExecutionPolicy Bypass -File tests/visual-review/start.ps1 -Directory "$env:LOCALAPPDATA\MMS\QA\<folder>"
 ```
 
-The script never opens the development database. It prints the address, the accounts and the location of the random password. Press Ctrl+C to stop. To open the same data again, pass its folder with `-Directory`.
+The script applies missing migrations to that database and keeps its password. Use only folders that the script created. Delete a folder when you no longer need it.

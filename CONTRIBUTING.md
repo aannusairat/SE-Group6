@@ -2,9 +2,36 @@
 
 ## Start an increment
 
-Follow [AGENTS.md](AGENTS.md), including its [course rules](AGENTS.md#course-rules), and the [increment plan](docs/incremental_development_plan.md). Start a short-lived `feature/<scope>` branch from the agreed merged checkpoint. Check the relevant requirements, use cases and diagrams against `v0.4.0-design` at `66baca2`. Get student approval for changes to the requirements, security, architecture or logical schema.
+1. Read [AGENTS.md](AGENTS.md), its [course rules](AGENTS.md#course-rules) and the scope in the [increment plan](docs/incremental_development_plan.md).
+2. Complete the [first-time setup](README.md#first-time-setup).
+3. Create a short-lived `feature/<scope>` branch from the latest `dev`. The current release is `v0.5.0` at `b09499d`.
+4. Check the relevant requirements, use cases and diagrams against `v0.4.0-design` at `66baca2` and the [approved decisions](docs/enhancement_checklist.md). Get student approval for changes to the requirements, security, architecture or logical schema.
+5. Run the baseline before changing executable code. Use separate test databases and synthetic data. Keep local settings, keys, credentials, data, logs, dependencies and build output outside Git.
 
-Use the [Windows setup](README.md#43-run-mms-locally) for .NET 10, Node 24 and npm 11. Run the baseline before changing executable code. Use separate test databases and synthetic data. Keep local settings, keys, credentials, data, logs, dependencies and build output outside Git.
+## Work in parallel
+
+Agree on the scope, shared files and migration order before starting.
+
+**Order.** Preventive maintenance (v0.6.0) and spare parts (v0.7.0) both extend work orders. Reports (v0.8.0) read the data of both. Monitoring (v0.9.0) depends on them least. Design, new pages and tests can proceed in parallel. Integrate in version order.
+
+**Shared files.** Announce changes to these files, keep them small and merge them early:
+
+| Area | Files |
+|---|---|
+| Data | `MmsDbContext.cs`, `Data/Migrations`, `ActivityLog.cs` |
+| Services | `Program.cs`, `MaintenanceService.cs`, `WorkOrderService.cs`, `AdministrationService*.cs` |
+| Interface | `App.tsx`, `Shell.tsx`, `Auth.tsx`, `Commands.tsx`, `api.ts`, `router.tsx`, `src/frontend/src/ui` |
+| Tests | `MmsApiTest.cs`, `tests/browser/mms.ts`, `tests/visual-review/seed.mjs` |
+| Records | Files in `docs`, `CD02`, the ERD and both package lockfiles |
+
+**Migrations.** Only one branch at a time may add a migration, because every migration changes the same EF snapshot.
+
+- Merge that branch before another one adds a migration.
+- Never edit or delete a merged migration.
+- If two branches still add one, the later branch merges `dev`, keeps the snapshot from `dev`, removes only its own unmerged migration and generates it again. Copy any handwritten SQL into the new file.
+- After switching between branches with different migrations, use a new review database.
+
+**Integration.** Open pull requests against `dev` and merge one at a time. The next branch then merges the latest `dev`, resolves conflicts, and repeats the [release checks](#review-and-release) before its own review. Do not rebase shared branches or delete any branch. `main` is reserved for the final release integration.
 
 ## Module conventions
 
@@ -80,10 +107,19 @@ Write the activity event in the same transaction as the change it records. Add n
 | POST /api/work-orders/{id}/reassign | Supervisor | Send expectedVersion, technicianId, reason and `confirmed: true` |
 | POST /api/work-orders/{id}/review | Supervisor | Send expectedVersion |
 
-The [security controls](docs/security.md#v050-controls) list the 409 problem types.
+The [security controls](docs/security.md#v050-controls) list the 409 problem types. In development, the running API also serves its [OpenAPI document](https://localhost:7180/openapi/v1.json).
 
 ## Review and release
 
-1. Run `dotnet build MMS.slnx --no-restore`, `dotnet test MMS.slnx --no-build`, `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` and `npm.cmd --prefix src/frontend run build`. Check role boundaries, SQLite concurrency, failure paths and keyboard flows at 360, 390, 768, 1280 and 1920 px. The [visual review script](tests/README.md#review-the-interface) starts MMS with sample records. For interface changes, also run the [browser tests](tests/README.md#run-the-browser-tests).
+1. Stop MMS, then run:
+
+   ```powershell
+   dotnet build MMS.slnx --no-restore
+   dotnet test MMS.slnx --no-build
+   dotnet ef migrations has-pending-model-changes --project src/backend --no-build
+   npm.cmd --prefix src/frontend run build
+   ```
+
+   Check role boundaries, SQLite concurrency, failure paths and keyboard flows at 360, 390, 768, 1280 and 1920 px with the [Quick Start](README.md#quick-start). For interface changes, also run the [browser tests](tests/README.md#run-the-browser-tests).
 2. Update the records named in the [documentation policy](AGENTS.md#documentation), each in its own place.
-3. Review the working diff and untracked files. Check security, maintainability, dependency versions and lockfiles. Include scope, evidence, migration steps and limitations in the pull request. Students review and merge the PR, then tag the merged checkpoint using the planned version. Keep design tags distinct from working releases.
+3. Review the working diff and untracked files. Check security, maintainability, dependency versions and lockfiles. Include scope, evidence, migration steps and limitations in the pull request. Students review and merge the PR into `dev`, then tag the merged checkpoint using the planned version. Keep design tags distinct from working releases.
