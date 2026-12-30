@@ -112,7 +112,7 @@ public sealed class WorkOrderTests : MmsApiTest
         Assert.Equal(1, await Created(Create()));
         var order = await Order(technician);
         Assert.Equal((1, "High", "Assigned", Technician, "Leak", created, 1),
-            (order.RequestId, order.Priority, order.Status, order.AssignedTo, order.RequestDescription, order.CreatedAt, order.Version));
+            (order.RequestId, order.Priority, order.Status, order.AssignedTo, order.Description, order.CreatedAt, order.Version));
         Assert.Equal((null, null, null, null, null, null),
             (order.StartedAt, order.CompletedAt, order.ReviewedAt, order.MaintenanceDescription, order.OtherCost, order.DowntimeSeconds));
 

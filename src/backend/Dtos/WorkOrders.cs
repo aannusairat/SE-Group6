@@ -68,11 +68,16 @@ public sealed record TechnicianSummary(int UserId, string FullName);
 
 public sealed record WorkOrderCounts(int Total, int Assigned, int InProgress, int Completed, int Reviewed);
 
-public sealed record WorkOrderSummary(int WorkOrderId, string AssetTag, string EquipmentName, string RequestDescription,
+// Corrective work comes from a request, preventive work from a schedule. The description is the reported problem or
+// the scheduled task.
+public enum WorkOrderSource { Corrective, Preventive }
+
+public sealed record WorkOrderSummary(int WorkOrderId, string Source, string AssetTag, string EquipmentName, string Description,
     string TechnicianName, string Priority, string Status, DateTime CreatedAt, int Version);
 
-public sealed record WorkOrderResponse(int WorkOrderId, int RequestId, int EquipmentId, string AssetTag, string EquipmentName,
-    string? EquipmentLocation, string EquipmentStatus, string RequestDescription, int AssignedTo, string TechnicianName,
+public sealed record WorkOrderResponse(int WorkOrderId, string Source, int? RequestId, int? ScheduleId,
+    DateOnly? ScheduledDueDate, int EquipmentId, string AssetTag, string EquipmentName,
+    string? EquipmentLocation, string EquipmentStatus, string Description, int AssignedTo, string TechnicianName,
     string CreatedByName, string Priority, string Status, DateTime CreatedAt, DateTime? StartedAt, DateTime? CompletedAt,
     DateTime? ReviewedAt, string? ReviewedByName, string? MaintenanceDescription, decimal? OtherCost,
     DateTime? DowntimeStart, DateTime? DowntimeEnd, int Version)

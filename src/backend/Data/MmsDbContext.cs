@@ -17,6 +17,7 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<MaintenanceRequest> MaintenanceRequests => Set<MaintenanceRequest>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
+    public DbSet<PreventiveMaintenanceSchedule> Schedules => Set<PreventiveMaintenanceSchedule>();
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
 

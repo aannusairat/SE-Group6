@@ -13,7 +13,7 @@ public sealed record SubmissionResult(RequestResult Result, int? RequestId = nul
 
 public sealed record OrderResult(RequestResult Result, int? WorkOrderId = null);
 
-public sealed class MaintenanceService(MmsDbContext db, AuthService auth, TimeProvider clock)
+public sealed partial class MaintenanceService(MmsDbContext db, AuthService auth, TimeProvider clock)
 {
     public async Task<PageResult<RequestSummary>?> ListAsync(ClaimsPrincipal actor, RequestQuery page,
         CancellationToken cancellationToken)

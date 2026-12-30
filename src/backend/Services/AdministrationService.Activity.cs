@@ -31,7 +31,8 @@ public sealed partial class AdministrationService
                    from facility in db.Facilities.Where(f => f.FacilityId == entry.FacilityId).DefaultIfEmpty()
                    from order in db.WorkOrders.Where(o => o.WorkOrderId == entry.WorkOrderId).DefaultIfEmpty()
                    from source in db.MaintenanceRequests.Where(r => r.RequestId == order!.RequestId).DefaultIfEmpty()
-                   join item in db.Equipment on entry.EquipmentId ?? (int?)source!.EquipmentId equals item.EquipmentId into items
+                   from schedule in db.Schedules.Where(s => s.ScheduleId == order!.ScheduleId).DefaultIfEmpty()
+                   join item in db.Equipment on entry.EquipmentId ?? (int?)source!.EquipmentId ?? (int?)schedule!.EquipmentId equals item.EquipmentId into items
                    from equipment in items.DefaultIfEmpty()
                    from previous in db.Users.Where(u => u.UserId == entry.PreviousAssigneeId).DefaultIfEmpty()
                    from next in db.Users.Where(u => u.UserId == entry.NewAssigneeId).DefaultIfEmpty()
