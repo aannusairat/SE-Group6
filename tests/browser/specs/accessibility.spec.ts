@@ -18,7 +18,7 @@ const pages: Record<Role, Page[]> = {
     { route: 'facility', open: async ({ compact, page }) => {
       if (compact) await page.getByRole('button', { name: 'Open navigation' }).click()
     } },
-    { route: 'facility/edit' },
+    { route: 'facility/edit' }, { route: 'spare-parts' }, { route: 'spare-parts?search=zzz' },
     { route: 'account', open: ({ page }) => page.getByRole('button', { name: /^Profile menu/ }).click() },
     { route: 'account/password' }, { route: 'work-orders' }, { route: 'nothing' }, { route: 'equipment/99999' },
   ],
@@ -31,6 +31,7 @@ const pages: Record<Role, Page[]> = {
     { route: 'work-orders/7' }, { route: 'schedules' }, { route: 'schedules?search=zzz' },
     { route: 'schedules/1', open: ({ page }) => page.getByRole('button', { name: 'Create work order' }).click() },
     { route: 'schedules/new', open: ({ page }) => page.getByRole('button', { name: 'Add schedule' }).click() },
+    { route: 'spare-parts' }, { route: 'spare-parts?search=zzz' },
     { route: 'schedules/1/edit', open: async ({ page }) => {
       await page.getByLabel('Schedule status').selectOption('Inactive')
       await page.getByRole('button', { name: 'Save changes' }).click()
