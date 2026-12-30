@@ -41,6 +41,8 @@ const problems: Record<string, string> = {
   'urn:mms:order-exists': 'This request already has a work order. Check the latest status.',
   'urn:mms:order-status': 'The work order status no longer allows this action. Check the latest status.',
   'urn:mms:technician-unavailable': 'This technician cannot take the work order now. Choose another active technician.',
+  'urn:mms:schedule-inactive': 'This schedule is inactive. Activate it before you create a work order.',
+  'urn:mms:occurrence-exists': 'This due date already has a work order. Choose another next due date.',
   'urn:mms:downtime': 'Check the shutdown times. The end must follow the start and must not be in the future.',
   'urn:mms:open-assignments': 'This technician still has open work orders. Ask a supervisor to reassign them first.',
   'urn:mms:server-clock': 'The server clock is behind the last recorded change. Ask an administrator to check it.',

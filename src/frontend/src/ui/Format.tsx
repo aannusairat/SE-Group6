@@ -66,6 +66,8 @@ const statuses = {
   InProgress: ['In progress', 'caution', 'wrench'],
   Completed: ['Completed', 'good', 'check'],
   Reviewed: ['Reviewed', 'quiet', 'lock'],
+  Overdue: ['Overdue', 'danger', 'alert'],
+  Upcoming: ['Upcoming', 'good', 'calendar'],
   Active: ['Active', 'good', 'check'],
   Inactive: ['Inactive', 'quiet', 'minus'],
 } as const satisfies Record<string, readonly [string, Tone, IconName]>

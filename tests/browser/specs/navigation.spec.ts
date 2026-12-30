@@ -1,9 +1,9 @@
 import { expect, test } from '../mms'
 
 const roles = [
-  { role: 'admin', start: 'Equipment', links: 5, closed: ['requests', 'work-orders'] },
-  { role: 'supervisor', start: 'Maintenance requests', links: 4, closed: ['users', 'activity', 'facility'] },
-  { role: 'technician', start: 'My work orders', links: 4, closed: ['users', 'activity', 'facility'] },
+  { role: 'admin', start: 'Equipment', links: 5, closed: ['requests', 'work-orders', 'schedules'] },
+  { role: 'supervisor', start: 'Maintenance requests', links: 5, closed: ['users', 'activity', 'facility'] },
+  { role: 'technician', start: 'My work orders', links: 4, closed: ['users', 'activity', 'facility', 'schedules'] },
 ] as const
 
 for (const { role, start, links, closed } of roles) {

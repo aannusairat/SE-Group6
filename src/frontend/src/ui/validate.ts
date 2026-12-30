@@ -24,6 +24,17 @@ export const cost: Rule = value => {
   return /^\d{1,9}(\.\d{1,3})?$/.test(trimmed) ? '' : 'Enter a number from 0 to 999,999,999.999 without separators, with up to 3 decimals.'
 }
 
+// Mirrors PreventiveMaintenanceSchedule.IsValidInterval on the server.
+export const interval: Rule = value => {
+  const trimmed = trimText(value)
+  if (!trimmed) return 'Enter the number of days.'
+  return /^\d{1,4}$/.test(trimmed) && Number(trimmed) >= 1 && Number(trimmed) <= 3650 ? '' : 'Enter a whole number of days from 1 to 3650.'
+}
+
+// Mirrors PreventiveMaintenanceSchedule.IsValidDueDate on the server.
+export const dueDate: Rule = value => !value ? 'Enter the next due date.'
+  : value >= '2000-01-01' && value <= '2100-12-31' ? '' : 'Use a date from 2000 to 2100.'
+
 export function email(required = true): Rule {
   return value => {
     const trimmed = trimText(value)

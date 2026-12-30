@@ -106,6 +106,13 @@ export class Mms {
     return body.workOrderId as number
   }
 
+  /** Adds a schedule for the equipment with asset tag EQP-000003. Call it as a supervisor. */
+  async addSchedule(task: string, nextDueDate: string, intervalDays = 30) {
+    const { status, body } = await this.api('schedules', 'POST', { equipmentId: 3, task, intervalDays, nextDueDate })
+    expect(status).toBe(200)
+    return body.scheduleId as number
+  }
+
   async pickEquipment(assetTag: string) {
     const field = this.page.getByLabel('Equipment', { exact: true })
     await field.click()

@@ -284,6 +284,7 @@ h1 .asset-tag { font-size: 1rem; vertical-align: .2em; letter-spacing: .02em; }
 .row-button { border: 0; padding: 0; background: none; font: inherit; font-weight: 550; color: var(--text-strong); text-align: start; cursor: pointer; }
 .row-button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .row-note { display: block; font-size: var(--size-caption); color: var(--text-muted); }
+.row-source { font-size: var(--size-caption); color: var(--text-muted); }
 .clamp { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; unicode-bidi: plaintext; text-align: start; }
 
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); padding: var(--s2) var(--s4); border-top: 1px solid var(--line); font-size: .875rem; color: var(--text-muted); }
