@@ -763,6 +763,25 @@ Pending.
 - [ ] MT-47 Sign in as an administrator and as a technician. Neither sees Preventive maintenance in the menu.
 - [ ] MT-48 Repeat MT-41 and MT-42 at 390 px width.
 
+## v0.7.0 spare parts and maintenance costs
+
+The feature branch adds integration coverage in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) and a browser workflow in [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts). The tests are authored but have not run in this environment.
+
+| Baseline check before edits | Result |
+|---|---|
+| `dotnet build MMS.slnx` | Could not start: `dotnet` is not installed or available on PATH. |
+| `npm.cmd --prefix src/frontend run build` | Could not compile: the local `tsc` executable is missing. |
+| `npm.cmd --prefix tests/browser run check` | Could not compile: the local `tsc` executable is missing. |
+| `npm.cmd --prefix src/frontend ci --offline` and browser `ci --offline` | Could not install dependencies: required packages were not present in the local npm cache (`vite@8.4.6` and `undici-types@7.24.6`). |
+| `dotnet test MMS.slnx --no-build` and browser suite | Not run because the .NET and local npm dependencies are unavailable. |
+
+| Test type | Coverage added | Result |
+|---|---|---|
+| Integration | D15 role access, stock visibility, invalid and insufficient usage rollback, historical price, total calculation, stale inventory update and competing completions | Pending real SQLite run |
+| System | Administrator inventory entry, supervisor read access, technician unpriced usage at completion and supervisor historical cost view | Pending browser run |
+
+Before merge, install prerequisites from the [README setup](../README.md#43-run-mms-locally), then run the commands in [tests/README](../tests/README.md#run-the-tests) and the browser suite. Also run `dotnet ef migrations has-pending-model-changes --project src/backend` and verify migration upgrade on an isolated copy. Record actual totals, failures, and corrections here. Student review remains pending.
+
 ## Developer setup check
 
 Run on 30 December 2026 on one Windows computer with the certificate folder set up as in the [README](../README.md#first-time-setup).

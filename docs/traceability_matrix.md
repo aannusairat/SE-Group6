@@ -320,3 +320,14 @@ The [test record](testing.md#v060-preventive-maintenance) states which checks ar
 | BR-07, NFR-05 | SD03, AD02 | MaintenanceService | ScheduleTests: one order per due date, competing creations, edit against creation, rollback |
 | BR-12, NFR-01, NFR-02 | [Security](security.md#v060-controls) | [SchedulesController](../src/backend/Controllers/SchedulesController.cs), MaintenanceService | ScheduleTests: every route by role, with and without the controller |
 | NFR-06, NFR-07 | [Design system](design_system.md) | Schedules, [Shell](../src/frontend/src/Shell.tsx) | [schedules.spec](../tests/browser/specs/schedules.spec.ts), navigation, search, accessibility and keyboard tests |
+
+## v0.7.0 implementation
+
+The implementation and test source are on `feature/spare-parts-costs`. Test results are pending; see [v0.7.0 testing](testing.md#v070-spare-parts-and-maintenance-costs).
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-13, D15 | UC08, ERD, [security decisions](security.md#final-design-security-decisions) | [SparePartsController](../src/backend/Controllers/SparePartsController.cs), [inventory service](../src/backend/Services/AdministrationService.SpareParts.cs), [SpareParts](../src/frontend/src/SpareParts.tsx) | WorkOrderTests: supervisor prices, administrator mutations and stale inventory; `spare-parts.spec`: inventory workflow. Pending execution |
+| FR-14, BR-08, D05, D15 | UC18, SD04, AD03, ERD | [WorkOrderService](../src/backend/Services/WorkOrderService.cs), [WorkOrderSparePart](../src/backend/Domain/WorkOrderSparePart.cs), [completion form](../src/frontend/src/WorkOrders.tsx) | WorkOrderTests: technician resource access, positive unique quantities, insufficient stock rollback, deduction and competing completions. Pending execution |
+| FR-15, BR-09, D04 | UC18, SD04, AD03, ERD | WorkOrderService computes usage-time parts and total cost; [migration](../src/backend/Data/Migrations/20261231000000_AddSparePartsCosts.cs) stores historical prices | WorkOrderTests: price-at-use and cost totals; `spare-parts.spec`: technician privacy and supervisor cost view. Pending execution |
+| NFR-01/02/05/07 | D15, BR-08, BR-09, BR-15 | SparePartsController, AdministrationService, WorkOrderService, EF concurrency mapping | Integration tests are authored; real SQLite and role checks pending |

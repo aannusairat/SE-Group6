@@ -103,7 +103,7 @@ Activation and self-service password change above are now implemented. [Batch 4]
 
 - **Bootstrap (D13).** The first Administrator comes from a local command without an authenticated actor. It writes no activity event. CreatedAt is the evidence.
 - **Audit stages (D12).** The v0.5.0 rebuild of ACTIVITY_LOG must preserve every record and keep restricted foreign keys, typed targets and append-only writes.
-- **Planned lookups.** `listActiveTechnicians()` returns ID and name to supervisors only. `listSpareParts(page)` gives supervisors read access including prices. Technicians see details and available quantities without prices, and only while they hold an InProgress order (D15). Enforce this in the backend. See the [contracts](architecture.md#13-final-design-corrections).
+- **Scoped lookups.** `listActiveTechnicians()` returns ID and name to supervisors only. Administrators and supervisors read spare part prices through the inventory list. Only administrators create or update inventory. Technicians may use the paged part list only while they have an assigned InProgress order; their response contains part IDs, names, descriptions and available quantities without prices. Other roles are denied by the controller and service (D15). See the [contracts](architecture.md#13-final-design-corrections).
 
 ## Batch 4 controls
 
