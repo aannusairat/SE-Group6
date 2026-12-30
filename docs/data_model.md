@@ -1,6 +1,6 @@
 # MMS Data Model
 
-The [ERD](../uml/ERD/erd_diagram.drawio) is derived from the [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio). It contains 13 tables and shows the complete final design. The implemented database currently has five. See the [delivery stages](#staged-schema-delivery). Services, enumerations and transient session state are not separate domain tables. Enum values are constrained during implementation.
+The [ERD](../uml/ERD/erd_diagram.drawio) is derived from the [domain class diagram](../uml/Class%20Diagram/CD01_domain_model.drawio). It contains 13 tables and shows the complete final design. The implemented database currently has eight. See the [delivery stages](#staged-schema-delivery). Services, enumerations and transient session state are not separate domain tables. Enum values are constrained during implementation.
 
 ## Normalization
 - Each field stores one value (1NF). Used spare parts use a junction table with the composite key (work_order_id, spare_part_id); quantity and the historical unit price depend on that usage (2NF).
@@ -42,7 +42,7 @@ Use positive integer version fields on Facility, User, Equipment, MaintenanceReq
 
 ## ActivityLog
 
-ACTIVITY_LOG is the thirteenth table. Each row records one committed event. All references use restricted foreign keys. Actor is always the authenticated user, including historical users who later become inactive. The table below is the final contract. B4 delivers it without the work order parts described in [staged delivery](#staged-schema-delivery). Target columns are nullable individually. Exactly one target is required and must match the event family.
+ACTIVITY_LOG is the thirteenth table. Each row records one committed event. All references use restricted foreign keys. Actor is always the authenticated user, including historical users who later become inactive. The table below is the final contract. B4 and v0.5.0 delivered it in [two stages](#staged-schema-delivery). Target columns are nullable individually. Exactly one target is required and must match the event family.
 
 | Column | Type and constraint |
 |---|---|
@@ -89,7 +89,7 @@ The ERD and CD01 describe the finished system. Each release creates only the tab
 |---|---|---|
 | v0.1.0 to v0.4.0 and Batch 3 | FACILITY, USERS, EQUIPMENT, MAINTENANCE_REQUEST | Implemented |
 | B4 | ACTIVITY_LOG, first stage | Implemented |
-| v0.5.0 | PREVENTIVE_SCHEDULE, WORK_ORDER, MAINTENANCE_RECORD. Completes ACTIVITY_LOG | Planned |
+| v0.5.0 | PREVENTIVE_SCHEDULE, WORK_ORDER, MAINTENANCE_RECORD. Completes ACTIVITY_LOG | Implemented |
 | v0.6.0 | None. Adds schedule functions to the existing table | Planned |
 | v0.7.0 | SPARE_PART, WORK_ORDER_SPARE_PART | Planned |
 | v0.9.0 | SENSOR, SENSOR_READING, ALERT | Planned |
@@ -116,3 +116,15 @@ Pending requests get no event. Nothing is invented for earlier account, facility
 The downgrade restores the three columns only when the log contains nothing except cycle 1 decisions. Otherwise it stops with `CK_ActivityWouldBeLost`. Restore a backup in that case.
 
 SQLite checks the event type, the single matching target, the cycle and the presence of a reason. Filtered unique indexes allow one decision and one reopening per cycle. The application refuses to save a changed or deleted event. Someone with direct write access to the database file can still alter them.
+
+## v0.5.0 physical migration
+
+[AddWorkOrders](../src/backend/Data/Migrations/20261230143015_AddWorkOrders.cs) runs in one transaction with foreign keys enabled. An error or interruption leaves the previous schema and data in place.
+
+1. Create PREVENTIVE_SCHEDULE, WORK_ORDER and MAINTENANCE_RECORD, in this order. The schedule table stays empty until v0.6.0.
+2. Copy ACTIVITY_LOG into a table with the new columns and rules. Compare every value while the original still exists. Stop with `CK_CopiedActivity` on any difference.
+3. Replace the original, keep the ID sequence and recreate the indexes.
+
+The downgrade stops with `CK_WorkOrdersWouldBeLost` if a work order, schedule or reassignment event exists. Restore a backup in that case.
+
+SQLite checks the single source, the columns that each status requires, the order of the times, a nonnegative cost and paired shutdown times. A filtered unique index allows one order per request. `other_cost` holds up to 999,999,999.999 with three decimals. Amounts are in JOD ([D17](enhancement_checklist.md#approved-decisions-for-v050)), so no currency column is needed.

@@ -258,7 +258,7 @@ Browser verification covered Chrome. The previous NFR-04 list measurements remai
 
 ## Planned checks for later releases
 
-D07 and D08 define acceptance tests that do not exist yet. The [checklist](enhancement_checklist.md#approved-engineering-decisions) holds their rules.
+The D07 tests and the corrective part of D08 now exist. See [v0.5.0](#v050-work-orders). The rest of D08 follows with its releases. The [checklist](enhancement_checklist.md#approved-engineering-decisions) holds their rules.
 
 - **D07, v0.5.0.** Race reassignment against completion, deactivation, role changes and another supervisor. Assert one valid outcome, no stranded order, preserved work and exactly one event per committed handoff. Test cancellation, empty reasons, inactive targets and both terminal states. The former assignee is denied immediately.
 - **D08, v0.5.0 to v0.8.0.** Test both order sources with no shutdown, equal endpoints, a positive interval, missing endpoints and reversed timestamps. Use an order duration that differs from the downtime. Check separate report totals.
@@ -635,3 +635,83 @@ Pending. Start with the [review script](../tests/README.md#review-the-interface)
 - [ ] MT-30 Turn on reduced motion in Windows. Pages and dialogs appear without movement.
 - [ ] MT-31 Check that Arabic names and mixed text read correctly in lists and details.
 - [ ] MT-32 Search the same word in capital and small letters on Users, Equipment, Requests and Activity log. The results match.
+
+## v0.5.0 work orders
+
+Run on 30 December 2026 on Windows with Chrome and isolated synthetic databases. The active and earlier QA databases kept their SHA-256 hashes.
+
+| Check | Result |
+|---|---|
+| Baseline before the increment | 140 passed, zero failed or skipped |
+| `dotnet build MMS.slnx` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build`, run as three parallel filtered parts | 169 passed, zero failed or skipped. The parts report 29 + 99 + 42, because one race test matches two filters |
+| `npm.cmd --prefix src/frontend run build`, `npm.cmd run check` in `tests/browser` | Passed |
+| `dotnet ef migrations has-pending-model-changes` | No pending changes |
+| `start.ps1 -Test`: new database, browser tests at five widths | 409 passed, 4 intended skips, zero failed, in 4.3 minutes |
+| `npm.cmd audit` in both packages, `dotnet list package --vulnerable` | No known vulnerable packages. No package was added |
+| `git diff --check` | Passed |
+
+| Type | New tests | Covers |
+|---|---|---|
+| Unit | 1 in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) | Downtime and cost limits, creation from an approved request only |
+| Component | 1 in WorkOrderTests | Role and assignment checks inside the services, without the controllers |
+| Integration | 27 in WorkOrderTests and [WorkOrderMigrationTests](../tests/Mms.Api.Tests/WorkOrderMigrationTests.cs) | Lifecycle, every route by role, transitions, invalid input, zero downtime, reassignment, linked requests, lists, races, constraints, migration |
+| System | 7 in [work-orders.spec](../tests/browser/specs/work-orders.spec.ts), at five widths | The complete workflow, errors and drafts, slow and lost answers, stale changes, reassignment, filters and totals |
+
+### v0.5.0 mandatory gates and races
+
+- **Creation against reopening.** Two supervisors act at once. Exactly one succeeds, and no order is linked to a pending request.
+- **Reassignment (D07).** It races completion, start, another reassignment, deactivation and creation. One valid outcome remains, open work never belongs to an ineligible account, and each committed handoff has one event. A failed event undoes the reassignment.
+- **Migration.** Upgrade and downgrade keep every event. A failed upgrade rolls back and can be repeated. A downgrade that would lose work orders is refused.
+- **Populated copies.** A copy of the active database and a copy of the Batch 5 database (87 events, 34 requests, 50 equipment, 13 users) upgraded with identical rows and ID sequences. Integrity and foreign key checks passed. The copies were then deleted.
+
+### v0.5.0 NFR-04
+
+**Passed.** Five concurrent users, 85 equipment, 240 requests and 129 work orders. All 1,000 samples finished within 3 s, with a combined p95 of 6.4 ms and a maximum of 14.7 ms. The p95 of the work order calls was 7.7 ms for the list, 7.6 ms with a search, 6.6 ms with filters and 6.7 ms for the totals.
+
+### v0.5.0 failures and corrections
+
+Defects and their fixes are in the [refactoring log](refactoring_log.md#v050-work-orders).
+
+- The first run after the schema change had 17 failures. Twelve migration tests expected one pending migration and one test expected no work order columns. The expectations were updated. The others found the activity log query that SQLite could not run.
+- Three new tests failed because they moved the clock past the session limit. The tests now use shorter steps.
+- The first full browser run had 403 passes, 4 intended skips and 1 failure, a badge that could not wrap at 400% zoom. Fixed.
+- **Independent review.** A read-only reviewer reported one Medium and two Low findings and no backend defect. New browser tests failed on both interface findings at all five widths, then passed after the fix. The third concerned a test: the constraint rows did not prove that an order has one source. The test now checks the name of each broken rule, and it fails when that rule is weakened. The reviewer confirmed all corrections by reading.
+
+### v0.5.0 limits
+
+- Only Chrome was used. Real phones, screen readers and daylight saving changes were not tested.
+- Races depend on timing. When the reviewer moved the reassignment checks out of the transaction, the deactivation race caught it in 2 of 4 runs.
+- When a corrected shutdown start also resolves an error on the shutdown end, that message stays until the next check or save.
+- An expired session still discards the text of other forms and dialogs, such as a new request or a reassignment reason. The completion form keeps it since the [closure](#v050-closure).
+- D08 has no preventive orders or reports to test until v0.6.0 and v0.8.0.
+
+### v0.5.0 closure
+
+Run on 30 December 2026 on a new isolated database, for the affected parts only. The full suites above were not repeated.
+
+| Check | Result |
+|---|---|
+| New expired session test before the fix, at 1280 px | Failed. After signing in again the form was empty |
+| Work order browser tests after the fix, five widths | 43 passed, including 3 sign-ins |
+| Account, sign-in, failure, recovery, request, equipment, user and facility browser tests | 155 passed, 4 intended skips, 1 failed in an unstable older test, corrected below |
+| Accessibility, keyboard and zoom tests of the work order pages | 43 passed, including 3 sign-ins |
+| Work order backend tests, `dotnet build MMS.slnx`, frontend build, `npm.cmd run check` | 29 backend tests and all builds passed, zero warnings |
+| CD02 source, SVG and service operations | All 87 cells match. No change needed. Parts, schedules and reports in CD02 belong to later releases |
+
+The test removes the session cookie, so the server refuses the save with a real 401. The return to a session is simulated to save sign-in attempts. It also checks that the draft is absent from the sign-in page and browser storage, and that another user who signs in never receives it.
+
+The one failure was a race in the older test of a lost request submission. It sometimes reloaded the page before the request was sent, so its simulated loss hit the retry instead. MMS behaved correctly. In 190 repeats the old test failed 3 times. It now waits for the lost answer first and passed 120 of 120 repeats at three widths.
+
+### v0.5.0 student manual testing
+
+Pending. Start with the [review script](../tests/README.md#review-the-interface). MT-01 to MT-32 also remain pending.
+
+- [ ] MT-33 As a supervisor, open an approved request and create a work order. The request links to it and can no longer be reopened.
+- [ ] MT-34 As the assigned technician, start the work and complete it with a shutdown interval and a cost. The details show the correct downtime.
+- [ ] MT-35 Complete another order without a shutdown. The downtime is None.
+- [ ] MT-36 As a supervisor, mark a completed order as reviewed. No further action is offered.
+- [ ] MT-37 Reassign an open order with a reason. The former technician can no longer open it. The new technician sees the same status and times.
+- [ ] MT-38 As an administrator, deactivate a technician with open work. MMS refuses and explains why. The Activity log shows the reassignment from MT-37.
+- [ ] MT-39 Repeat MT-33 and MT-34 at 390 px width.
+- [ ] MT-40 Fill in a completion form and wait more than 30 minutes, then save. Sign in again as the same technician. Your entries are back and the order is still in progress.

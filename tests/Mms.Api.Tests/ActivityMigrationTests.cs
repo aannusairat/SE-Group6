@@ -110,7 +110,7 @@ public sealed class ActivityMigrationTests : MmsApiTest
         Assert.Equal(before, await db.Database.SqlQueryRaw<string>(Rows).SingleAsync());
         Assert.Equal(0, await db.Database.SqlQueryRaw<int>(
             "SELECT count(*) AS Value FROM sqlite_master WHERE name IN ('ACTIVITY_LOG', 'REQUEST_NEW')").SingleAsync());
-        Assert.EndsWith("AddActivityLog", Assert.Single(await db.Database.GetPendingMigrationsAsync()));
+        Assert.EndsWith("AddActivityLog", (await db.Database.GetPendingMigrationsAsync()).First());
     }
 
     [Fact]
@@ -122,7 +122,8 @@ public sealed class ActivityMigrationTests : MmsApiTest
         var db = scope.ServiceProvider.GetRequiredService<MmsDbContext>();
         var error = await Assert.ThrowsAsync<SqliteException>(() => db.Database.MigrateAsync("AddProfiles"));
         Assert.Contains("CK_ActivityWouldBeLost", error.Message);
-        Assert.Equal(1, await db.ActivityLogs.CountAsync());
+        Assert.Equal(1, await db.Database.SqlQueryRaw<int>("SELECT count(*) AS Value FROM ACTIVITY_LOG").SingleAsync());
+        await db.Database.MigrateAsync();
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/activity")).StatusCode);
     }
 }

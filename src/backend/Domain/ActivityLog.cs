@@ -14,7 +14,8 @@ public enum ActivityType
     EquipmentUpdated,
     RequestApproved,
     RequestRejected,
-    RequestReopened
+    RequestReopened,
+    WorkOrderReassigned
 }
 
 // Rows are written once with the change they describe and never updated.
@@ -32,6 +33,9 @@ public sealed class ActivityLog
     public int? RequestId { get; private set; }
     public int? ReviewCycle { get; private set; }
     public string? Reason { get; private set; }
+    public int? WorkOrderId { get; private set; }
+    public int? PreviousAssigneeId { get; private set; }
+    public int? NewAssigneeId { get; private set; }
 
     public static ActivityLog ForUser(ActiveUser actor, DateTime utcNow, ActivityType type, int userId)
     {
@@ -65,6 +69,18 @@ public sealed class ActivityLog
         var entry = Create(actor, utcNow, type);
         entry.RequestId = request.RequestId;
         entry.ReviewCycle = request.ReviewCycle;
+        entry.Reason = reason;
+        return entry;
+    }
+
+    // WorkOrder calls this after validating the handoff.
+    internal static ActivityLog ForReassignment(ActiveUser actor, DateTime utcNow, WorkOrder order,
+        int previousAssignee, string reason)
+    {
+        var entry = Create(actor, utcNow, ActivityType.WorkOrderReassigned);
+        entry.WorkOrderId = order.WorkOrderId;
+        entry.PreviousAssigneeId = previousAssignee;
+        entry.NewAssigneeId = order.AssignedTo;
         entry.Reason = reason;
         return entry;
     }

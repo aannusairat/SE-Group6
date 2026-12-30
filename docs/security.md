@@ -22,7 +22,6 @@ The [test evidence](testing.md) includes HTTP replay, negative authorization, mi
 - Run one API instance. Sessions and login counters are process-local. Restarting the process invalidates sessions and resets limits. Coordinate any multi-instance design with the team before deployment.
 - A proxy may share its IP across users. Configure trusted forwarding only for known proxies. Serve the browser and API at one HTTPS origin, restrict allowed hosts and protect the TLS and data-protection keys. The production pipeline uses HSTS.
 - Use the [local bootstrap](../README.md) only on an empty user table. Protect the database, backups and service account. Use a deployment secret store for production. UC05 permits self-deactivation or demotion only when another active Administrator remains. The service checks this inside the SQLite write transaction. Rejection returns 409 and preserves the existing session. This protects changes through the application. Restrict direct database writes.
-- For future work orders, scope technician access by assignee using the authenticated ID. Test access to another user's record and apply BR-05, BR-06 and BR-12.
 
 ## v0.3.0 facility and equipment
 
@@ -61,7 +60,7 @@ The [domain](../src/backend/Domain/MaintenanceRequest.cs) validates required tex
 
 ## Approved enhancement controls
 
-The preceding sections describe the released baseline. Batches 2 to 4 implement the controls below, except the work order rules planned for v0.5.0. They follow [BR-13–15](requirements.md#5-business-rules) and the [ActivityLog contract](data_model.md#activitylog).
+The preceding sections describe the released baseline. Batches 2 to 4 and v0.5.0 implement the controls below. They follow [BR-13–15](requirements.md#5-business-rules) and the [ActivityLog contract](data_model.md#activitylog).
 
 - Administrator-only activation preserves identity, role and history. Never restore old sessions. Recheck the last active administrator and open assignments inside the write transaction. Reject client-supplied activation flags on ordinary profile edits.
 - Self-change uses the authenticated principal, current-password verification, the existing 12–128 character policy, CSRF and bounded attempts. Recheck the credential and version inside the transaction. Commit the hash and event before revoking every session under the existing session gate. Apply the same revocation to administrator resets. Never log passwords, hashes, tokens, cookies, secrets or raw request bodies.
@@ -117,7 +116,7 @@ Activation and self-service password change above are now implemented. [Batch 4]
 - **Reopening.** Requires an active supervisor, CSRF token, current version and cycle, visible reason and `confirmed: true`. A direct change between Approved and Rejected is impossible. A pending request returns 409 with `urn:mms:request-pending`. An action dated before the last recorded event returns 409 with `urn:mms:server-clock`.
 - **Uncertain results.** After a conflict or lost response the browser reads the saved request before allowing another action. It never repeats the write by itself. If nothing was saved, the dialog returns with the typed reason and the user decides.
 
-**Remaining limits.** Reasons are free text, so a supervisor could type personal data. The log grows for the life of the system. The linked-order check cannot exist until v0.5.0 adds work orders and is a [mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050).
+**Remaining limits.** Reasons are free text, so a supervisor could type personal data. The log grows for the life of the system. The linked-order check arrived with [v0.5.0](#v050-controls).
 
 ## Batch 5 controls
 
@@ -128,3 +127,15 @@ Activation and self-service password change above are now implemented. [Batch 4]
 - **Browser storage.** Local storage holds one layout preference, the collapsed sidebar. Session storage keeps the submission recovery entry described in Batch 2. No account data or token is stored.
 - **Fonts.** They are served by MMS. The browser contacts no other server.
 - **Review data.** The [review script](../tests/README.md#review-the-interface) refuses folders inside the repository, creates its own database and writes a random local password outside Git. The [browser tests](../tests/README.md#run-the-browser-tests) read that password from the environment. Their session files are ignored by Git.
+
+## v0.5.0 controls
+
+- **Access.** Technicians read and change only the orders assigned to them now. Any other order returns 404, so a former assignee loses access at once. Supervisors read all orders and cannot start or complete them. Administrators receive 403. The controller and the service both check the role.
+- **Exposure.** The assigned technician sees the problem text of the request, not who reported it. The technician list returns ID and name only. Only supervisors see which order belongs to a request.
+- **Eligibility.** Creation and reassignment accept active technicians only. An account with open orders cannot be deactivated or lose the technician role. MMS returns 409 with `urn:mms:open-assignments`.
+- **Transitions.** Assigned, InProgress, Completed, Reviewed. A wrong status returns 409 with `urn:mms:order-status`, and an old version `urn:mms:stale-version`. A request with an order cannot be reopened (`urn:mms:order-exists`).
+- **Input.** Unknown fields are refused. Shutdown times must be UTC, both present or both absent, in order and not in the future. The server sets every other time and identity.
+- **Expired session.** A 401 removes the page as before. The entries of a changed completion form stay in the memory of that tab, never in browser storage, and are not shown on the sign-in page. They return only to the same user ID on the same order. Another sign-in, sign-out or a reload discards them. The session limit is unchanged.
+- **Audit.** A reassignment and its event share one transaction. Only administrators read the event, with the reason and both names. Creation, start, completion and review are not events. The order row holds the actors and times.
+
+**Remaining limits.** Maintenance details and reasons are free text and can hold personal data. A completed or reviewed order cannot be corrected (D18). Until the next sign-in or reload, someone with developer tools on an unlocked computer could read a kept draft from memory.

@@ -50,15 +50,16 @@ public sealed class RequestTextAttribute : ValidationAttribute
 
 public sealed record RequestSummary(int RequestId, string AssetTag, string EquipmentName, string EquipmentStatus,
     string TechnicianName, string Description, DateTime SubmittedAt, DateTime? RespondedAt, string Status,
-    string? RejectionReason, int Version, int ReviewCycle);
+    string? RejectionReason, int Version, int ReviewCycle, int? WorkOrderId);
 
 public sealed record RequestCounts(int Total, int Pending, int Approved, int Rejected);
 
 // ReviewedBy, RespondedAt and RejectionReason describe the decision of the current cycle.
+// Only supervisors receive WorkOrderId.
 public sealed record RequestResponse(int RequestId, int EquipmentId, string AssetTag, string EquipmentName,
     string EquipmentStatus, int SubmittedBy, string TechnicianName, int? ReviewedBy, string Description,
     DateTime SubmittedAt, DateTime? RespondedAt, string Status, string? RejectionReason, int Version, int ReviewCycle,
-    DateTime? FirstRespondedAt)
+    DateTime? FirstRespondedAt, int? WorkOrderId)
 {
     public double? FirstResponseSeconds => (FirstRespondedAt - SubmittedAt)?.TotalSeconds;
 }

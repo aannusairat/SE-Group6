@@ -68,6 +68,15 @@ public sealed class MaintenanceRequestsController(MaintenanceService maintenance
     public async Task<IActionResult> Reopen(int id, ReopenRequest input, CancellationToken cancellationToken) =>
         Result(await maintenance.ReopenAsync(User, id, input.ExpectedVersion, input.ExpectedCycle, input.Reason, cancellationToken));
 
+    [HttpPost("{id:int:min(1)}/work-order")]
+    [Authorize(Roles = nameof(UserRole.Supervisor))]
+    public async Task<IActionResult> CreateOrder(int id, CreateOrderRequest input, CancellationToken cancellationToken)
+    {
+        var result = await maintenance.CreateCorrectiveOrderAsync(User, id, input.ExpectedVersion, input.ExpectedCycle,
+            input.TechnicianId, Enum.Parse<Priority>(input.Priority), cancellationToken);
+        return result.Result == RequestResult.Saved ? Ok(new { result.WorkOrderId }) : Result(result.Result);
+    }
+
     private IActionResult Result(RequestResult result) => result switch
     {
         RequestResult.Saved => NoContent(),
@@ -81,6 +90,12 @@ public sealed class MaintenanceRequestsController(MaintenanceService maintenance
             type: "urn:mms:request-reviewed"),
         RequestResult.AlreadyPending => Problem(statusCode: 409, title: "This request is already pending.",
             type: "urn:mms:request-pending"),
+        RequestResult.NotApproved => Problem(statusCode: 409, title: "Only an approved request can have a work order.",
+            type: "urn:mms:request-not-approved"),
+        RequestResult.OrderExists => Problem(statusCode: 409, title: "This request already has a work order.",
+            type: "urn:mms:order-exists"),
+        RequestResult.TechnicianUnavailable => Problem(statusCode: 409, title: "Choose an active technician.",
+            type: "urn:mms:technician-unavailable"),
         RequestResult.ClockBehind => Problem(statusCode: 409, title: "The server clock is behind the last recorded change.",
             type: "urn:mms:server-clock"),
         _ => throw new InvalidOperationException()

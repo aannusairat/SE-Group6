@@ -41,9 +41,17 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("facility_id");
 
+                    b.Property<int?>("NewAssigneeId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("new_assignee_id");
+
                     b.Property<DateTime>("OccurredAt")
                         .HasColumnType("TEXT")
                         .HasColumnName("occurred_at");
+
+                    b.Property<int?>("PreviousAssigneeId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("previous_assignee_id");
 
                     b.Property<string>("Reason")
                         .HasMaxLength(2000)
@@ -62,7 +70,15 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("target_user_id");
 
+                    b.Property<int?>("WorkOrderId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("work_order_id");
+
                     b.HasKey("ActivityId");
+
+                    b.HasIndex("NewAssigneeId");
+
+                    b.HasIndex("PreviousAssigneeId");
 
                     b.HasIndex("ActorId", "OccurredAt");
 
@@ -76,6 +92,8 @@ namespace Mms.Api.Data.Migrations
 
                     b.HasIndex("TargetUserId", "ActivityId");
 
+                    b.HasIndex("WorkOrderId", "ActivityId");
+
                     b.HasIndex(new[] { "RequestId", "ReviewCycle" }, "UX_ACTIVITY_LOG_decision")
                         .IsUnique()
                         .HasFilter("event_type IN ('RequestApproved', 'RequestRejected')");
@@ -86,11 +104,13 @@ namespace Mms.Api.Data.Migrations
 
                     b.ToTable("ACTIVITY_LOG", null, t =>
                         {
+                            t.HasCheckConstraint("CK_ACTIVITY_Assignees", "(event_type = 'WorkOrderReassigned' AND previous_assignee_id IS NOT NULL AND new_assignee_id IS NOT NULL AND previous_assignee_id <> new_assignee_id) OR (event_type <> 'WorkOrderReassigned' AND previous_assignee_id IS NULL AND new_assignee_id IS NULL)");
+
                             t.HasCheckConstraint("CK_ACTIVITY_Cycle", "(request_id IS NULL AND review_cycle IS NULL) OR (request_id IS NOT NULL AND review_cycle IS NOT NULL AND review_cycle > 0 AND (event_type <> 'RequestReopened' OR review_cycle > 1))");
 
-                            t.HasCheckConstraint("CK_ACTIVITY_Reason", "(event_type IN ('RequestRejected', 'RequestReopened') AND reason IS NOT NULL AND length(trim(reason)) BETWEEN 1 AND 2000) OR (event_type NOT IN ('RequestRejected', 'RequestReopened') AND reason IS NULL)");
+                            t.HasCheckConstraint("CK_ACTIVITY_Reason", "(event_type IN ('RequestRejected', 'RequestReopened', 'WorkOrderReassigned') AND reason IS NOT NULL AND length(trim(reason)) BETWEEN 1 AND 2000) OR (event_type NOT IN ('RequestRejected', 'RequestReopened', 'WorkOrderReassigned') AND reason IS NULL)");
 
-                            t.HasCheckConstraint("CK_ACTIVITY_Target", "(event_type IN ('UserCreated', 'UserUpdated', 'RoleChanged', 'UserDeactivated', 'UserReactivated', 'PasswordReset', 'PasswordChanged') AND target_user_id IS NOT NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NULL) OR (event_type = 'FacilityUpdated' AND target_user_id IS NULL AND facility_id IS NOT NULL AND equipment_id IS NULL AND request_id IS NULL) OR (event_type IN ('EquipmentRegistered', 'EquipmentUpdated') AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NOT NULL AND request_id IS NULL) OR (event_type IN ('RequestApproved', 'RequestRejected', 'RequestReopened') AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NOT NULL)");
+                            t.HasCheckConstraint("CK_ACTIVITY_Target", "(event_type IN ('UserCreated', 'UserUpdated', 'RoleChanged', 'UserDeactivated', 'UserReactivated', 'PasswordReset', 'PasswordChanged') AND target_user_id IS NOT NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NULL AND work_order_id IS NULL) OR (event_type = 'FacilityUpdated' AND target_user_id IS NULL AND facility_id IS NOT NULL AND equipment_id IS NULL AND request_id IS NULL AND work_order_id IS NULL) OR (event_type IN ('EquipmentRegistered', 'EquipmentUpdated') AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NOT NULL AND request_id IS NULL AND work_order_id IS NULL) OR (event_type IN ('RequestApproved', 'RequestRejected', 'RequestReopened') AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NOT NULL AND work_order_id IS NULL) OR (event_type = 'WorkOrderReassigned' AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NULL AND work_order_id IS NOT NULL)");
                         });
                 });
 
@@ -270,6 +290,28 @@ namespace Mms.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mms.Api.Domain.MaintenanceRecord", b =>
+                {
+                    b.Property<int>("WorkOrderId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("work_order_id");
+
+                    b.Property<DateTime?>("DowntimeEnd")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("downtime_end");
+
+                    b.Property<DateTime?>("DowntimeStart")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("downtime_start");
+
+                    b.HasKey("WorkOrderId");
+
+                    b.ToTable("MAINTENANCE_RECORD", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RECORD_Downtime", "(downtime_start IS NULL AND downtime_end IS NULL) OR (downtime_start IS NOT NULL AND downtime_end IS NOT NULL AND downtime_end >= downtime_start)");
+                        });
+                });
+
             modelBuilder.Entity("Mms.Api.Domain.MaintenanceRequest", b =>
                 {
                     b.Property<int>("RequestId")
@@ -338,6 +380,58 @@ namespace Mms.Api.Data.Migrations
                             t.HasCheckConstraint("CK_REQUEST_Status", "status IN ('Pending', 'Approved', 'Rejected')");
 
                             t.HasCheckConstraint("CK_REQUEST_Version", "version > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.PreventiveMaintenanceSchedule", b =>
+                {
+                    b.Property<int>("ScheduleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("schedule_id");
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("equipment_id");
+
+                    b.Property<int>("IntervalDays")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("interval_days");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateOnly>("NextDueDate")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("next_due_date");
+
+                    b.Property<string>("Task")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("task");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
+                    b.HasKey("ScheduleId");
+
+                    b.HasIndex("EquipmentId");
+
+                    b.ToTable("PREVENTIVE_SCHEDULE", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SCHEDULE_Active", "is_active IN (0, 1)");
+
+                            t.HasCheckConstraint("CK_SCHEDULE_Interval", "interval_days > 0");
+
+                            t.HasCheckConstraint("CK_SCHEDULE_Task", "length(trim(task)) BETWEEN 1 AND 2000");
+
+                            t.HasCheckConstraint("CK_SCHEDULE_Version", "version > 0");
                         });
                 });
 
@@ -424,6 +518,117 @@ namespace Mms.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mms.Api.Domain.WorkOrder", b =>
+                {
+                    b.Property<int>("WorkOrderId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("work_order_id");
+
+                    b.Property<int>("AssignedTo")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("assigned_to");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("MaintenanceDescription")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("maintenance_description");
+
+                    b.Property<decimal>("OtherCost")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(12, 3)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("other_cost");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("priority");
+
+                    b.Property<int?>("RequestId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("request_id");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<int?>("ReviewedBy")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("reviewed_by");
+
+                    b.Property<int?>("ScheduleId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("schedule_id");
+
+                    b.Property<DateOnly?>("ScheduledDueDate")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("scheduled_due_date");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
+                    b.HasKey("WorkOrderId");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique()
+                        .HasFilter("request_id IS NOT NULL");
+
+                    b.HasIndex("ReviewedBy");
+
+                    b.HasIndex("AssignedTo", "WorkOrderId");
+
+                    b.HasIndex("ScheduleId", "ScheduledDueDate")
+                        .IsUnique()
+                        .HasFilter("schedule_id IS NOT NULL");
+
+                    b.ToTable("WORK_ORDER", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ORDER_Cost", "CAST(other_cost AS REAL) >= 0");
+
+                            t.HasCheckConstraint("CK_ORDER_Description", "length(trim(maintenance_description)) BETWEEN 1 AND 2000");
+
+                            t.HasCheckConstraint("CK_ORDER_Priority", "priority IN ('Low', 'Medium', 'High')");
+
+                            t.HasCheckConstraint("CK_ORDER_Source", "(request_id IS NOT NULL AND schedule_id IS NULL AND scheduled_due_date IS NULL) OR (request_id IS NULL AND schedule_id IS NOT NULL AND scheduled_due_date IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ORDER_State", "(status = 'Assigned' AND started_at IS NULL AND completed_at IS NULL AND maintenance_description IS NULL AND reviewed_at IS NULL AND reviewed_by IS NULL) OR (status = 'InProgress' AND started_at IS NOT NULL AND completed_at IS NULL AND maintenance_description IS NULL AND reviewed_at IS NULL AND reviewed_by IS NULL) OR (status = 'Completed' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND maintenance_description IS NOT NULL AND reviewed_at IS NULL AND reviewed_by IS NULL) OR (status = 'Reviewed' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND maintenance_description IS NOT NULL AND reviewed_at IS NOT NULL AND reviewed_by IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ORDER_Times", "started_at >= created_at AND completed_at >= started_at AND reviewed_at >= completed_at");
+
+                            t.HasCheckConstraint("CK_ORDER_Version", "version > 0");
+                        });
+                });
+
             modelBuilder.Entity("Mms.Api.Domain.ActivityLog", b =>
                 {
                     b.HasOne("Mms.Api.Domain.User", null)
@@ -442,6 +647,16 @@ namespace Mms.Api.Data.Migrations
                         .HasForeignKey("FacilityId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Mms.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("NewAssigneeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mms.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousAssigneeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Mms.Api.Domain.MaintenanceRequest", null)
                         .WithMany()
                         .HasForeignKey("RequestId")
@@ -451,6 +666,11 @@ namespace Mms.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("TargetUserId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mms.Api.Domain.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Mms.Api.Domain.Equipment", b =>
@@ -458,6 +678,15 @@ namespace Mms.Api.Data.Migrations
                     b.HasOne("Mms.Api.Domain.Facility", null)
                         .WithMany()
                         .HasForeignKey("FacilityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.MaintenanceRecord", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.WorkOrder", null)
+                        .WithOne()
+                        .HasForeignKey("Mms.Api.Domain.MaintenanceRecord", "WorkOrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -475,6 +704,45 @@ namespace Mms.Api.Data.Migrations
                         .HasForeignKey("SubmittedBy")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.PreventiveMaintenanceSchedule", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.WorkOrder", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedTo")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mms.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mms.Api.Domain.MaintenanceRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mms.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Mms.Api.Domain.PreventiveMaintenanceSchedule", null)
+                        .WithMany()
+                        .HasForeignKey("ScheduleId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 #pragma warning restore 612, 618
         }

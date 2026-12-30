@@ -126,9 +126,9 @@ The [design review](../prompts/v0.4.0-final-design-corrections.md) found six med
 | Decision | Rule | Delivery |
 |---|---|---|
 | D11 | Administrators cannot reset their own password in Manage Users. They use My account and verify the current password. Resets for other users still revoke all their sessions. | Implemented |
-| D12 | B4 creates ActivityLog without `work_order_id`, `previous_assignee_id`, `new_assignee_id` and the reassignment event. v0.5.0 adds them and preserves existing records. | First stage implemented in B4. v0.5.0 planned |
+| D12 | B4 creates ActivityLog without `work_order_id`, `previous_assignee_id`, `new_assignee_id` and the reassignment event. v0.5.0 adds them and preserves existing records. | Implemented in B4 and v0.5.0 |
 | D13 | Command-line creation of the first Administrator writes no activity event. CreatedAt is the evidence. Later operations follow the audit rules. | Implemented in B4 |
-| D14 | v0.5.0 creates the PreventiveSchedule table. Its functions stay in v0.6.0. v0.9.0 adds a repeatable, duplicate-safe sensor setup command. | Design. v0.5.0, v0.9.0 |
+| D14 | v0.5.0 creates the PreventiveSchedule table. Its functions stay in v0.6.0. v0.9.0 adds a repeatable, duplicate-safe sensor setup command. | Table implemented in v0.5.0. v0.9.0 planned |
 
 | Finding | Correction |
 |---|---|
@@ -204,3 +204,30 @@ The student approved D15 and D16 on 30 December 2026. Neither is implemented.
 - Reopening must refuse a request with a linked work order, inside the same write transaction.
 - Test order creation racing with reopening. Only one may succeed.
 - Rebuild ACTIVITY_LOG with the work order columns and compare every existing record on a populated copy.
+
+All three gates pass. See the [verification](testing.md#v050-work-orders).
+
+## Approved decisions for v0.5.0
+
+The student approved these on 30 December 2026. All are implemented.
+
+| Decision | Rule |
+|---|---|
+| D17 | The Jordanian dinar (JOD) is the only currency. Every cost shows it with three decimals. It is not stored, and later price and cost fields follow the same rule. |
+| D18 | A completed work order cannot be corrected. MMS warns before completion. |
+| D19 | Completing a work order does not change the equipment status. An administrator changes it on the equipment record. |
+
+## v0.5.0 implementation
+
+The [student brief](../prompts/v0.5.0-work-orders.md) defines this scope. [Traceability](traceability_matrix.md#v050-implementation) holds the mapping. Student review and [manual acceptance](testing.md#v050-student-manual-testing) are pending.
+
+| Task | Implemented |
+|---|---|
+| Corrective orders · FR-08, BR-04 | One order per approved request, with a technician and a priority. The request can no longer be reopened |
+| Execution · FR-09, BR-06, D08 | Start and complete own orders. Details, additional cost and an explicit answer about a shutdown |
+| Review · FR-10 | Totals, filters, progress and a final review by a supervisor |
+| Reassignment · D02, D07, A02 | Open orders only, with a reason and an event. Accounts with open orders are protected |
+| Activity log · D12 | Three columns and the reassignment event. Every earlier record is kept |
+| Landing page · D09 | Technicians start on My work orders |
+
+Preventive orders, parts, total costs and reports stay in their planned releases.

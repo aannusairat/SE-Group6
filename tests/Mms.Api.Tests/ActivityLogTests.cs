@@ -27,14 +27,6 @@ public sealed class ActivityLogTests : MmsApiTest
     private Task<List<ActivityLog>> Events() =>
         Read(db => db.ActivityLogs.AsNoTracking().OrderBy(a => a.ActivityId).ToListAsync());
 
-    private async Task<HttpClient> Staff(string email, string role)
-    {
-        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "users", Account(email, role))).StatusCode);
-        var client = Client();
-        await Login(client, email);
-        return client;
-    }
-
     private static object Edit(int version, string name = "Staff", string role = "Technician", string? secret = null) =>
         new { fullName = name, email = StaffEmail, role, password = secret, expectedVersion = version };
 
@@ -240,10 +232,6 @@ public sealed class ActivityLogTests : MmsApiTest
         foreach (var repeat in new[] { "1, '2026-01-03', 'RequestRejected', NULL, NULL, NULL, 1, 1, 'Why'",
             "1, '2026-01-03', 'RequestReopened', NULL, NULL, NULL, 1, 2, 'Why'" })
             Assert.Equal(2067, (await Assert.ThrowsAsync<SqliteException>(() => Insert(repeat))).SqliteExtendedErrorCode);
-        Assert.Equal(0, await Read(db => db.Database.SqlQueryRaw<int>("""
-            SELECT count(*) AS Value FROM pragma_table_info('ACTIVITY_LOG')
-            WHERE name IN ('work_order_id', 'previous_assignee_id', 'new_assignee_id')
-            """).SingleAsync()));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => Read(async db =>
         {

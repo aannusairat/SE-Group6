@@ -140,3 +140,28 @@ Independent review findings, each corrected:
 | [Icon](../src/frontend/src/ui/Icon.tsx), [Login](../src/frontend/src/Login.tsx) | The brief asked for a plain wordmark. The mark and its name were two components. | One `Wordmark` replaces both. The panel draws its gauge as one SVG. |
 | [SearchField](../src/frontend/src/ui/Data.tsx) | Found by a browser test: the clear button sat inside the label, so its name became part of the field name. | The field has its own label. The test finds it by its exact name. |
 | Sign-in layout | Seen in a render at 740 px: the form was wider than its column. | The column sets the width. The form keeps its margin at every width. |
+
+## v0.5.0 work orders
+
+| Module | Reason | Change and result |
+|---|---|---|
+| [Activity query](../src/backend/Services/AdministrationService.Activity.cs) | Found by five regression tests: the first version matched equipment through either of two links, which EF Core cannot translate for SQLite. The log answered 500. | One explicit left join on the resolved equipment ID. The tests pass and old events still show their equipment. |
+| [Commands](../src/frontend/src/Commands.tsx) | Work orders need the same confirmation, lost-answer and conflict handling as request reviews. | `useCommands` was extracted from the Requests page and serves both. The earlier request browser tests still pass. |
+| [Test base](../tests/Mms.Api.Tests/MmsApiTest.cs) | Three test classes each created their own staff accounts. | One shared `Staff` helper. No assertion changed. |
+| [Styles](../src/frontend/src/ui/components.css) | Found by the browser tests: "Under maintenance" could not wrap in a narrow details panel, which widened the page by 23 px at 400% zoom. | Badges and dates wrap inside details. All zoom tests pass. |
+| Requests list, work order details | Seen in screenshots: the work order link used two lines at every table width, and the completed work touched the facts below it. | Rebalanced the supervisor columns and added the missing space. |
+
+Independent review findings, each corrected:
+
+| Module | Problem | Change |
+|---|---|---|
+| [Work orders](../src/frontend/src/WorkOrders.tsx) | Medium. A late completion answer moved a technician who had already left the form and discarded the draft of the next page. | A form that is gone no longer navigates. Details pages of requests and work orders no longer move the focus in that case. |
+| Work orders | Low. A second refusal with the same message did not reload the technicians. | The list follows each attempt instead of the message. |
+| [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) | Low. The foreign key hid the rule that an order has one source, so the test passed without it. | A real schedule row and the name of each broken rule. The test fails when the rule is weakened. |
+
+Closure:
+
+| Module | Reason | Change and result |
+|---|---|---|
+| [Auth](../src/frontend/src/Auth.tsx), [Form](../src/frontend/src/ui/Form.tsx), Work orders | Any 401 removes the page, so a technician who typed for longer than the session lasts lost the whole completion. A new browser test reproduced it. | The entries stay in memory and return to the same user on the same order. See the [controls](security.md#v050-controls). The test passes at five widths. |
+| [requests.spec](../tests/browser/specs/requests.spec.ts) | An older test could reload before its request was sent and then failed at random. | It waits for the lost answer first. Repeated runs are in [testing](testing.md#v050-closure). |

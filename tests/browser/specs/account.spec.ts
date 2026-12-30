@@ -20,7 +20,7 @@ test('a user changes the password, signs in again and signs out', async ({ as })
   }
 
   await signIn(password)
-  await mms.heading('My maintenance requests')
+  await mms.heading('My work orders')
   await mms.open('account/password', 'Change password')
   await change(password, password + 'x', password + 'y')
   await expect(page.getByText('This does not match the new password.')).toBeVisible()

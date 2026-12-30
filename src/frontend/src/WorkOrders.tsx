@@ -1,0 +1,387 @@
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { errorMessage } from './api'
+import { useAuth, useKeepDraft, useKeptDraft } from './Auth'
+import { useCommands, type DialogProps } from './Commands'
+import type { EquipmentStatus } from './Equipment'
+import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
+import { useListState, useMounted, useRouter, useUnsaved } from './router'
+import { Button, LinkButton } from './ui/Button'
+import { DataTable, Facts, FilterSelect, Metrics, focusHeading, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
+import { ConfirmDialog } from './ui/Dialog'
+import { EmptyState, Notice, useToast } from './ui/Feedback'
+import { SelectField, TextField, useForm } from './ui/Form'
+import { AssetTag, DateTime, currency, duration, Money, Priority, RecordId, StatusBadge, StatusMark, statusLabel, UserText } from './ui/Format'
+import { cost, text, trimText } from './ui/validate'
+
+const statuses = ['Assigned', 'InProgress', 'Completed', 'Reviewed'] as const
+const priorities = ['High', 'Medium', 'Low'] as const
+
+interface OrderSummary {
+  workOrderId: number
+  version: number
+  assetTag: string
+  equipmentName: string
+  requestDescription: string
+  technicianName: string
+  priority: typeof priorities[number]
+  status: typeof statuses[number]
+  createdAt: string
+}
+
+interface Order extends OrderSummary {
+  requestId: number
+  equipmentId: number
+  equipmentLocation: string | null
+  equipmentStatus: EquipmentStatus
+  assignedTo: number
+  createdByName: string
+  startedAt: string | null
+  completedAt: string | null
+  reviewedAt: string | null
+  reviewedByName: string | null
+  maintenanceDescription: string | null
+  otherCost: number | null
+  downtimeStart: string | null
+  downtimeEnd: string | null
+  downtimeSeconds: number | null
+}
+
+interface Counts { total: number; assigned: number; inProgress: number; completed: number; reviewed: number }
+interface Back { href: string; label: string }
+
+const options = (names: readonly string[]) => names.map(name => [name, name] as const)
+
+const downtime = (seconds: number | null) => !seconds ? 'None' : duration(seconds)
+
+// Names can repeat, so each choice also shows the user ID.
+function TechnicianField({ field, attempt, exclude }: {
+  field: ReturnType<ReturnType<typeof useForm>['field']>
+  attempt: object
+  exclude?: number
+}) {
+  const { request } = useAuth()
+  const [state, setState] = useState<{ items?: { userId: number; fullName: string }[]; failed?: string }>({})
+  const [retries, setRetries] = useState(0)
+  const choice = useRef(field)
+  choice.current = field
+
+  // A refused choice means that the list is out of date, so every new attempt loads it again.
+  useEffect(() => {
+    const controller = new AbortController()
+    request<{ userId: number; fullName: string }[]>('work-orders/technicians', 'GET', undefined, controller.signal)
+      .then(found => {
+        if (controller.signal.aborted) return
+        const items = found.filter(item => item.userId !== exclude)
+        setState({ items })
+        const { value, onChange } = choice.current
+        if (value && !items.some(item => String(item.userId) === value)) onChange('')
+      })
+      .catch(error => { if (!controller.signal.aborted) setState({ failed: errorMessage(error) }) })
+    return () => controller.abort()
+  }, [request, exclude, attempt, retries])
+
+  const { items, failed } = state
+  return <SelectField {...field} label="Technician"
+    hint={failed ? <>{failed} <button type="button" className="text-button" onClick={() => { setState({}); setRetries(retries + 1) }}>Try again</button></>
+      : !items ? 'Loading technicians…' : items.length ? undefined : 'No other active technician is available.'}
+    options={[['', 'Choose a technician'], ...(items ?? []).map(item => [String(item.userId), item.fullName + ' (#' + item.userId + ')'] as const)]} />
+}
+
+const chooseTechnician = (value: string) => value ? '' : 'Choose a technician.'
+
+export function CreateOrderDialog({ requestId, assetTag, equipmentName, attempt, draft, busy, error, onCancel, onConfirm }: DialogProps & {
+  requestId: number
+  assetTag: string
+  equipmentName: string
+}) {
+  const form = useForm({ technicianId: draft.technicianId ?? '', priority: draft.priority ?? 'Medium' }, { technicianId: chooseTechnician })
+  return <ConfirmDialog title={<>Create work order for request <RecordId>{requestId}</RecordId>?</>} confirm="Create work order"
+    busy={busy} error={error} onCancel={onCancel} onConfirm={() => { if (form.validate()) onConfirm(form.values) }}>
+    <p><AssetTag>{assetTag}</AssetTag> <UserText>{equipmentName}</UserText></p>
+    <p>The technician can start at once. The request can no longer be reopened.</p>
+    <TechnicianField field={form.field('technicianId')} attempt={attempt} />
+    <SelectField {...form.field('priority')} label="Priority" options={options(priorities)} />
+  </ConfirmDialog>
+}
+
+function ReassignDialog({ item, attempt, draft, busy, error, onCancel, onConfirm }: DialogProps & { item: Order }) {
+  const form = useForm({ technicianId: draft.technicianId ?? '', reason: draft.reason ?? '' }, {
+    technicianId: chooseTechnician, reason: text('a reason', 2000, { required: true, multiline: true }),
+  })
+  return <ConfirmDialog title={<>Reassign work order <RecordId>{item.workOrderId}</RecordId>?</>} confirm="Reassign" busy={busy} error={error}
+    onCancel={onCancel} onConfirm={() => { if (form.validate()) onConfirm({ ...form.values, reason: trimText(form.values.reason) }) }}>
+    <p><UserText>{item.technicianName}</UserText> loses access at once. The status, times and priority stay unchanged.</p>
+    <TechnicianField field={form.field('technicianId')} attempt={attempt} exclude={item.assignedTo} />
+    <TextField {...form.field('reason')} label="Reason" rows={4} limit={2000} hint="Stored permanently with both technicians." />
+  </ConfirmDialog>
+}
+
+function useOrderCommands(updated: Parameters<typeof useCommands<Order>>[0]['updated']) {
+  return useCommands<Order>({
+    record: item => 'work-orders/' + item.workOrderId,
+    changed: 'The work order changed. Check its latest status and technician.',
+    unsaved: latest => 'The work order is still ' + statusLabel(latest.status).toLowerCase() + '.',
+    resolved: latest => 'Latest saved status: ' + statusLabel(latest.status) + '. Check the progress before continuing.',
+    missing: 'This work order is no longer available to you. A supervisor may have reassigned it.',
+    updated,
+  })
+}
+
+function OrderList({ technician }: { technician: boolean }) {
+  const list = useListState()
+  const search = list.get('search')
+  const status = statuses.find(value => value === list.get('status')) ?? ''
+  const priority = priorities.find(value => value === list.get('priority')) ?? ''
+  const page = usePage<OrderSummary>('work-orders', { page: list.page, pageSize: list.pageSize, search, status, priority }, list.setPage)
+  const { counts, error, reload } = useCounts<Counts>('work-orders/summary')
+  const filtered = !!(search || status || priority)
+  const clear = () => list.clear('search', 'status', 'priority')
+
+  return <>
+    <PageHeader title={technician ? 'My work orders' : 'Work orders'} />
+    <Metrics label="Work orders by status" active={status} error={error} retry={reload} onSelect={value => list.change({ status: value })} items={[
+      { key: '', label: technician ? 'All my work orders' : 'All work orders', value: counts?.total },
+      { key: 'Assigned', label: 'Assigned', value: counts?.assigned, tone: 'quiet' },
+      { key: 'InProgress', label: 'In progress', value: counts?.inProgress, tone: 'caution' },
+      { key: 'Completed', label: 'Completed', value: counts?.completed, tone: 'good' },
+      { key: 'Reviewed', label: 'Reviewed', value: counts?.reviewed, tone: 'quiet' },
+    ]} />
+    <ListPanel label="Work order list">
+      <div className="toolbar">
+        <SearchField label="Search work orders" placeholder={technician ? 'Equipment or problem' : 'Equipment, technician or problem'}
+          value={search} onSearch={value => list.change({ search: value })} />
+        <FilterSelect label="Status" value={status} options={[['', 'All statuses'], ...statuses.map(value => [value, statusLabel(value)] as const)]}
+          onChange={value => list.change({ status: value })} />
+        <FilterSelect label="Priority" value={priority} options={[['', 'All priorities'], ...options(priorities)]}
+          onChange={value => list.change({ priority: value })} />
+        {filtered && <Button kind="quiet" icon="close" onClick={clear}>Clear filters</Button>}
+      </div>
+      <ListBody label="work orders" page={page} empty={filtered
+        ? <EmptyState title="No work orders match" action={<Button onClick={clear}>Clear filters</Button>}>
+          Try another search, status or priority.
+        </EmptyState>
+        : <EmptyState title="No work orders yet" action={!technician && <LinkButton href="#requests?status=Approved">View approved requests</LinkButton>}>
+          {technician ? 'Work orders appear here when a supervisor assigns them to you.' : 'Create a work order from an approved maintenance request.'}
+        </EmptyState>}>
+        <DataTable caption="Work orders" rows={page.items ?? []} busy={page.busy} rowKey={item => item.workOrderId} columns={[
+          { header: 'Work order', kind: 'title', width: '32%', cell: item => <>
+            <a className="row-title" href={'#work-orders/' + item.workOrderId} aria-label={'Work order ' + item.workOrderId}><RecordId>{item.workOrderId}</RecordId></a>
+            <span className="row-note clamp" dir="auto">{item.requestDescription}</span>
+          </> },
+          { header: 'Equipment', cell: item => <span><AssetTag>{item.assetTag}</AssetTag><span className="row-note"><UserText>{item.equipmentName}</UserText></span></span> },
+          { header: technician ? 'Created' : 'Technician', width: '11.5rem', cell: item => technician ? <DateTime value={item.createdAt} />
+            : <span><UserText>{item.technicianName}</UserText><span className="row-note"><DateTime value={item.createdAt} /></span></span> },
+          { header: 'Priority', width: '5.5rem', cell: item => <Priority>{item.priority}</Priority> },
+          { header: 'Status', width: '8rem', cell: item => <StatusBadge status={item.status} /> },
+          { header: 'Actions', kind: 'actions', width: '7rem', cell: item => <span className="row-actions">
+            <LinkButton small kind="quiet" icon="eye" href={'#work-orders/' + item.workOrderId} label={'Details for work order ' + item.workOrderId}>Details</LinkButton>
+          </span> },
+        ]} />
+        <Pagination label="Work order" page={list.page} pageSize={list.pageSize} total={page.total} onPage={list.setPage} onPageSize={list.setPageSize} />
+      </ListBody>
+    </ListPanel>
+  </>
+}
+
+function Progress({ item }: { item: Order }) {
+  const waiting = { Assigned: 'Waiting for the technician to start', InProgress: 'Work in progress', Completed: 'Waiting for supervisor review', Reviewed: '' }[item.status]
+  return <Panel title="Progress">
+    <ol className="timeline">
+      <li>
+        <StatusMark tone="quiet" icon="requests" />
+        <h3>Created</h3>
+        <p>By <UserText>{item.createdByName}</UserText>, <DateTime value={item.createdAt} /></p>
+      </li>
+      {item.startedAt && <li>
+        <StatusMark tone="caution" icon="wrench" />
+        <h3>Started</h3>
+        <p><DateTime value={item.startedAt} /></p>
+      </li>}
+      {item.completedAt && <li>
+        <StatusMark tone="good" icon="check" />
+        <h3>Completed</h3>
+        <p>By <UserText>{item.technicianName}</UserText>, <DateTime value={item.completedAt} /></p>
+      </li>}
+      {item.reviewedAt && <li>
+        <StatusMark tone="good" icon="check" />
+        <h3>Reviewed</h3>
+        <p>By <UserText>{item.reviewedByName}</UserText>, <DateTime value={item.reviewedAt} /></p>
+      </li>}
+      {waiting && <li>
+        <StatusMark tone="caution" icon="clock" />
+        <h3>{waiting}</h3>
+      </li>}
+    </ol>
+  </Panel>
+}
+
+function OrderDetails({ item, technician, back, updated }: { item: Order; technician: boolean; back: Back; updated: (item: Order) => void }) {
+  const mounted = useMounted()
+  const { start, locked, feedback } = useOrderCommands(latest => {
+    updated(latest)
+    // The used button is gone, so continue from the top of the updated page.
+    if (mounted.current) focusHeading()
+  })
+  const path = 'work-orders/' + item.workOrderId
+  const name = 'Work order #' + item.workOrderId
+  const expected = { expectedVersion: item.version }
+  const open = item.status === 'Assigned' || item.status === 'InProgress'
+
+  const begin = () => start({
+    item, path: path + '/start', body: () => expected, saved: name + ' started.',
+    dialog: ({ busy, error, onCancel, onConfirm }) => <ConfirmDialog title={<>Start work order <RecordId>{item.workOrderId}</RecordId>?</>}
+      confirm="Start work" busy={busy} error={error} onCancel={onCancel} onConfirm={() => onConfirm({})}>
+      <p><AssetTag>{item.assetTag}</AssetTag> <UserText>{item.equipmentName}</UserText></p>
+      <p>MMS records the current time as the start of your work.</p>
+    </ConfirmDialog>,
+  })
+  const review = () => start({
+    item, path: path + '/review', body: () => expected, saved: name + ' reviewed.',
+    dialog: ({ busy, error, onCancel, onConfirm }) => <ConfirmDialog title={<>Mark work order <RecordId>{item.workOrderId}</RecordId> as reviewed?</>}
+      confirm="Mark as reviewed" busy={busy} error={error} onCancel={onCancel} onConfirm={() => onConfirm({})}>
+      <p>Check the maintenance details, cost and downtime first. This closes the work order and cannot be undone.</p>
+    </ConfirmDialog>,
+  })
+  const reassign = () => start({
+    item, path: path + '/reassign', saved: name + ' reassigned.',
+    body: ({ technicianId, reason }) => ({ ...expected, technicianId: Number(technicianId), reason, confirmed: true }),
+    dialog: props => <ReassignDialog {...props} item={item} />,
+  })
+
+  return <>
+    <PageHeader back={back} title={<>Work order <RecordId>{item.workOrderId}</RecordId></>} status={<StatusBadge status={item.status} />}
+      actions={technician
+        ? item.status === 'Assigned' ? <Button kind="primary" icon="wrench" disabled={locked} onClick={begin}>Start work</Button>
+          : item.status === 'InProgress' && <LinkButton kind="primary" icon="check" href={'#' + path + '/complete'}>Complete work</LinkButton>
+        : open ? <Button icon="users" disabled={locked} onClick={reassign}>Reassign</Button>
+          : item.status === 'Completed' && <Button kind="primary" icon="check" disabled={locked} onClick={review}>Mark as reviewed</Button>} />
+    {feedback}
+    <div className="columns">
+      <div>
+        <Panel title="Problem"><UserText block>{item.requestDescription}</UserText></Panel>
+        {item.completedAt && <Panel title="Completed work">
+          <UserText block>{item.maintenanceDescription}</UserText>
+          <Facts items={[
+            ['Additional repair cost', <Money>{item.otherCost ?? 0}</Money>],
+            ['Equipment downtime', downtime(item.downtimeSeconds)],
+            ...item.downtimeStart ? [
+              ['Shutdown start', <DateTime value={item.downtimeStart} />],
+              ['Shutdown end', <DateTime value={item.downtimeEnd} />],
+            ] satisfies [string, ReactNode][] : [],
+          ]} />
+        </Panel>}
+        <Panel title="Assignment">
+          <Facts items={[
+            ['Equipment', <a href={'#equipment/' + item.equipmentId}><UserText>{item.equipmentName}</UserText></a>],
+            ['Asset tag', <AssetTag>{item.assetTag}</AssetTag>],
+            ['Location', <UserText>{item.equipmentLocation}</UserText>],
+            ['Equipment status', <StatusBadge status={item.equipmentStatus} />],
+            ['Technician', <UserText>{item.technicianName}</UserText>],
+            ['Priority', <Priority>{item.priority}</Priority>],
+            // A technician opens only requests that they submitted.
+            ['Maintenance request', technician ? <RecordId>{item.requestId}</RecordId>
+              : <a href={'#requests/' + item.requestId}>Request <RecordId>{item.requestId}</RecordId></a>],
+          ]} />
+        </Panel>
+      </div>
+      <Progress item={item} />
+    </div>
+  </>
+}
+
+const shutdownTime = (label: string) => (value: string, values: Record<string, string>) => {
+  if (values.shutdown !== 'yes') return ''
+  if (!value) return 'Enter the shutdown ' + label + '.'
+  if (value < '1900') return 'Check the year.'
+  if (new Date(value) > new Date()) return 'The time must not be in the future.'
+  return label === 'end' && values.start && new Date(value) < new Date(values.start) ? 'The end must not be before the start.' : ''
+}
+
+function CompletionForm({ item, back, updated }: { item: Order; back: Back; updated: (item: Order) => void }) {
+  const { navigate } = useRouter()
+  const toast = useToast()
+  const mounted = useMounted()
+  const details = 'work-orders/' + item.workOrderId
+  const kept = useKeptDraft(details)
+  const form = useForm({ details: '', cost: '', shutdown: '', start: '', end: '' }, {
+    details: text('the maintenance details', 2000, { required: true, multiline: true }), cost,
+    shutdown: value => value ? '' : 'Choose whether the equipment was shut down.',
+    start: shutdownTime('start'), end: shutdownTime('end'),
+  }, kept)
+  const { values } = form
+  const shut = values.shutdown === 'yes'
+  const { start, locked, feedback } = useOrderCommands((latest, outcome) => {
+    updated(latest)
+    // A late answer must not move a technician who has left. The draft stays while the work can still be completed.
+    if (!mounted.current || latest.status === 'InProgress') return
+    if (outcome === 'conflict') toast('This work order was already completed. Check the saved details.', 'info')
+    navigate(details, { saved: true, replace: true })
+  })
+  useUnsaved(form.dirty)
+  useKeepDraft(details, values, form.dirty)
+
+  const seconds = shut && values.start && values.end ? (Date.parse(values.end) - Date.parse(values.start)) / 1000 : -1
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (locked || !form.validate()) return
+    const work = {
+      expectedVersion: item.version, maintenanceDescription: trimText(values.details), otherCost: Number(trimText(values.cost)),
+      // The fields hold local time. The server stores UTC.
+      ...shut ? { downtimeStart: new Date(values.start).toISOString(), downtimeEnd: new Date(values.end).toISOString() } : {},
+    }
+    start({
+      item, path: details + '/complete', body: () => work, saved: 'Work order #' + item.workOrderId + ' completed.',
+      dialog: ({ busy, error, onCancel, onConfirm }) => <ConfirmDialog title={<>Complete work order <RecordId>{item.workOrderId}</RecordId>?</>}
+        confirm="Complete work order" busy={busy} error={error} onCancel={onCancel} onConfirm={() => onConfirm({})}>
+        <p>Additional repair cost: <strong><Money>{work.otherCost}</Money></strong><br />
+          Equipment downtime: <strong>{downtime(shut ? seconds : 0)}</strong></p>
+        <p>You cannot change these details afterwards.</p>
+      </ConfirmDialog>,
+    })
+  }
+
+  return <>
+    <PageHeader back={back} title={<>Complete work order <RecordId>{item.workOrderId}</RecordId></>} status={<StatusBadge status={item.status} />} />
+    {kept && <Notice tone="info">Your session ended before this work was saved. Your entries are back. Check them, then complete the work.</Notice>}
+    {feedback}
+    <form className="form panel" noValidate onSubmit={submit}>
+      <div className="fields">
+        <TextField {...form.field('details')} label="Maintenance details" rows={6} limit={2000} hint="Say what you found, what you did and what you replaced." />
+        <TextField {...form.field('cost')} label={'Additional repair cost (' + currency + ')'} inputMode="decimal" hint="Costs other than spare parts, such as a contractor. Enter 0 if there were none." />
+        <SelectField {...form.field('shutdown')} label="Was the equipment shut down?" options={[['', 'Choose an answer'], ['no', 'No'], ['yes', 'Yes']]}
+          hint="Downtime counts only the time the equipment was actually stopped." />
+        {shut && <>
+          <TextField {...form.field('start')} label="Shutdown start" type="datetime-local" hint="Your local time." />
+          <TextField {...form.field('end')} label="Shutdown end" type="datetime-local"
+            hint={seconds >= 0 ? 'Equipment downtime: ' + duration(seconds).toLowerCase() + '.' : 'Your local time. It must have ended.'} />
+        </>}
+      </div>
+      <div className="form-actions">
+        <Button type="submit" kind="primary" disabled={locked}>Complete work</Button>
+        <Button onClick={() => navigate(back.href)}>Cancel</Button>
+      </div>
+    </form>
+  </>
+}
+
+function OrderRecord({ id, completing, technician }: { id: string; completing: boolean; technician: boolean }) {
+  const source = useRecord<Order>('work-orders', id)
+  const { listHref } = useRouter()
+  const list = { href: listHref('work-orders'), label: technician ? 'My work orders' : 'Work orders' }
+  const back = completing ? { href: '#work-orders/' + id, label: 'Work order details' } : list
+  return <RecordPage source={source} title={completing ? 'Complete work order' : 'Work order details'} name="work order" back={source.missing ? list : back}>
+    {item => !completing ? <OrderDetails item={item} technician={technician} back={back} updated={source.setRecord} />
+      : technician && item.status === 'InProgress' ? <CompletionForm item={item} back={back} updated={source.setRecord} /> : <>
+        <PageHeader title="This work order cannot be completed now" back={back} />
+        <Notice tone="info">{technician ? 'Its status is ' + statusLabel(item.status).toLowerCase() + '. Only work in progress can be completed.'
+          : 'Only the assigned technician can complete a work order.'}</Notice>
+      </>}
+  </RecordPage>
+}
+
+export function WorkOrders() {
+  const technician = useAuth().user?.role === 'Technician'
+  const [, id, action] = useRouter().path
+  return id ? <OrderRecord key={id} id={id} completing={action === 'complete'} technician={technician} /> : <OrderList technician={technician} />
+}

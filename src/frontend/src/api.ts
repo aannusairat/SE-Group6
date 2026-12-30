@@ -37,6 +37,12 @@ const problems: Record<string, string> = {
   'urn:mms:submission-conflict': 'This submission ID belongs to a different request. Check your history.',
   'urn:mms:request-reviewed': 'Another review already resolved this request. Check the latest decision.',
   'urn:mms:request-pending': 'This request is already pending. Check the latest status.',
+  'urn:mms:request-not-approved': 'Only an approved request can have a work order. Check the latest status.',
+  'urn:mms:order-exists': 'This request already has a work order. Check the latest status.',
+  'urn:mms:order-status': 'The work order status no longer allows this action. Check the latest status.',
+  'urn:mms:technician-unavailable': 'This technician cannot take the work order now. Choose another active technician.',
+  'urn:mms:downtime': 'Check the shutdown times. The end must follow the start and must not be in the future.',
+  'urn:mms:open-assignments': 'This technician still has open work orders. Ask a supervisor to reassign them first.',
   'urn:mms:server-clock': 'The server clock is behind the last recorded change. Ask an administrator to check it.',
   'urn:mms:last-administrator': 'Keep at least one active administrator. Assign another administrator first.',
 }

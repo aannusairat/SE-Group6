@@ -50,7 +50,7 @@ The sign-in panel has three parts: the wordmark at the top, the product name wit
 | [Dialog](../src/frontend/src/ui/Dialog.tsx) | `Dialog` as modal, side sheet or navigation drawer, and `ConfirmDialog` |
 | [Feedback](../src/frontend/src/ui/Feedback.tsx) | `Notice`, `EmptyState`, `LoadError`, `Skeleton`, `useToast` |
 | [Form](../src/frontend/src/ui/Form.tsx) | `useForm`, `TextField`, `SelectField`, `PasswordField`, `Combobox` |
-| [Format](../src/frontend/src/ui/Format.tsx) | `DateTime`, `CalendarDate`, `duration`, `UserText`, `AssetTag`, `RecordId`, `StatusBadge` |
+| [Format](../src/frontend/src/ui/Format.tsx) | `DateTime`, `CalendarDate`, `duration`, `UserText`, `AssetTag`, `RecordId`, `StatusBadge`, `Priority` |
 | [Icon](../src/frontend/src/ui/Icon.tsx) | One line icon set and the `Wordmark` |
 | [validate](../src/frontend/src/ui/validate.ts) | Field rules that mirror the server. The server decides. |
 
@@ -60,20 +60,23 @@ The sign-in panel has three parts: the wordmark at the top, the product name wit
 | [Shell](../src/frontend/src/Shell.tsx) | Sidebar, drawer, breadcrumb, profile menu and the role map |
 | [Pages](../src/frontend/src/Pages.tsx) | `usePage`, `useRecord`, `useCounts`, `ListPanel`, `ListBody`, `RecordPage` |
 | [Conflict](../src/frontend/src/Conflict.tsx) | Stale edits, and saving with a check for real changes |
+| [Commands](../src/frontend/src/Commands.tsx) | `useCommands` for actions such as approve, start or reassign: confirm, send, read back and recover |
 
 ## Patterns
 
 **Lists.** Totals, toolbar, table, then pagination. The default is 10 records, with 25 and 50 as options. Page, size, search and filters stay in the address, so Back, reload and shared links keep them. Any filter change returns to page 1. When the list is narrower than 860 px, each row becomes a labeled card with the same data and actions.
 
-**Forms.** Errors appear beside the field when the user leaves it or submits. The first error gets the focus. Drafts stay after every failure. Leaving a changed form asks first, including Back, sign-out and closing the tab.
+**Forms.** Errors appear beside the field when the user leaves it or submits. The first error gets the focus. Drafts stay after a refused or lost save. The work completion form also returns its entries when the same user signs in after an expired session. Leaving a changed form asks first, including Back, sign-out and closing the tab.
+
+**Amounts.** `Money` shows costs as `12.500 JOD`. Labels of cost fields name the currency.
 
 **Saving.** A message confirms the result. If nothing changed, it says "No changes to save". If someone else saved first, the user compares both versions and chooses.
 
 **States.** Loading shows a skeleton. A failure explains the problem and offers a retry. An empty list says what belongs there. Refreshing keeps the current rows on screen.
 
-**Confirmation.** Decisions and account status changes ask first. Escape and Cancel change nothing, and the focus returns to where it was.
+**Confirmation.** Decisions and account status changes ask first. Escape and Cancel change nothing, and the focus returns to where it was. A refusal that the user can correct keeps the dialog open with the typed values.
 
-**Formats.** Times are local, for example `30 Dec 2026, 15:42`, with the UTC value in the tooltip. Installation dates have no time zone. Missing values say "Not provided", "Not recorded" or "Never". Wrap text typed by users in `UserText`, so Arabic and English keep their own direction.
+**Formats.** Times are local, for example `30 Dec 2026, 15:42`, with the UTC value in the tooltip. Shutdown times are entered in local time and stored in UTC. Installation dates have no time zone. Missing values say "Not provided", "Not recorded" or "Never". Wrap text typed by users in `UserText`, so Arabic and English keep their own direction.
 
 ## Add a module
 
@@ -81,8 +84,9 @@ The sign-in panel has three parts: the wordmark at the top, the product name wit
 2. For a list, combine `useListState`, `usePage`, `ListPanel`, `ListBody`, `DataTable` and `Pagination`. [Users](../src/frontend/src/Users.tsx) is a full example.
 3. Return `totalCount` from the list route with `PageResult`. Add a summary route only if real totals help the user.
 4. For a form, combine `useForm`, `useUnsaved` and `saveRecord`. [Facility](../src/frontend/src/Facility.tsx) is the shortest example.
-5. Add new statuses to `statuses` in Format, with an icon and a word.
-6. Check the page at 360, 390, 768, 1280 and 1920 px, with the keyboard only and with reduced motion.
+5. For an action on a record, use `useCommands`. [WorkOrders](../src/frontend/src/WorkOrders.tsx) is an example.
+6. Add new statuses to `statuses` in Format, with an icon and a word.
+7. Check the page at 360, 390, 768, 1280 and 1920 px, with the keyboard only and with reduced motion.
 
 ## Technical notes
 

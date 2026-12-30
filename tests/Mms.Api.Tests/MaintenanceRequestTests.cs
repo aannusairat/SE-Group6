@@ -16,14 +16,6 @@ public sealed class MaintenanceRequestTests : MmsApiTest
     private static readonly object Submission = new { submissionId = Guid.NewGuid(), equipmentId = 1, description = "  Pump leaking  " };
     private static readonly object Rejection = new { expectedVersion = 1, expectedCycle = 1, reason = "  Duplicate report  " };
 
-    private async Task<HttpClient> Staff(string email, string role)
-    {
-        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "users", Account(email, role))).StatusCode);
-        var client = Client();
-        await Login(client, email);
-        return client;
-    }
-
     private async Task RegisterEquipment()
     {
         await Login(admin);

@@ -15,14 +15,6 @@ public sealed class ReopeningTests : MmsApiTest
     private HttpClient technician = null!;
     private HttpClient supervisor = null!;
 
-    private async Task<HttpClient> Staff(string email, string role)
-    {
-        Assert.Equal(HttpStatusCode.NoContent, (await Write(admin, "users", Account(email, role))).StatusCode);
-        var client = Client();
-        await Login(client, email);
-        return client;
-    }
-
     private async Task Seed()
     {
         await Login(admin);

@@ -95,6 +95,17 @@ export class Mms {
     return body.requestId as number
   }
 
+  /** Creates a work order for a new approved request. Call it as a supervisor. */
+  async addOrder(technician: Mms, description: string, technicianId?: number) {
+    const request = await technician.addRequest(description)
+    expect((await this.api(`requests/${request}/approve`, 'POST', { expectedVersion: 1, expectedCycle: 1 })).status).toBe(204)
+    technicianId ??= (await technician.api('auth/me')).body.userId as number
+    const { status, body } = await this.api(`requests/${request}/work-order`, 'POST',
+      { expectedVersion: 2, expectedCycle: 1, technicianId, priority: 'High' })
+    expect(status).toBe(200)
+    return body.workOrderId as number
+  }
+
   async pickEquipment(assetTag: string) {
     const field = this.page.getByLabel('Equipment', { exact: true })
     await field.click()

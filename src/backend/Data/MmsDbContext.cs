@@ -17,6 +17,8 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
     public DbSet<Equipment> Equipment => Set<Equipment>();
     public DbSet<MaintenanceRequest> MaintenanceRequests => Set<MaintenanceRequest>();
     public DbSet<ActivityLog> ActivityLogs => Set<ActivityLog>();
+    public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
+    public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -100,25 +102,117 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
             .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
         request.HasIndex(r => new { r.SubmittedBy, r.RequestId });
 
+        var schedule = modelBuilder.Entity<PreventiveMaintenanceSchedule>();
+        schedule.ToTable("PREVENTIVE_SCHEDULE", table =>
+        {
+            table.HasCheckConstraint("CK_SCHEDULE_Task", "length(trim(task)) BETWEEN 1 AND 2000");
+            table.HasCheckConstraint("CK_SCHEDULE_Interval", "interval_days > 0");
+            table.HasCheckConstraint("CK_SCHEDULE_Active", "is_active IN (0, 1)");
+            table.HasCheckConstraint("CK_SCHEDULE_Version", "version > 0");
+        });
+        schedule.HasKey(s => s.ScheduleId);
+        schedule.Property(s => s.ScheduleId).HasColumnName("schedule_id");
+        schedule.Property(s => s.EquipmentId).HasColumnName("equipment_id");
+        schedule.Property(s => s.Task).HasColumnName("task").HasMaxLength(2000);
+        schedule.Property(s => s.IntervalDays).HasColumnName("interval_days");
+        schedule.Property(s => s.NextDueDate).HasColumnName("next_due_date");
+        schedule.Property(s => s.IsActive).HasColumnName("is_active");
+        schedule.Property(s => s.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken();
+        schedule.HasOne<Equipment>().WithMany().HasForeignKey(s => s.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+
+        var order = modelBuilder.Entity<WorkOrder>();
+        order.ToTable("WORK_ORDER", table =>
+        {
+            // Exactly one source. Only a preventive order has a due date (BR-04).
+            table.HasCheckConstraint("CK_ORDER_Source",
+                "(request_id IS NOT NULL AND schedule_id IS NULL AND scheduled_due_date IS NULL)"
+                + " OR (request_id IS NULL AND schedule_id IS NOT NULL AND scheduled_due_date IS NOT NULL)");
+            table.HasCheckConstraint("CK_ORDER_Priority", "priority IN ('Low', 'Medium', 'High')");
+            // Each status needs the times of every step before it and none of the later ones (BR-06, BR-09).
+            table.HasCheckConstraint("CK_ORDER_State",
+                "(status = 'Assigned' AND started_at IS NULL AND completed_at IS NULL AND maintenance_description IS NULL"
+                + " AND reviewed_at IS NULL AND reviewed_by IS NULL)"
+                + " OR (status = 'InProgress' AND started_at IS NOT NULL AND completed_at IS NULL AND maintenance_description IS NULL"
+                + " AND reviewed_at IS NULL AND reviewed_by IS NULL)"
+                + " OR (status = 'Completed' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND maintenance_description IS NOT NULL"
+                + " AND reviewed_at IS NULL AND reviewed_by IS NULL)"
+                + " OR (status = 'Reviewed' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND maintenance_description IS NOT NULL"
+                + " AND reviewed_at IS NOT NULL AND reviewed_by IS NOT NULL)");
+            // A missing time makes its comparison NULL, which SQLite accepts.
+            table.HasCheckConstraint("CK_ORDER_Times",
+                "started_at >= created_at AND completed_at >= started_at AND reviewed_at >= completed_at");
+            table.HasCheckConstraint("CK_ORDER_Description", "length(trim(maintenance_description)) BETWEEN 1 AND 2000");
+            // EF stores decimals as text, so compare the number.
+            table.HasCheckConstraint("CK_ORDER_Cost", "CAST(other_cost AS REAL) >= 0");
+            table.HasCheckConstraint("CK_ORDER_Version", "version > 0");
+        });
+        order.HasKey(o => o.WorkOrderId);
+        order.Property(o => o.WorkOrderId).HasColumnName("work_order_id");
+        order.Property(o => o.RequestId).HasColumnName("request_id");
+        order.Property(o => o.ScheduleId).HasColumnName("schedule_id");
+        order.Property(o => o.ScheduledDueDate).HasColumnName("scheduled_due_date");
+        order.Property(o => o.CreatedBy).HasColumnName("created_by");
+        order.Property(o => o.AssignedTo).HasColumnName("assigned_to");
+        order.Property(o => o.ReviewedBy).HasColumnName("reviewed_by");
+        order.Property(o => o.Priority).HasColumnName("priority").HasConversion<string>();
+        order.Property(o => o.Status).HasColumnName("status").HasConversion<string>().IsConcurrencyToken();
+        order.Property(o => o.CreatedAt).HasColumnName("created_at")
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        order.Property(o => o.StartedAt).HasColumnName("started_at")
+            .HasConversion<DateTime>(value => value!.Value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        order.Property(o => o.CompletedAt).HasColumnName("completed_at")
+            .HasConversion<DateTime>(value => value!.Value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        order.Property(o => o.ReviewedAt).HasColumnName("reviewed_at")
+            .HasConversion<DateTime>(value => value!.Value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        order.Property(o => o.MaintenanceDescription).HasColumnName("maintenance_description").HasMaxLength(2000);
+        order.Property(o => o.OtherCost).HasColumnName("other_cost").HasPrecision(12, 3).HasDefaultValue(0m);
+        order.Property(o => o.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken();
+        order.HasOne<MaintenanceRequest>().WithMany().HasForeignKey(o => o.RequestId).OnDelete(DeleteBehavior.Restrict);
+        order.HasOne<PreventiveMaintenanceSchedule>().WithMany().HasForeignKey(o => o.ScheduleId).OnDelete(DeleteBehavior.Restrict);
+        order.HasOne<User>().WithMany().HasForeignKey(o => o.CreatedBy).OnDelete(DeleteBehavior.Restrict);
+        order.HasOne<User>().WithMany().HasForeignKey(o => o.AssignedTo).OnDelete(DeleteBehavior.Restrict);
+        order.HasOne<User>().WithMany().HasForeignKey(o => o.ReviewedBy).OnDelete(DeleteBehavior.Restrict);
+        order.HasIndex(o => o.RequestId).IsUnique().HasFilter("request_id IS NOT NULL");
+        order.HasIndex(o => new { o.ScheduleId, o.ScheduledDueDate }).IsUnique().HasFilter("schedule_id IS NOT NULL");
+        order.HasIndex(o => new { o.AssignedTo, o.WorkOrderId });
+
+        var record = modelBuilder.Entity<MaintenanceRecord>();
+        record.ToTable("MAINTENANCE_RECORD", table => table.HasCheckConstraint("CK_RECORD_Downtime",
+            "(downtime_start IS NULL AND downtime_end IS NULL)"
+            + " OR (downtime_start IS NOT NULL AND downtime_end IS NOT NULL AND downtime_end >= downtime_start)"));
+        record.HasKey(r => r.WorkOrderId);
+        record.Property(r => r.WorkOrderId).HasColumnName("work_order_id").ValueGeneratedNever();
+        record.Property(r => r.DowntimeStart).HasColumnName("downtime_start")
+            .HasConversion<DateTime>(value => value!.Value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        record.Property(r => r.DowntimeEnd).HasColumnName("downtime_end")
+            .HasConversion<DateTime>(value => value!.Value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        record.HasOne<WorkOrder>().WithOne().HasForeignKey<MaintenanceRecord>(r => r.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+
         var activity = modelBuilder.Entity<ActivityLog>();
         activity.ToTable("ACTIVITY_LOG", table =>
         {
             // Exactly one target, matching the event family.
             table.HasCheckConstraint("CK_ACTIVITY_Target",
                 "(event_type IN ('UserCreated', 'UserUpdated', 'RoleChanged', 'UserDeactivated', 'UserReactivated', 'PasswordReset', 'PasswordChanged')"
-                + " AND target_user_id IS NOT NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NULL)"
+                + " AND target_user_id IS NOT NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NULL AND work_order_id IS NULL)"
                 + " OR (event_type = 'FacilityUpdated'"
-                + " AND target_user_id IS NULL AND facility_id IS NOT NULL AND equipment_id IS NULL AND request_id IS NULL)"
+                + " AND target_user_id IS NULL AND facility_id IS NOT NULL AND equipment_id IS NULL AND request_id IS NULL AND work_order_id IS NULL)"
                 + " OR (event_type IN ('EquipmentRegistered', 'EquipmentUpdated')"
-                + " AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NOT NULL AND request_id IS NULL)"
+                + " AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NOT NULL AND request_id IS NULL AND work_order_id IS NULL)"
                 + " OR (event_type IN ('RequestApproved', 'RequestRejected', 'RequestReopened')"
-                + " AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NOT NULL)");
+                + " AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NOT NULL AND work_order_id IS NULL)"
+                + " OR (event_type = 'WorkOrderReassigned'"
+                + " AND target_user_id IS NULL AND facility_id IS NULL AND equipment_id IS NULL AND request_id IS NULL AND work_order_id IS NOT NULL)");
             table.HasCheckConstraint("CK_ACTIVITY_Cycle",
                 "(request_id IS NULL AND review_cycle IS NULL) OR (request_id IS NOT NULL AND review_cycle IS NOT NULL"
                 + " AND review_cycle > 0 AND (event_type <> 'RequestReopened' OR review_cycle > 1))");
             table.HasCheckConstraint("CK_ACTIVITY_Reason",
-                "(event_type IN ('RequestRejected', 'RequestReopened') AND reason IS NOT NULL AND length(trim(reason)) BETWEEN 1 AND 2000)"
-                + " OR (event_type NOT IN ('RequestRejected', 'RequestReopened') AND reason IS NULL)");
+                "(event_type IN ('RequestRejected', 'RequestReopened', 'WorkOrderReassigned') AND reason IS NOT NULL AND length(trim(reason)) BETWEEN 1 AND 2000)"
+                + " OR (event_type NOT IN ('RequestRejected', 'RequestReopened', 'WorkOrderReassigned') AND reason IS NULL)");
+            table.HasCheckConstraint("CK_ACTIVITY_Assignees",
+                "(event_type = 'WorkOrderReassigned' AND previous_assignee_id IS NOT NULL AND new_assignee_id IS NOT NULL"
+                + " AND previous_assignee_id <> new_assignee_id)"
+                + " OR (event_type <> 'WorkOrderReassigned' AND previous_assignee_id IS NULL AND new_assignee_id IS NULL)");
         });
         activity.HasKey(a => a.ActivityId);
         activity.Property(a => a.ActivityId).HasColumnName("activity_id");
@@ -132,6 +226,13 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         activity.Property(a => a.RequestId).HasColumnName("request_id");
         activity.Property(a => a.ReviewCycle).HasColumnName("review_cycle");
         activity.Property(a => a.Reason).HasColumnName("reason").HasMaxLength(2000);
+        activity.Property(a => a.WorkOrderId).HasColumnName("work_order_id");
+        activity.Property(a => a.PreviousAssigneeId).HasColumnName("previous_assignee_id");
+        activity.Property(a => a.NewAssigneeId).HasColumnName("new_assignee_id");
+        activity.HasOne<WorkOrder>().WithMany().HasForeignKey(a => a.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+        activity.HasOne<User>().WithMany().HasForeignKey(a => a.PreviousAssigneeId).OnDelete(DeleteBehavior.Restrict);
+        activity.HasOne<User>().WithMany().HasForeignKey(a => a.NewAssigneeId).OnDelete(DeleteBehavior.Restrict);
+        activity.HasIndex(a => new { a.WorkOrderId, a.ActivityId });
         activity.HasOne<User>().WithMany().HasForeignKey(a => a.ActorId).OnDelete(DeleteBehavior.Restrict);
         activity.HasOne<User>().WithMany().HasForeignKey(a => a.TargetUserId).OnDelete(DeleteBehavior.Restrict);
         activity.HasOne<Facility>().WithMany().HasForeignKey(a => a.FacilityId).OnDelete(DeleteBehavior.Restrict);

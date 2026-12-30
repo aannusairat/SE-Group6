@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ListBody, ListPanel, usePage } from './Pages'
 import { useListState } from './router'
 import { Button } from './ui/Button'
@@ -19,6 +19,7 @@ const events = {
   FacilityUpdated: ['Facility updated', 'facility', 'Facility'],
   EquipmentRegistered: ['Equipment registered', 'plus', 'Equipment'],
   EquipmentUpdated: ['Equipment updated', 'equipment', 'Equipment'],
+  WorkOrderReassigned: ['Work order reassigned', 'wrench', 'Work order'],
 } as const satisfies Record<string, readonly [string, IconName, string]>
 
 interface Entry {
@@ -30,6 +31,9 @@ interface Entry {
   targetId: number
   targetName: string
   assetTag: string | null
+  reason: string | null
+  previousAssigneeName: string | null
+  newAssigneeName: string | null
 }
 
 const filters = ['eventType', 'actor', 'search', 'from', 'to']
@@ -64,25 +68,31 @@ function Target({ entry }: { entry: Entry }) {
   return <span className="target">
     {entry.assetTag && <AssetTag>{entry.assetTag}</AssetTag>}
     <UserText>{entry.targetName}</UserText>
-    {!entry.assetTag && <RecordId>{entry.targetId}</RecordId>}
+    {(!entry.assetTag || entry.eventType === 'WorkOrderReassigned') && <RecordId>{entry.targetId}</RecordId>}
   </span>
 }
 
 function EntryDetails({ entry, close }: { entry: Entry; close: () => void }) {
   const [label, , kind] = events[entry.eventType]
+  const order = entry.eventType === 'WorkOrderReassigned'
   return <Dialog title={label} kind="sheet" onClose={close}>
     <div className="dialog-body">
       <Facts items={[
-        ['Target', <UserText>{entry.targetName}</UserText>, 'wide'],
+        [order ? 'Equipment' : 'Target', <UserText>{entry.targetName}</UserText>, 'wide'],
         ['Target type', kind],
-        entry.assetTag ? ['Asset tag', <AssetTag>{entry.assetTag}</AssetTag>] : [kind + ' ID', <RecordId>{entry.targetId}</RecordId>],
+        entry.assetTag && !order ? ['Asset tag', <AssetTag>{entry.assetTag}</AssetTag>] : [kind + ' ID', <RecordId>{entry.targetId}</RecordId>],
+        ...order ? [
+          ['Previous technician', <UserText>{entry.previousAssigneeName}</UserText>],
+          ['New technician', <UserText>{entry.newAssigneeName}</UserText>],
+          ['Reason', <UserText block>{entry.reason}</UserText>, 'wide'],
+        ] satisfies [string, ReactNode, 'wide'?][] : [],
         ['Performed by', <UserText>{entry.actorName}</UserText>],
         ['Performed by user ID', <RecordId>{entry.actorId}</RecordId>],
         ['Date', <DateTime value={entry.occurredAt} />, 'wide'],
         ['Exact time (UTC)', <span className="figures">{new Date(entry.occurredAt).toISOString().replace('T', ' ').slice(0, 19)}</span>, 'wide'],
         ['Activity ID', <RecordId>{entry.activityId}</RecordId>, 'wide'],
       ]} />
-      <p className="field-hint">Activity records are permanent. They never contain passwords or changed values.</p>
+      <p className="field-hint">Activity records are permanent. They never contain passwords{order ? '' : ' or changed values'}.</p>
     </div>
   </Dialog>
 }
@@ -119,7 +129,7 @@ export function Activity() {
         ? <EmptyState title="No activity matches" action={<Button onClick={clear}>Clear filters</Button>}>
           Try another name, a wider date range or another activity.
         </EmptyState>
-        : <EmptyState title="No activity recorded yet">Account, facility and equipment changes appear here.</EmptyState>}>
+        : <EmptyState title="No activity recorded yet">Account, facility and equipment changes and work order handoffs appear here.</EmptyState>}>
         <DataTable caption="Activity log" rows={page.items ?? []} busy={page.busy} rowKey={entry => entry.activityId} columns={[
           { header: 'Activity', kind: 'title', width: '30%', cell: entry => {
             const [label, icon] = events[entry.eventType]

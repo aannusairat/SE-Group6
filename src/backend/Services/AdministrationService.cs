@@ -16,7 +16,7 @@ public sealed class AccountChanges(string fullName, string email, UserRole role,
     public string? Password { get; } = password;
 }
 
-public enum AccountResult { Saved, Missing, DuplicateEmail, Unauthorized, LastAdministrator, Stale, InvalidState, OwnPassword }
+public enum AccountResult { Saved, Missing, DuplicateEmail, Unauthorized, LastAdministrator, Stale, InvalidState, OwnPassword, OpenAssignments }
 
 public sealed partial class AdministrationService(MmsDbContext db, IPasswordHasher<User> hasher,
     AuthService auth, SessionStore sessions, TimeProvider clock)
@@ -126,6 +126,12 @@ public sealed partial class AdministrationService(MmsDbContext db, IPasswordHash
                 && !await db.Users.AnyAsync(u => u.IsActive && u.Role == UserRole.Administrator
                     && u.UserId != user.UserId, cancellationToken))
                 return AccountResult.LastAdministrator;
+
+            // An open work order needs a technician who can sign in and finish it (BR-05).
+            if (!reactivate && user.Role == UserRole.Technician && changes?.Role != UserRole.Technician
+                && await db.WorkOrders.AnyAsync(o => o.AssignedTo == user.UserId
+                    && (o.Status == WorkOrderStatus.Assigned || o.Status == WorkOrderStatus.InProgress), cancellationToken))
+                return AccountResult.OpenAssignments;
 
             revoke = changes is null || changes.Role != user.Role || changes.Password != null;
             if (reactivate)

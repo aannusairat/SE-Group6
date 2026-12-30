@@ -1,6 +1,6 @@
 # Rendered diagrams
 
-Draw.io Desktop 33.0.9 exported all 20 SVGs with editable diagrams inside. Each embedded model matches its source in text, geometry and connections. PNG previews of the changed diagrams were inspected. The student approved the Batch 1 design and the final design corrections. Student review of the later CD02 and SD02 updates is pending. The [AI log](../../docs/ai_development_log.md) records the changes.
+Draw.io Desktop 33.0.9 exported all 20 SVGs with editable diagrams inside. Each embedded model matches its source in text, geometry and connections. PNG previews of the changed diagrams were inspected. The student approved the Batch 1 design and the final design corrections. Student review of the later CD02 and SD02 updates, including the v0.5.0 change to CD02, is pending. At the v0.5.0 closure the CD02 source, export and code agreed. The [AI log](../../docs/ai_development_log.md) records the changes.
 
 ## Native export checklist
 
