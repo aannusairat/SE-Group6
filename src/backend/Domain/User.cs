@@ -2,6 +2,7 @@ namespace Mms.Api.Domain;
 
 public sealed class User
 {
+    public int Version { get; private set; } = 1;
     public int UserId { get; init; }
     public required string FullName { get; set; }
     public required string Email { get; set; }
@@ -13,18 +14,30 @@ public sealed class User
 
     public void UpdateAccount(string name, string email, UserRole role)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         if (!Enum.IsDefined(role))
             throw new ArgumentOutOfRangeException(nameof(role));
 
-        FullName = name.Trim();
+        FullName = VisibleText.Require(name, 100);
         Email = NormalizeEmail(email);
         Role = role;
+        Version++;
     }
 
-    public void Deactivate() => IsActive = false;
+    public void Deactivate()
+    {
+        Version++;
+        IsActive = false;
+    }
+
+    public void ReplacePasswordHash(string hash)
+    {
+        PasswordHash = hash;
+        Version++;
+    }
 }
+
+public sealed record ActiveUser(int UserId, string FullName, string Email, UserRole Role, int Version);
 
 public enum UserRole
 {

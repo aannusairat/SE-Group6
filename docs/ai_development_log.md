@@ -57,3 +57,51 @@ An independent read-only reviewer used `requesting-code-review` on the complete 
 ### v0.4.0 student-requested UI refinement
 
 After manual smoke testing, Codex applied the [refinement prompt](../prompts/v0.4.0-maintenance-requests-ui-refinement.md) using `react-best-practices`, `frontend-testing-debugging` and `systematic-debugging`. Updated [Requests](../src/frontend/src/Requests.tsx) and [dialog styling](../src/frontend/src/app.css) for supervisor cards, shared confirmations and badges. Corrected Escape focus restoration and stale rejection feedback. The [test record](testing.md#v040-maintenance-request-ui-refinement) distinguishes the student's seven manual passes from Codex's 68 regression passes, frontend build and browser checks at both widths. Final student approval and pull request remain pending.
+
+## Batch 1 — approved design alignment
+
+Codex used [the student prompt](../prompts/v0.4.0-batch-1-design-alignment.md) on `feature/core-workflow-enhancements` from v0.4.0 (PR #5, merge `0bb1382`). The earlier pending PR notes describe pre-merge status. Student approval covers the enhancement scope and six decisions. Batch 1 document review remains pending.
+
+Skills used for the preceding audit were `requesting-code-review`, `react-best-practices` and `frontend-testing-debugging`. Batch 1 used `pdf:pdf` for course guidance and `requesting-code-review` for independent review. Updated the [checklist](enhancement_checklist.md), requirements, architecture, data model, use cases, UML and matching SVGs, security, plan, traceability and evidence. The 13-table design replaces the prior 12-table instruction. InProgress reassignment and preventive downtime were open at initial alignment and resolved at final closure. No executable changes or new runtime results.
+
+## Batch 1 — final closure
+
+The student approved D07–D10 in the [closure prompt](../prompts/v0.4.0-batch-1-final-design-closure.md). Codex used `requesting-code-review` for independent consistency review. Updated the [checklist](enhancement_checklist.md#approved-engineering-decisions), requirements, security, data model, use cases, plan, traceability, tests and diagrams. Separated the UC12 reassignment flow from creation and clarified diagram identifiers. The 150-character name limit requires coordinated B3 changes to the UI, API and SQLite. All implementation remains planned.
+
+Visually inspected all 12 modified diagram pairs using local Chrome, with XML-based previews beside the SVGs. Draw.io desktop was unavailable. Regenerated the changed annotation panels from source geometry and updated existing exports in place. Checked labels, relationships, multiplicities and layouts. Added white backgrounds to sequence guards where lifelines crossed text. The final browser bounding-box check reported zero clipped or overlapping SVG text pairs. Native Draw.io rendering remains unverified. No database, executable, dependency or Git history changes.
+
+## Batch 1 — reopened for UML and ERD correction
+
+Student inspection rejected the earlier annotation-based changes. The [correction prompt](../prompts/v0.4.0-batch-1-uml-erd-correction.md) governs this revision. Codex used `requesting-code-review` for independent read-only review. Rebuilt the entity and class compartments, associations, use-case boundaries and affected workflows. Added SD06 administration and SD07 reporting. Updated all three C4 views and retained AD02, AD04 and SD05. Corrected reversed history extensions, the sensor-alert connector, optional follow-up and review paths, account role guards, and explicit landing and reporting behavior.
+
+Verified 20 diagram pairs. The 14 rebuilt pairs were exported from their editable XML elements, with connector points and labels checked against the SVGs. The ERD has 13 entities, 23 FK relationships, eight ActivityLog links and seven version columns. Inspected Chrome previews and corrected routing and overlaps. Native Draw.io rendering was unavailable. Batch 1 remains open for student inspection. No executable, database, dependency or Git history changes.
+
+## Batch 1 — UML notation recovery and resumed verification
+
+The [student brief](../prompts/v0.4.0-batch-1-uml-notation-recovery.md) reopened visual review. Codex used `requesting-code-review` for an independent read-only review and follow-up against the approved requirements, model and use cases. The earlier session recovered original Draw.io styles from `0bb1382`, restored actor placement and aggregation markers, added execution bars and operator tabs, and attached labels and guards to their connectors. It corrected actor associations, failure branches, role and confirmation checks, reporting, the duplicate reopening operation, and direct review of completed orders.
+
+After resuming, Codex repaired SD01 and SD06 connection coordinates, trimmed the SD01 lifelines to the page and added the missing SD06 registration return to the web application. Rechecked all 20 source models, including the untracked SD06 and SD07. The ERD and CD01 agree on 23 relationships and their multiplicities. The ERD has 13 entities, eight ActivityLog links and seven version columns. Checked actor associations, dependency directions, activity guard attachment, sequence endpoints and activation overlap. The final source checks and Git whitespace checks passed.
+
+The [native export checklist](../uml/rendered/README.md) identifies 17 outdated UML and ERD SVGs. C4L1–3 match source labels and connector counts. Native Draw.io rendering and export remain pending. No tool installation or executable changes. Batch 1 remains open for student inspection.
+
+## Batch 1 \u2014 Native export and verification
+
+The [follow-up brief](../prompts/v0.4.0-batch-1-uml-notation-recovery.md) resumed visual verification. No installed skill was specific to this desktop CLI task. Draw.io Desktop 33.0.9 at `C:\Program Files\draw.io\draw.io.exe` exported all 20 files using `-x -f svg -e -u --theme light -b 12`. The [export checklist](../uml/rendered/README.md) records each pair. All 20 embedded models matched source cell IDs, properties, geometry and endpoints. Rendered SVG cell IDs matched too.
+
+Inspected 20 native PNG previews at 1000 pixels wide. Corrected UCD01 shared actor endpoints, AD02 and AD04 initial fills and final node centers, AD03 merge visibility and SD07 first-response label placement. Re-exported and inspected those five again. Browser-specific SVG rendering remains for student review. Git diff checks passed. All changes remain local. Batch 1 awaits explicit student approval.
+
+## Batch 1 — Targeted consistency check
+
+The [focused brief](../prompts/v0.4.0-batch-1-targeted-consistency.md) covered six observations. No specialized skill was needed for the document comparison and native CLI export. The baseline at 0bb1382 explicitly excludes severity classification. Confirmed mandatory technician ownership, alert-only monitoring, immutable source equipment, ActivityLog constraints and the SD02 and SD06 workflow guards. Clarified ownership in the data model.
+
+UX-015 lacked page inputs for four lists in CD02. Added listUsers(page) and page arguments for equipment and both request lists. Aligned SD02 and documented bounded summaries and stable ID ordering for B5. Draw.io Desktop 33.0.9 exported both SVGs. Embedded models and rendered cell IDs matched CD02 (78 cells) and SD02 (189 cells). Native PNG previews passed. Git diff checks passed. Student approval remains pending.
+
+## Batch 2 — core reliability and security
+
+Codex implemented the [student brief](../prompts/v0.4.0-batch-2-core-reliability-security.md) on `feature/core-workflow-enhancements` at `0bb1382`. The student approved the local Batch 1 design. Reviewed the checklist, D01–D10, A03–A08, FR-01–07, UC01/03/05–07/09/16, C4, CD01/02, SD01/02/06, AD01 and ERD against the v0.4.0 implementation. The [checklist](enhancement_checklist.md#batch-2-implementation) records the approved early delivery of paging and equipment loading.
+
+Skills used were `systematic-debugging`, `requesting-code-review`, `frontend-testing-debugging`, `react-best-practices` and `pdf:pdf`. The course PDF was inspected through its embedded text streams because the local PDF packages were unavailable. The [refactoring record](refactoring_log.md#batch-2-reliability-corrections) describes the reproduced defects and corrections.
+
+Updated [API and domain](../src/backend/), [migration](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs), [React forms](../src/frontend/src/) and [integration tests](../tests/Mms.Api.Tests/). The independent read-only reviewer identified a late-response race, raw length checks and unhandled storage errors. Codex corrected all three and verified them with HTTP and browser checks. The reviewer confirmed the corrected paths with no remaining blocker.
+
+[Verification](testing.md#batch-2-reliability-and-security) records 83 passes, both builds, isolated fresh and upgrade migrations, no pending EF changes, two browser widths and 200 timed calls. [Traceability](traceability_matrix.md#batch-2-implementation) links the implementation and evidence. All changes are local. Batch 2 awaits student review and explicit approval.

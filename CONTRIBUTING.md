@@ -28,7 +28,7 @@ Use the [Windows setup](README.md#43-run-mms-locally) for .NET 10, Node 24 and n
 
 After bootstrap, BR-02 requires at least one active Administrator. Check this within the write transaction. A blocked change returns 409 with problem type `urn:mms:last-administrator` and preserves the session.
 
-Use Administrator, Supervisor or Technician. Names allow up to 100 characters. Email uses browser-compatible syntax, up to 254 characters, trimmed and lowercased. New passwords require 12–128 characters. See [security](docs/security.md).
+Use Administrator, Supervisor or Technician. The v0.4.0 name limit is 100 characters. The approved B3 design raises it to 150 across the UI, API and SQLite. See [profile rules](docs/data_model.md#profile-fields). Email uses browser-compatible syntax, up to 254 characters, trimmed and lowercased. New passwords require 12–128 characters. See [security](docs/security.md).
 
 ## Review and release
 

@@ -1,37 +1,47 @@
-using Microsoft.Extensions.Caching.Memory;
 using Mms.Api.Domain;
 
 namespace Mms.Api.Services;
 
-public sealed class LoginAttempts : IDisposable
+public sealed class LoginAttempts(TimeProvider clock)
 {
-    private readonly MemoryCache attempts = new(new MemoryCacheOptions { SizeLimit = 10000 });
+    private const int Capacity = 10000;
     private readonly object gate = new();
+    private readonly Dictionary<string, Counter> attempts = new(StringComparer.Ordinal);
+    private readonly Queue<string> expirationOrder = new();
 
     public bool Allow(string email)
     {
         var key = User.NormalizeEmail(email);
         lock (gate)
         {
-            if (!attempts.TryGetValue(key, out Counter? counter))
+            var now = clock.GetTimestamp();
+            // Equal windows expire in insertion order. Each live key occupies one queue slot.
+            while (expirationOrder.TryPeek(out var oldest)
+                && clock.GetElapsedTime(attempts[oldest].Start, now) >= TimeSpan.FromMinutes(1))
             {
-                counter = new Counter();
-                attempts.Set(key, counter, new MemoryCacheEntryOptions
-                {
-                    Size = 1,
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1)
-                });
-                if (!attempts.TryGetValue(key, out counter))
-                    return false;
+                expirationOrder.Dequeue();
+                attempts.Remove(oldest);
             }
-            return counter!.Count++ < 5;
+
+            if (!attempts.TryGetValue(key, out var counter))
+            {
+                if (attempts.Count == Capacity)
+                    return false;
+
+                attempts.Add(key, counter = new Counter(now));
+                expirationOrder.Enqueue(key);
+            }
+
+            if (counter.Count >= 5)
+                return false;
+            counter.Count++;
+            return true;
         }
     }
 
-    private sealed class Counter
+    private sealed class Counter(long start)
     {
+        public long Start { get; } = start;
         public int Count { get; set; }
     }
-
-    public void Dispose() => attempts.Dispose();
 }

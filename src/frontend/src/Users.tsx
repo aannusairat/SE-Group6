@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { errorMessage, roles, type User } from './api'
+import { roles, type User } from './api'
+import { PageButtons, PageLoading, usePage } from './Pages'
+import { Conflict, useVersion } from './Conflict'
 import { useAuth } from './Auth'
 import { EmailField, Notice, PasswordField } from './Shared'
 
-function AccountForm({ user, onClose }: { user?: User; onClose: (message: string) => void }) {
+function AccountForm({ user: initial, onClose }: { user?: User; onClose: (message: string) => void }) {
   const { request, refresh, user: current } = useAuth()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { record: user, stale, handleError, accept } = useVersion(initial)
   const [confirm, setConfirm] = useState(false)
   const name = useRef<HTMLInputElement>(null)
 
@@ -27,12 +30,13 @@ function AccountForm({ user, onClose }: { user?: User; onClose: (message: string
     setBusy(true)
     setError('')
     try {
-      if (user) await request<void>('users/' + user.userId, 'PUT', changes)
+      if (user) await request<void>('users/' + user.userId, 'PUT', { ...changes, expectedVersion: user.version })
       else await request<void>('users', 'POST', changes)
       if (user?.userId === current?.userId) await refresh()
       onClose(user ? 'User updated.' : 'User created.')
     } catch (error) {
-      setError(errorMessage(error))
+      setConfirm(false)
+      setError(handleError(error))
     } finally {
       setBusy(false)
     }
@@ -42,11 +46,12 @@ function AccountForm({ user, onClose }: { user?: User; onClose: (message: string
     setBusy(true)
     setError('')
     try {
-      await request<void>('users/' + user!.userId + '/deactivate', 'POST')
+      await request<void>('users/' + user!.userId + '/deactivate', 'POST', { expectedVersion: user!.version })
       if (user?.userId === current?.userId) await refresh()
       onClose('User deactivated.')
     } catch (error) {
-      setError(errorMessage(error))
+      setConfirm(false)
+      setError(handleError(error))
     } finally {
       setBusy(false)
     }
@@ -56,7 +61,10 @@ function AccountForm({ user, onClose }: { user?: User; onClose: (message: string
     <h1>{user ? 'Edit user' : 'Add user'}</h1>
     <div className="border p-4 rounded-3">
       <Notice message={error} />
-      {confirm ? <>
+      {stale && <Conflict<User> path={'users/' + user!.userId}
+        show={latest => <p>{latest.fullName} · {latest.email} · {latest.role} · {latest.isActive ? 'Active' : 'Inactive'}</p>}
+        accept={latest => { accept(latest); setError('') }} />}
+      {confirm && <>
         <h2 className="h5">Deactivate {user?.fullName}?</h2>
         <p>{user?.userId === current?.userId
           ? 'Deactivation signs you out. Another active administrator must remain.'
@@ -65,7 +73,8 @@ function AccountForm({ user, onClose }: { user?: User; onClose: (message: string
           {busy ? 'Deactivating…' : 'Deactivate user'}
         </button>
         <button className="btn btn-outline-secondary" disabled={busy} onClick={() => setConfirm(false)}>Cancel</button>
-      </> : <form onSubmit={save}>
+      </>}
+      <form hidden={confirm} onSubmit={save}>
         <fieldset disabled={busy}>
           <label className="form-label" htmlFor="fullName">Full name</label>
           <input ref={name} className="form-control mb-3" id="fullName" name="fullName"
@@ -80,40 +89,28 @@ function AccountForm({ user, onClose }: { user?: User; onClose: (message: string
             Changing your role or password signs you out. Another active administrator must remain before you change roles.
           </p>}
           <div className="d-flex gap-2 flex-wrap">
-            <button className="btn btn-primary" type="submit">{busy ? 'Saving…' : 'Save user'}</button>
+            <button className="btn btn-primary" type="submit" disabled={stale}>{busy ? 'Saving…' : 'Save user'}</button>
             <button className="btn btn-outline-secondary" type="button" onClick={() => onClose('')}>Cancel</button>
-            {user?.isActive && <button className="btn btn-outline-danger ms-md-auto" type="button"
+            {user?.isActive && !stale && <button className="btn btn-outline-danger ms-md-auto" type="button"
               onClick={() => { setConfirm(true); setError('') }}>Deactivate</button>}
           </div>
         </fieldset>
-      </form>}
+      </form>
     </div>
   </section>
 }
 
 export function Users() {
-  const { request } = useAuth()
-  const [users, setUsers] = useState<User[]>([])
+  const page = usePage<User>('users')
+  const users = page.items
   const [editing, setEditing] = useState<User | null>()
-  const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const [loading, setLoading] = useState(true)
   const heading = useRef<HTMLHeadingElement>(null)
-
-  useEffect(() => {
-    if (!loading) return
-    const controller = new AbortController()
-    request<User[]>('users', 'GET', undefined, controller.signal)
-      .then(setUsers)
-      .catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)) })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
-    return () => controller.abort()
-  }, [loading, request])
 
   function close(message: string) {
     setEditing(undefined)
     setSuccess(message)
-    setLoading(true)
+    page.load()
   }
 
   useEffect(() => {
@@ -125,14 +122,12 @@ export function Users() {
   return <>
     <div className="d-flex justify-content-between align-items-center mb-4">
       <h1 ref={heading} tabIndex={-1} className="mb-0">Users</h1>
-      <button className="btn btn-primary" disabled={loading || !!error} onClick={() => setEditing(null)}>
+      <button className="btn btn-primary" disabled={!users} onClick={() => setEditing(null)}>
         <span aria-hidden="true">+ </span>Add user
       </button>
     </div>
     <Notice message={success} success />
-    <Notice message={error} />
-    {loading ? <p role="status">Loading users…</p> : error ?
-      <button className="btn btn-primary" onClick={() => { setError(''); setLoading(true) }}>Retry</button> :
+    {!users ? <PageLoading error={page.error} retry={page.load} label="users" /> :
       <div className="border rounded-3 overflow-hidden">
         <table className="table align-middle mb-0">
           <thead><tr><th>Name</th><th>Role</th><th>Status</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
@@ -145,5 +140,6 @@ export function Users() {
           </tr>)}</tbody>
         </table>
       </div>}
+    <PageButtons {...page} />
   </>
 }

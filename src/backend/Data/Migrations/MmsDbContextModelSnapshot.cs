@@ -51,6 +51,13 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("status");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
                     b.HasKey("EquipmentId");
 
                     b.HasIndex("AssetTag")
@@ -67,6 +74,8 @@ namespace Mms.Api.Data.Migrations
                             t.HasCheckConstraint("CK_EQUIPMENT_Status", "status IN ('Operational', 'UnderMaintenance', 'OutOfService')");
 
                             t.HasCheckConstraint("CK_EQUIPMENT_Tag", "length(trim(asset_tag)) BETWEEN 1 AND 64 AND asset_tag = trim(asset_tag)");
+
+                            t.HasCheckConstraint("CK_EQUIPMENT_Version", "version > 0");
                         });
                 });
 
@@ -86,11 +95,20 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("name");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
                     b.HasKey("FacilityId");
 
                     b.ToTable("FACILITY", null, t =>
                         {
                             t.HasCheckConstraint("CK_FACILITY_Single", "facility_id = 1");
+
+                            t.HasCheckConstraint("CK_FACILITY_Version", "version > 0");
                         });
 
                     b.HasData(
@@ -98,7 +116,8 @@ namespace Mms.Api.Data.Migrations
                         {
                             FacilityId = 1,
                             Location = "Amman",
-                            Name = "Sample Facility"
+                            Name = "Sample Facility",
+                            Version = 1
                         });
                 });
 
@@ -128,6 +147,13 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("responded_at");
 
+                    b.Property<int>("ReviewCycle")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("review_cycle");
+
                     b.Property<int?>("ReviewedBy")
                         .HasColumnType("INTEGER")
                         .HasColumnName("reviewed_by");
@@ -138,6 +164,10 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("status");
 
+                    b.Property<Guid?>("SubmissionId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("submission_id");
+
                     b.Property<DateTime>("SubmittedAt")
                         .HasColumnType("TEXT")
                         .HasColumnName("submitted_at");
@@ -145,6 +175,13 @@ namespace Mms.Api.Data.Migrations
                     b.Property<int>("SubmittedBy")
                         .HasColumnType("INTEGER")
                         .HasColumnName("submitted_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
 
                     b.HasKey("RequestId");
 
@@ -154,11 +191,19 @@ namespace Mms.Api.Data.Migrations
 
                     b.HasIndex("SubmittedBy", "RequestId");
 
+                    b.HasIndex("SubmittedBy", "SubmissionId")
+                        .IsUnique()
+                        .HasFilter("submission_id IS NOT NULL");
+
                     b.ToTable("MAINTENANCE_REQUEST", null, t =>
                         {
+                            t.HasCheckConstraint("CK_REQUEST_Cycle", "review_cycle > 0");
+
                             t.HasCheckConstraint("CK_REQUEST_Description", "length(trim(description)) BETWEEN 1 AND 2000");
 
-                            t.HasCheckConstraint("CK_REQUEST_State", "(status = 'Pending' AND reviewed_by IS NULL AND responded_at IS NULL AND rejection_reason IS NULL)\r\nOR (status IN ('Approved', 'Rejected') AND reviewed_by IS NOT NULL\r\n    AND responded_at IS NOT NULL AND responded_at >= submitted_at\r\n    AND ((status = 'Approved' AND rejection_reason IS NULL)\r\n        OR (status = 'Rejected' AND rejection_reason IS NOT NULL\r\n            AND length(trim(rejection_reason)) BETWEEN 1 AND 2000)))");
+                            t.HasCheckConstraint("CK_REQUEST_State", "(status = 'Pending' AND reviewed_by IS NULL AND responded_at IS NULL AND rejection_reason IS NULL)\nOR (status IN ('Approved', 'Rejected') AND reviewed_by IS NOT NULL\n    AND responded_at IS NOT NULL AND responded_at >= submitted_at\n    AND ((status = 'Approved' AND rejection_reason IS NULL)\n        OR (status = 'Rejected' AND rejection_reason IS NOT NULL\n            AND length(trim(rejection_reason)) BETWEEN 1 AND 2000)))");
+
+                            t.HasCheckConstraint("CK_REQUEST_Version", "version > 0");
                         });
                 });
 
@@ -195,6 +240,13 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("role");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
                     b.HasKey("UserId");
 
                     b.HasIndex("Email")
@@ -211,6 +263,8 @@ namespace Mms.Api.Data.Migrations
                             t.HasCheckConstraint("CK_USERS_Name", "length(trim(full_name)) BETWEEN 1 AND 100");
 
                             t.HasCheckConstraint("CK_USERS_Role", "role IN ('Administrator', 'Supervisor', 'Technician')");
+
+                            t.HasCheckConstraint("CK_USERS_Version", "version > 0");
                         });
                 });
 

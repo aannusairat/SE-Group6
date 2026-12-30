@@ -2,7 +2,7 @@
 
 ## Functional requirements × use cases
 
-The matrix covers the 19 main use cases and nine detailed use cases across the three diagrams. A check mark indicates that the use case realizes or supports the requirement. Detailed IDs are listed separately to keep the diagrams readable.
+The historical matrix covers the original 19 main use cases and nine detailed use cases. The approved extension mapping below includes UC20 and UC21. A check mark indicates that the use case realizes or supports the requirement. Detailed IDs are listed separately to keep the diagrams readable.
 
 ### Main use cases
 
@@ -54,7 +54,7 @@ The matrix covers the 19 main use cases and nine detailed use cases across the t
 | FR-19 |  |  |  |  |  |  | ✓ | ✓ |  |
 | FR-20 |  |  |  |  |  |  |  |  |  |
 
-Coverage check (both tables combined): 20/20 requirements and 28/28 use cases have at least one mapping. No empty combined row or column. This is design coverage, not implementation or test evidence.
+Historical v0.4.0-design coverage check (both tables combined): 20/20 requirements and 28/28 use cases have at least one mapping. No empty combined row or column. This is design coverage, not implementation or test evidence.
 
 **Use case key:** UC01 — Log In; UC02 — Log Out; UC03 — View Equipment; UC04 — View Maintenance History; UC05 — Manage User Accounts; UC06 — Update Facility Information; UC07 — Manage Equipment; UC08 — Manage Spare Parts; UC09 — Review Maintenance Requests; UC10 — Manage Preventive Schedules; UC11 — View Preventive Activities; UC12 — Create & Assign Work Order; UC13 — Monitor & Review Work Orders; UC14 — View Dashboard & Reports; UC15 — View Sensor Readings & Alerts; UC16 — Submit & Track Own Requests; UC17 — View & Start Assigned Work Orders; UC18 — Complete Work Order; UC19 — Process Simulated Sensor Readings.
 
@@ -68,12 +68,12 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 |---|---|---|---|---|---|---|
 | FR-01 | UC01, UC02; SD01 | AuthService, User | v0.2.0 | [AuthService](../src/backend/Services/AuthService.cs), [session store](../src/backend/Services/SessionStore.cs), [sign-in](../src/frontend/src/App.tsx) | [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) login, replay, expiry, CSRF and rate limits | Released |
 | FR-02 | UC05 | User, AdministrationService | v0.2.0 | [UsersController](../src/backend/Controllers/UsersController.cs), [AdministrationService](../src/backend/Services/AdministrationService.cs), [Users](../src/frontend/src/Users.tsx) | [AccountTests](../tests/Mms.Api.Tests/AccountTests.cs) create, edit, deactivate and role checks | Released |
-| FR-03 | UC06 | Facility | v0.3.0 | [Facility API](../src/backend/Controllers/FacilityController.cs), [page](../src/frontend/src/Facility.tsx) | [FacilityEquipmentTests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) update and creation denial | Candidate |
-| FR-04 | UC07 | Equipment | v0.3.0 | [AdministrationService](../src/backend/Services/AdministrationService.Equipment.cs), [forms](../src/frontend/src/Equipment.tsx) | Registration, edits, immutable tags and status checks | Candidate |
-| FR-05 | UC03 | Equipment | v0.3.0 | [Equipment API](../src/backend/Controllers/EquipmentController.cs), [list and details](../src/frontend/src/Equipment.tsx) | All roles, empty list and missing ID | Candidate |
-| FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [Service](../src/backend/Services/MaintenanceService.cs), [Requests](../src/frontend/src/Requests.tsx) | [Submission, ownership and tracking](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) | Candidate |
-| FR-07 | UC09, D09; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [API](../src/backend/Controllers/MaintenanceRequestsController.cs), [domain](../src/backend/Domain/MaintenanceRequest.cs), [Requests](../src/frontend/src/Requests.tsx) | [Decisions, conflicts and validation](testing.md#v040-maintenance-requests) | Candidate |
-| FR-08 | UC12; SD02–03 / AD01–02 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | Pending | Pending | Mapped |
+| FR-03 | UC06 | Facility | v0.3.0 | [Facility API](../src/backend/Controllers/FacilityController.cs), [page](../src/frontend/src/Facility.tsx) | [FacilityEquipmentTests](../tests/Mms.Api.Tests/FacilityEquipmentTests.cs) update and creation denial | Released |
+| FR-04 | UC07 | Equipment | v0.3.0 | [AdministrationService](../src/backend/Services/AdministrationService.Equipment.cs), [forms](../src/frontend/src/Equipment.tsx) | Registration, edits, immutable tags and status checks | Released |
+| FR-05 | UC03 | Equipment | v0.3.0 | [Equipment API](../src/backend/Controllers/EquipmentController.cs), [list and details](../src/frontend/src/Equipment.tsx) | All roles, empty list and missing ID | Released |
+| FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [Service](../src/backend/Services/MaintenanceService.cs), [Requests](../src/frontend/src/Requests.tsx) | [Submission, ownership and tracking](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) | Released |
+| FR-07 | UC09, D09; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [API](../src/backend/Controllers/MaintenanceRequestsController.cs), [domain](../src/backend/Domain/MaintenanceRequest.cs), [Requests](../src/frontend/src/Requests.tsx) | [Decisions, conflicts and validation](testing.md#v040-maintenance-requests) | Released |
+| FR-08 | UC12; SD02–04 / AD01–03 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | Pending | Pending | Mapped |
 | FR-09 | UC17, UC18; SD04 / AD03 | WorkOrder, MaintenanceRecord | v0.5.0 | Pending | Pending | Mapped |
 | FR-10 | UC13; SD04 / AD03 | WorkOrder | v0.5.0 | Pending | Pending | Mapped |
 | FR-11 | UC10; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | Pending | Pending | Mapped |
@@ -119,7 +119,7 @@ The [Foundation tests](testing.md) established partial evidence for the first wo
 
 The [Foundation review](refactoring_log.md) and [test results](testing.md) document these checks. Full acceptance across every business workflow remains pending.
 
-All 20 FRs map to the 19 main use cases. The nine detailed use cases have mappings as well.
+The original 20 FRs map to the 19 main use cases. The nine detailed use cases have mappings as well.
 
 ## v0.2.0 account evidence
 
@@ -157,3 +157,64 @@ The [test results](testing.md) cover the account increment. The table above trac
 | NFR-08, NFR-09 | CD02, [setup](../README.md), [tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) | Builds, isolated migration, upgrade and regression. Clean dependency restore pending. |
 
 [Independent review corrections](testing.md#v040-independent-review-corrections) link FR-06, FR-07, BR-03 and NFR-07 to [trimmed UTF-16 validation](../src/backend/Domain/MaintenanceRequest.cs), [boundary cases](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) and [review recovery](../src/frontend/src/Requests.tsx). UC09 and NFR-06 keyboard checks covered failed refresh and retry at both widths.
+
+## Approved enhancement traceability
+
+| Extension | Use cases | Design | Target |
+|---|---|---|---|
+| FR-01 | UC20 | AuthService, SD01 | B3/B5 |
+| FR-02–05 | UC03, UC05–07 | CD01/CD02, SD06, ERD | B3/B5 |
+| FR-06/07/17 | UC09, UC14, UC16 | AD01, SD02, SD07, ActivityLog | B2/B4/B5, reporting v0.8.0 |
+| FR-08/09 | UC05, UC12, UC17 | AD03, SD04, WorkOrderService | v0.5.0 |
+| FR-21 | UC05, UC09, UC16, UC20, UC21 | ActivityLog, CD01/CD02, SD01, SD02, SD06, ERD | B4 |
+
+
+The released rows describe v0.4.0 and earlier behavior. The [consolidated checklist](enhancement_checklist.md) maps each approved ID and finding to requirements, acceptance checks and delivery batches. See the Batch 2 evidence below for the implemented subset.
+
+| Decision | Design and verification |
+|---|---|
+| D01 | FR-21, BR-13, UC21, CD01/CD02, SD06 and ERD. Verify append-only events, backfill and scoped reads. |
+| D02 | FR-02/08/09, BR-05/06, UC05/12/17, SD04 and AD03. Verify assignment races in v0.5.0. |
+| D03 | NFR-05, BR-15, CD01 and ERD. Verify stale write rejection and recovery. |
+| D04 | FR-06, BR-14, UC16 and SD02. Verify UUID replay and changed-payload conflict. |
+| D05 | FR-17, BR-10, UC09/14, AD01, SD02 and SD07. Verify first and cycle durations. |
+| D06 | All nine findings have dispositions in the checklist. Record actual results in [testing](testing.md). |
+
+### Final closure decisions
+
+These engineering decision IDs are independent of the detailed use case IDs in the historical matrix.
+
+| Decision | Requirement and design | Planned evidence |
+|---|---|---|
+| D07 | FR-02/08/09, BR-05/06/13/15, UC05/12/17/18, AD03, SD04, SD06, CD01/CD02, ERD | v0.5.0 handoff, audit, access and account races |
+| D08 | FR-09/17, BR-10, UC14/18, AD03, SD04, SD07, ERD | v0.5.0 and v0.6.0 intervals, v0.8.0 source totals |
+| D09 | NFR-02/06, UX-023, UCD01, SD01 | B5 and future landing transitions |
+| D10 | FR-02–04, NFR-07, UC05–07, CD01, SD06, ERD | B2/B3 boundaries, multilingual inputs, upgrade and uniqueness |
+
+### Corrected model coverage
+
+The [behavior index](use_case_descriptions.md#behavioral-diagrams) links all seven sequence views. UCD01 includes the original 19 use cases plus UC20 and UC21. UCD02 shows decision history, reopening and reassignment within UC09, UC16 and UC12. UCD03 retains the execution and sensor subcases. The 13-table ERD and CD01 show persistent fields and relationships. CD02 places operations in their owning services. The original implementation evidence remains scoped to v0.4.0.
+
+### Focused Batch 1 consistency check
+
+| Scope | Design evidence | Verification |
+|---|---|---|
+| FR-19/20, BR-11 | UC19, SD05, CD01, ERD | A threshold breach produces a reading-linked alert without severity or automatic request creation. |
+| FR-06/07, BR-03/14/15 | UC09/16, SD02, CD01, ERD | Required technician FK, owner-scoped retries, one decision per cycle and versioned reopening. |
+| BR-04/05, BR-15 | UC12, SD02/03, CD01, ERD | One eligible source fixes equipment identity. Restrict deletion, prevent retargeting and block reopening after order creation. |
+| FR-21, BR-13, D07 | ActivityLog in the data model, CD01, ERD, SD02/04/06 | Mandatory actor, one typed target, conditional fields, filtered cycle uniqueness and lifetime append-only history. |
+| FR-02, BR-02/05/15 | UC05, SD06 | Same-ID reactivation requires fresh login. Check version, last administrator and open assignments before committing. |
+| UX-015, FR-02/05/06/07 | UC05/07/09/16, CD02, SD02 | B2 API and minimal navigation verified. B5 redesign planned. |
+
+## Batch 2 implementation
+
+The [test record](testing.md#batch-2-reliability-and-security) covers the local candidate. The design references below use the approved Batch 1 models. Student review is pending.
+
+| Requirement and finding | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-02–04, FR-06/07, NFR-07, D10, A03 | UC05–07/09/16, SD02/06 | [VisibleText](../src/backend/Domain/VisibleText.cs), [DTOs](../src/backend/Dtos/) | [Label limits and multilingual HTTP cases](../tests/Mms.Api.Tests/ReliabilityTests.cs), [request text](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) |
+| FR-01, NFR-01, A04 | UC01, SD01 | [LoginAttempts](../src/backend/Services/LoginAttempts.cs) | [Capacity and recovery](../tests/Mms.Api.Tests/ReliabilityTests.cs), [IP and session tests](../tests/Mms.Api.Tests/AccountTests.cs) |
+| FR-02–04/07, BR-02/03/15, NFR-05, D03, A06 | CD01/02, ERD, SD02/06 | [Mapping](../src/backend/Data/MmsDbContext.cs), [administration](../src/backend/Services/AdministrationService.cs), [conflict UI](../src/frontend/src/Conflict.tsx) | [Concurrent edits](../tests/Mms.Api.Tests/ReliabilityTests.cs), [competing decisions](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) |
+| FR-06, BR-14, D04, A05 | UC16, SD02, ERD | [Migration](../src/backend/Data/Migrations/20261230085424_AddReliabilityControls.cs), [service](../src/backend/Services/MaintenanceService.cs), [retry form](../src/frontend/src/Requests.tsx) | [Upgrade, owner isolation and replay](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs), browser response loss |
+| FR-02/05/06/07, BR-12, NFR-02/04, UX-007/015 | UC03/05/07/09/16, CD02 | [Paging](../src/backend/Dtos/Pagination.cs), [browser pages](../src/frontend/src/Pages.tsx) | [SQL projection and paging](../tests/Mms.Api.Tests/ReliabilityTests.cs), [workload](testing.md#batch-2-nfr-04) |
+| FR-02/06, NFR-06/07, UX-004/026, A07/08 | UC05/16, SD02/06 | [Users](../src/frontend/src/Users.tsx), [Requests](../src/frontend/src/Requests.tsx) | [Desktop and mobile checks](testing.md#batch-2-browser-verification) |

@@ -1,16 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Conflict, useVersion } from './Conflict'
 import { useAuth } from './Auth'
 import { errorMessage } from './api'
 import { Notice } from './Shared'
 
 interface FacilityInfo {
+  version: number
   name: string
   location: string
 }
 
 export function Facility() {
   const { request } = useAuth()
-  const [facility, setFacility] = useState<FacilityInfo>()
+  const { record: facility, stale, handleError, accept: setFacility } = useVersion<FacilityInfo>()
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -23,7 +25,7 @@ export function Facility() {
       .then(setFacility)
       .catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)) })
     return () => controller.abort()
-  }, [request, facility, error])
+  }, [request, facility, error, setFacility])
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -36,12 +38,12 @@ export function Facility() {
     setError('')
     setBusy(true)
     try {
-      await request<void>('facility', 'PUT', details)
-      setFacility(details)
+      await request<void>('facility', 'PUT', { ...details, expectedVersion: facility!.version })
+      setFacility({ ...details, version: facility!.version + 1 })
       setEditing(false)
       setSaved(true)
     } catch (error) {
-      setError(errorMessage(error))
+      setError(handleError(error))
     } finally {
       setBusy(false)
     }
@@ -54,14 +56,16 @@ export function Facility() {
     {!facility ? (error ? <button className="btn btn-primary" onClick={() => setError('')}>Retry</button>
       : <p role="status">Loading facility…</p>) :
       <div className="border rounded-3 p-4">
+        {stale && <Conflict<FacilityInfo> path="facility" show={latest => <p>{latest.name} · {latest.location}</p>}
+          accept={latest => { setFacility(latest); setError('') }} />}
         {editing ? <form onSubmit={save}>
           <fieldset disabled={busy}>
             <label className="form-label" htmlFor="name">Facility name</label>
             <input autoFocus className="form-control mb-3" id="name" name="name" required maxLength={100} defaultValue={facility.name} />
             <label className="form-label" htmlFor="location">Location</label>
             <input className="form-control mb-4" id="location" name="location" required maxLength={200} defaultValue={facility.location} />
-            <button className="btn btn-primary me-2" type="submit">{busy ? 'Saving…' : 'Save facility'}</button>
-            <button className="btn btn-outline-secondary" type="button" onClick={() => { setEditing(false); setError('') }}>Cancel</button>
+            <button className="btn btn-primary me-2" type="submit" disabled={stale}>{busy ? 'Saving…' : 'Save facility'}</button>
+            <button className="btn btn-outline-secondary" type="button" onClick={() => { setEditing(false); setError(''); if (stale) setFacility(undefined) }}>Cancel</button>
           </fieldset>
         </form> : <>
           <dl className="account">

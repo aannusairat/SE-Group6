@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Mms.Api.Data;
 using Mms.Api.Domain;
+using Mms.Api.Dtos;
 
 namespace Mms.Api.Services;
 
@@ -14,13 +15,33 @@ public sealed class AccountChanges(string fullName, string email, UserRole role,
     public string? Password { get; } = password;
 }
 
-public enum AccountResult { Saved, Missing, DuplicateEmail, Unauthorized, LastAdministrator }
+public enum AccountResult { Saved, Missing, DuplicateEmail, Unauthorized, LastAdministrator, Stale }
 
 public sealed partial class AdministrationService(MmsDbContext db, IPasswordHasher<User> hasher,
     AuthService auth, SessionStore sessions)
 {
-    public Task<List<User>> ListAsync(CancellationToken cancellationToken) =>
-        db.Users.AsNoTracking().OrderBy(u => u.FullName).ThenBy(u => u.UserId).ToListAsync(cancellationToken);
+    public Task<PageResult<UserResponse>> ListAsync(UserQuery page, CancellationToken cancellationToken)
+    {
+        var users = db.Users.AsNoTracking();
+        if (page.Search?.Trim() is { Length: > 0 } search)
+            users = users.Where(u => u.FullName.Contains(search) || u.Email.Contains(search));
+        if (page.Role != null)
+        {
+            var role = Enum.Parse<UserRole>(page.Role);
+            users = users.Where(u => u.Role == role);
+        }
+        if (page.IsActive.HasValue)
+            users = users.Where(u => u.IsActive == page.IsActive.Value);
+
+        var rows = users.OrderBy(u => u.FullName).ThenBy(u => u.UserId)
+            .Select(u => new UserResponse(u.UserId, u.FullName, u.Email, u.Role.ToString(), u.IsActive, u.Version));
+        return page.ReadAsync(rows, cancellationToken);
+    }
+
+    public Task<UserResponse?> GetUserAsync(int id, CancellationToken cancellationToken) =>
+        db.Users.AsNoTracking().Where(u => u.UserId == id)
+            .Select(u => new UserResponse(u.UserId, u.FullName, u.Email, u.Role.ToString(), u.IsActive, u.Version))
+            .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<bool> BootstrapAsync(AccountChanges initial, CancellationToken cancellationToken)
     {
@@ -42,7 +63,7 @@ public sealed partial class AdministrationService(MmsDbContext db, IPasswordHash
         ArgumentException.ThrowIfNullOrWhiteSpace(changes.Password);
         var user = new User
         {
-            FullName = changes.FullName.Trim(),
+            FullName = VisibleText.Require(changes.FullName, 100),
             Email = User.NormalizeEmail(changes.Email),
             Role = changes.Role,
             IsActive = true,
@@ -52,7 +73,7 @@ public sealed partial class AdministrationService(MmsDbContext db, IPasswordHash
         return user;
     }
 
-    public async Task<AccountResult> SaveAsync(ClaimsPrincipal actor, int? id, AccountChanges? changes,
+    public async Task<AccountResult> SaveAsync(ClaimsPrincipal actor, int? id, int? expectedVersion, AccountChanges? changes,
         CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -63,6 +84,8 @@ public sealed partial class AdministrationService(MmsDbContext db, IPasswordHash
         var user = id is null ? null : await db.Users.SingleOrDefaultAsync(u => u.UserId == id, cancellationToken);
         if (id != null && user is null)
             return AccountResult.Missing;
+        if (user != null && user.Version != expectedVersion)
+            return AccountResult.Stale;
 
         if (changes != null)
         {
@@ -95,7 +118,14 @@ public sealed partial class AdministrationService(MmsDbContext db, IPasswordHash
             }
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return AccountResult.Stale;
+        }
         if (revoke)
             await sessions.CommitAndRevokeAsync(transaction, user!.UserId, cancellationToken);
         else

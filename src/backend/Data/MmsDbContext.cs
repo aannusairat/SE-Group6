@@ -14,7 +14,11 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
     {
         var facility = modelBuilder.Entity<Facility>();
         facility.ToTable("FACILITY", table =>
-            table.HasCheckConstraint("CK_FACILITY_Single", "facility_id = 1"));
+        {
+            table.HasCheckConstraint("CK_FACILITY_Single", "facility_id = 1");
+            table.HasCheckConstraint("CK_FACILITY_Version", "version > 0");
+        });
+        facility.Property(f => f.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken();
         facility.HasKey(f => f.FacilityId);
         facility.Property(f => f.FacilityId).HasColumnName("facility_id").ValueGeneratedNever();
         facility.Property(f => f.Name).HasColumnName("name");
@@ -24,11 +28,13 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         var equipment = modelBuilder.Entity<Equipment>();
         equipment.ToTable("EQUIPMENT", table =>
         {
+            table.HasCheckConstraint("CK_EQUIPMENT_Version", "version > 0");
             table.HasCheckConstraint("CK_EQUIPMENT_Tag", "length(trim(asset_tag)) BETWEEN 1 AND 64 AND asset_tag = trim(asset_tag)");
             table.HasCheckConstraint("CK_EQUIPMENT_Name", "length(trim(name)) BETWEEN 1 AND 100");
             table.HasCheckConstraint("CK_EQUIPMENT_Description", "length(description) <= 2000");
             table.HasCheckConstraint("CK_EQUIPMENT_Status", "status IN ('Operational', 'UnderMaintenance', 'OutOfService')");
         });
+        equipment.Property(e => e.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken();
         equipment.HasKey(e => e.EquipmentId);
         equipment.Property(e => e.EquipmentId).HasColumnName("equipment_id");
         equipment.Property(e => e.FacilityId).HasColumnName("facility_id");
@@ -42,6 +48,8 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         var request = modelBuilder.Entity<MaintenanceRequest>();
         request.ToTable("MAINTENANCE_REQUEST", table =>
         {
+            table.HasCheckConstraint("CK_REQUEST_Cycle", "review_cycle > 0");
+            table.HasCheckConstraint("CK_REQUEST_Version", "version > 0");
             table.HasCheckConstraint("CK_REQUEST_Description", "length(trim(description)) BETWEEN 1 AND 2000");
             table.HasCheckConstraint("CK_REQUEST_State", """
                 (status = 'Pending' AND reviewed_by IS NULL AND responded_at IS NULL AND rejection_reason IS NULL)
@@ -52,6 +60,10 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
                             AND length(trim(rejection_reason)) BETWEEN 1 AND 2000)))
                 """);
         });
+        request.Property(r => r.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken();
+        request.Property(r => r.ReviewCycle).HasColumnName("review_cycle").HasDefaultValue(1).IsConcurrencyToken();
+        request.Property(r => r.SubmissionId).HasColumnName("submission_id");
+        request.HasIndex(r => new { r.SubmittedBy, r.SubmissionId }).IsUnique().HasFilter("submission_id IS NOT NULL");
         request.HasKey(r => r.RequestId);
         request.Property(r => r.RequestId).HasColumnName("request_id");
         request.Property(r => r.EquipmentId).HasColumnName("equipment_id");
@@ -73,12 +85,14 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         var user = modelBuilder.Entity<User>();
         user.ToTable("USERS", table =>
         {
+            table.HasCheckConstraint("CK_USERS_Version", "version > 0");
             table.HasCheckConstraint("CK_USERS_Role", "role IN ('Administrator', 'Supervisor', 'Technician')");
             table.HasCheckConstraint("CK_USERS_Active", "is_active IN (0, 1)");
             table.HasCheckConstraint("CK_USERS_Name", "length(trim(full_name)) BETWEEN 1 AND 100");
             table.HasCheckConstraint("CK_USERS_Email", "length(email) BETWEEN 3 AND 254 AND email = lower(trim(email))");
             table.HasCheckConstraint("CK_USERS_Hash", "length(password_hash) > 0");
         });
+        user.Property(u => u.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken();
         user.HasKey(u => u.UserId);
         user.Property(u => u.UserId).HasColumnName("user_id");
         user.Property(u => u.FullName).HasColumnName("full_name").HasMaxLength(100);

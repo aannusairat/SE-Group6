@@ -10,28 +10,38 @@ namespace Mms.Api.Dtos;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class FacilityRequest
 {
-    [Required, MaxLength(100), RegularExpression(@"[^\p{Cc}]+")]
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int ExpectedVersion { get; init; }
+
+    [Required, VisibleLabel(100)]
     public required string Name { get; init; }
 
-    [Required, MaxLength(200), RegularExpression(@"[^\p{Cc}]+")]
+    [Required, VisibleLabel(200)]
     public required string Location { get; init; }
 }
 
-public sealed record FacilityResponse(int FacilityId, string Name, string Location);
+public sealed record FacilityResponse(int FacilityId, string Name, string Location, int Version);
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class EquipmentRequest
 {
-    [Required, MaxLength(100), RegularExpression(@"[^\p{Cc}]+")]
+    [Required, VisibleLabel(100)]
     public required string Name { get; init; }
 
-    [MaxLength(2000), RegularExpression(@"[^\x00]*")]
+    [TrimmedLength(2000), RegularExpression(@"[^\x00]*")]
     public string? Description { get; init; }
 
     [Required, AllowedValues("Operational", "UnderMaintenance", "OutOfService")]
     public required string Status { get; init; }
 
     public EquipmentChanges Changes() => new(Name, Description, Enum.Parse<EquipmentStatus>(Status));
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class UpdateEquipmentRequest : EquipmentRequest
+{
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int ExpectedVersion { get; init; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -71,8 +81,10 @@ public sealed class VisibleAssetTagAttribute : ValidationAttribute
         or (>= 0xFE00 and <= 0xFE0F) or (>= 0xE0100 and <= 0xE01EF);
 }
 
-public sealed record EquipmentResponse(int EquipmentId, string AssetTag, string Name, string? Description, string Status)
+public sealed record EquipmentSummary(int EquipmentId, string AssetTag, string Name, string Status, int Version);
+
+public sealed record EquipmentResponse(int EquipmentId, string AssetTag, string Name, string? Description, string Status, int Version)
 {
     public static EquipmentResponse From(Equipment item) =>
-        new(item.EquipmentId, item.AssetTag, item.Name, item.Description, item.Status.ToString());
+        new(item.EquipmentId, item.AssetTag, item.Name, item.Description, item.Status.ToString(), item.Version);
 }

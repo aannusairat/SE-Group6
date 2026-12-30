@@ -38,7 +38,7 @@ public sealed class AuthService(MmsDbContext db, IPasswordHasher<User> hasher, S
 
         if (verification == PasswordVerificationResult.SuccessRehashNeeded)
         {
-            current.PasswordHash = hasher.HashPassword(current, password);
+            current.ReplacePasswordHash(hasher.HashPassword(current, password));
             await db.SaveChangesAsync(cancellationToken);
         }
 
@@ -58,7 +58,7 @@ public sealed class AuthService(MmsDbContext db, IPasswordHasher<User> hasher, S
             await sessions.RevokeAsync(key, cancellationToken);
     }
 
-    public async Task<User?> AuthorizeAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
+    public async Task<ActiveUser?> AuthorizeAsync(ClaimsPrincipal principal, CancellationToken cancellationToken)
     {
         var key = principal.FindFirstValue(SessionKey);
         if (key is null || !int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
@@ -66,7 +66,9 @@ public sealed class AuthService(MmsDbContext db, IPasswordHasher<User> hasher, S
             return null;
 
         var user = await db.Users.AsNoTracking()
-            .SingleOrDefaultAsync(u => u.UserId == id && u.IsActive, cancellationToken);
+            .Where(u => u.UserId == id && u.IsActive)
+            .Select(u => new ActiveUser(u.UserId, u.FullName, u.Email, u.Role, u.Version))
+            .SingleOrDefaultAsync(cancellationToken);
         return user != null && principal.IsInRole(user.Role.ToString())
             && await sessions.IsLiveAsync(key, id, cancellationToken)
             ? user : null;

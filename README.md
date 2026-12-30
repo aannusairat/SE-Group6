@@ -196,7 +196,7 @@ The MMS will be developed through design checkpoints and functional increments, 
 | `v0.2.1-design`, `v0.3.0-design` | `465ca8b` | Documentation fixes and structural milestone |
 | `v0.4.0-design` | `66baca2` | Complete revised requirements, design and traceability |
 
-The released `v0.3.0` facility and equipment increment at `ba3782e` is the base for the `v0.4.0` maintenance requests candidate. The approved `v0.4.0-design` covers the whole system. Student review is pending. See the [increment plan](docs/incremental_development_plan.md) and [traceability](docs/traceability_matrix.md).
+The working releases are v0.1.0 foundation, v0.2.0 authentication and accounts, v0.3.0 facility and equipment, and v0.4.0 requests (PR #5, merge `0bb1382`). The [approved enhancements](docs/enhancement_checklist.md) precede Work Orders. Setup above describes the released application. Batch 1 design review is pending.
 
 ## 6. Contributions
 

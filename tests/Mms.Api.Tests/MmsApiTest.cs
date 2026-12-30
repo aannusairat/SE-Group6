@@ -120,7 +120,7 @@ public abstract class MmsApiTest : IAsyncLifetime
     {
         using var response = await Write(admin, "users", Account(role: role));
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var users = await admin.GetFromJsonAsync<UserResponse[]>("/api/users");
+        var users = (await admin.GetFromJsonAsync<PageResult<UserResponse>>("/api/users"))!.Items;
         return users!.Single(u => u.Email == StaffEmail).UserId;
     }
 
@@ -128,5 +128,7 @@ public abstract class MmsApiTest : IAsyncLifetime
     {
         public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
         public override DateTimeOffset GetUtcNow() => Now;
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+        public override long GetTimestamp() => Now.UtcTicks;
     }
 }

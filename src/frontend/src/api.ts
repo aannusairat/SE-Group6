@@ -1,6 +1,7 @@
 export const roles = ['Administrator', 'Supervisor', 'Technician'] as const
 
 export interface User {
+  version: number
   userId: number
   fullName: string
   email: string
@@ -9,13 +10,13 @@ export interface User {
 }
 
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(readonly status: number, message: string, readonly type?: string) {
     super(message)
   }
 }
 
 const messages: Record<number, string> = {
-  400: 'Check the fields and try again.',
+  400: 'Check the fields. Required text must be visible and within the length limit.',
   401: 'Your session has ended. Sign in again.',
   403: 'You do not have access to this page.',
   404: 'Record not found. Refresh the page.',
@@ -36,6 +37,10 @@ async function send(path: string, options: RequestInit) {
     const status = response.status
     if (status === 409) {
       const problem = await response.json()
+      if (problem.type === 'urn:mms:stale-version')
+        throw new ApiError(status, 'This record changed. Refresh to compare it with your draft.', problem.type)
+      if (problem.type === 'urn:mms:submission-conflict')
+        throw new ApiError(status, 'This submission ID belongs to a different request. Check your history.', problem.type)
       if (problem.type === 'urn:mms:request-reviewed')
         throw new ApiError(status, 'Another review already resolved this request. Check the latest decision.')
       if (problem.type === 'urn:mms:duplicate-tag')

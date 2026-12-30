@@ -14,8 +14,8 @@ public sealed class FacilityEquipmentTests : MmsApiTest
     private static object Registration(string tag = "P-01", string status = "Operational") =>
         new { assetTag = tag, name = "Pump", status, description = "Cooling circuit" };
 
-    private static readonly object Facility = new { name = "Workshop", location = "Amman" };
-    private static readonly object Update = new { name = "Pump 2", status = "UnderMaintenance" };
+    private static readonly object Facility = new { name = "Workshop", location = "Amman", expectedVersion = 1 };
+    private static readonly object Update = new { name = "Pump 2", status = "UnderMaintenance", expectedVersion = 1 };
 
     [Theory]
     [InlineData("\u200B")]
@@ -31,7 +31,7 @@ public sealed class FacilityEquipmentTests : MmsApiTest
         await Login(admin);
         using var response = await Write(admin, "equipment", Registration(tag));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Empty((await admin.GetFromJsonAsync<EquipmentResponse[]>("/api/equipment"))!);
+        Assert.Empty(((await admin.GetFromJsonAsync<PageResult<EquipmentSummary>>("/api/equipment"))!.Items)!);
     }
 
     [Theory]
@@ -44,7 +44,7 @@ public sealed class FacilityEquipmentTests : MmsApiTest
         await Login(admin);
         using var response = await Write(admin, "equipment", Registration(" " + tag + " "));
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var item = Assert.Single((await admin.GetFromJsonAsync<EquipmentResponse[]>("/api/equipment"))!);
+        var item = Assert.Single(((await admin.GetFromJsonAsync<PageResult<EquipmentSummary>>("/api/equipment"))!.Items)!);
         Assert.Equal(tag, item.AssetTag);
     }
 
@@ -58,7 +58,7 @@ public sealed class FacilityEquipmentTests : MmsApiTest
         Assert.Equal(HttpStatusCode.MethodNotAllowed, create.StatusCode);
         using var save = await Write(admin, "facility", Facility, HttpMethod.Put);
         Assert.Equal(HttpStatusCode.NoContent, save.StatusCode);
-        Assert.Equal(new FacilityResponse(1, "Workshop", "Amman"),
+        Assert.Equal(new FacilityResponse(1, "Workshop", "Amman", 2),
             await admin.GetFromJsonAsync<FacilityResponse>("/api/facility"));
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/health")).StatusCode);
     }
@@ -70,16 +70,17 @@ public sealed class FacilityEquipmentTests : MmsApiTest
     public async Task RegisterListReadAndUpdateEquipment(string status)
     {
         await Login(admin);
-        Assert.Empty((await admin.GetFromJsonAsync<EquipmentResponse[]>("/api/equipment"))!);
+        Assert.Empty(((await admin.GetFromJsonAsync<PageResult<EquipmentSummary>>("/api/equipment"))!.Items)!);
         using var register = await Write(admin, "equipment", Registration(" P-01 ", status));
         Assert.Equal(HttpStatusCode.NoContent, register.StatusCode);
-        var item = Assert.Single((await admin.GetFromJsonAsync<EquipmentResponse[]>("/api/equipment"))!);
-        Assert.Equal(new EquipmentResponse(item.EquipmentId, "P-01", "Pump", "Cooling circuit", status), item);
+        var item = Assert.Single(((await admin.GetFromJsonAsync<PageResult<EquipmentSummary>>("/api/equipment"))!.Items)!);
+        Assert.Equal(new EquipmentSummary(item.EquipmentId, "P-01", "Pump", status, 1), item);
         var path = $"equipment/{item.EquipmentId}";
-        Assert.Equal(item, await admin.GetFromJsonAsync<EquipmentResponse>("/api/" + path));
+        Assert.Equal(new EquipmentResponse(item.EquipmentId, "P-01", "Pump", "Cooling circuit", status, 1),
+            await admin.GetFromJsonAsync<EquipmentResponse>("/api/" + path));
         using var save = await Write(admin, path, Update, HttpMethod.Put);
         Assert.Equal(HttpStatusCode.NoContent, save.StatusCode);
-        Assert.Equal(new EquipmentResponse(item.EquipmentId, "P-01", "Pump 2", null, "UnderMaintenance"),
+        Assert.Equal(new EquipmentResponse(item.EquipmentId, "P-01", "Pump 2", null, "UnderMaintenance", 2),
             await admin.GetFromJsonAsync<EquipmentResponse>("/api/" + path));
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("/api/equipment/999")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Write(admin, "equipment/999", Update, HttpMethod.Put)).StatusCode);
@@ -92,8 +93,8 @@ public sealed class FacilityEquipmentTests : MmsApiTest
         await Login(admin);
         foreach (var body in new object[] {
             new { name = " ", location = "A" }, new { name = "A" },
-            new { name = "A", location = "B", facilityId = 2 },
-            new { name = "A", location = new string('x', 201) }
+            new { expectedVersion = 1, name = "A", location = "B", facilityId = 2 },
+            new { expectedVersion = 1, name = "A", location = new string('x', 201) }
         })
             Assert.Equal(HttpStatusCode.BadRequest, (await Write(admin, "facility", body, HttpMethod.Put)).StatusCode);
 
@@ -129,7 +130,7 @@ public sealed class FacilityEquipmentTests : MmsApiTest
             response.Dispose();
         using var duplicate = await Write(admin, "equipment", Registration("P-01"));
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
-        Assert.Single((await admin.GetFromJsonAsync<EquipmentResponse[]>("/api/equipment"))!);
+        Assert.Single(((await admin.GetFromJsonAsync<PageResult<EquipmentSummary>>("/api/equipment"))!.Items)!);
     }
 
     private static async Task AssertDeniedWrites(HttpClient client, HttpStatusCode expected)
@@ -153,7 +154,7 @@ public sealed class FacilityEquipmentTests : MmsApiTest
         Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/equipment")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await staff.GetAsync("/api/equipment/1")).StatusCode);
         await AssertDeniedWrites(staff, HttpStatusCode.Forbidden);
-        await Write(admin, $"users/{id}/deactivate");
+        await Write(admin, $"users/{id}/deactivate", new { expectedVersion = 1 });
         Assert.Equal(HttpStatusCode.Unauthorized, (await staff.GetAsync("/api/equipment")).StatusCode);
         await AssertDeniedWrites(staff, HttpStatusCode.Unauthorized);
     }

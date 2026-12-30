@@ -15,7 +15,7 @@ The review used `v0.4.0-design` at `66baca2` on `feature/application-foundation`
 
 No critical or high-severity findings were identified. The browser → controller → scoped service → scoped DbContext path follows C4. The only mapped domain table is FACILITY, with a single sample row and the approved key and attributes. The account class and role values match CD01. Session storage remains transient in the design. The reviewed changes preserve the requirements, ERD, UML and C4 sources.
 
-UC01–UC19, D01–D09, SD01–SD05 and AD01–AD04 describe the business workflows for later increments. The Foundation has no completed functional requirement. BR-10 names corrective downtime while UC18, SD04 and the ERD permit optional downtime on work orders generally. Ask the team to clarify preventive downtime reporting before FR-17.
+UC01–UC19, D01–D09, SD01–SD05 and AD01–AD04 describe the business workflows for later increments. The Foundation has no completed functional requirement. BR-10 names corrective downtime while UC18, SD04 and the ERD permit optional downtime on work orders generally. The subsequent D08 approval resolves preventive downtime reporting before FR-17.
 
 The Foundation is ready for student review as the first working candidate, `v0.1.0`. Review, pull request and merge remain pending. The existing `v0.4.0-design` tag identifies the system design baseline.
 
@@ -56,3 +56,23 @@ The [equipment page](../src/frontend/src/Equipment.tsx) kept its item type and s
 A lost review response left Pending controls active after a committed approval. The [Requests page](../src/frontend/src/Requests.tsx) now shares one authoritative refresh across successful, conflicting and uncertain decisions. Failed reads keep controls disabled and focus Retry refresh. Both browser widths passed.
 
 The [domain validator](../src/backend/Domain/MaintenanceRequest.cs) measured raw length. Measuring trimmed text and replacing raw textarea limits with submit-time checks resolved two failing boundary cases. The [regression run](testing.md#v040-independent-review-corrections) passed all 68 tests.
+
+## Batch 1 design dispositions
+
+The [checklist](enhancement_checklist.md) assigns all nine findings. Preserve the recorded v0.4.0 baseline. Before changing executable modules, reproduce each applicable defect and capture before/after evidence. No executable refactoring occurred in Batch 1.
+
+## Reopened Batch 1 design correction
+
+Student inspection found that annotation panels had replaced model elements. The corrected design places fields and operations in compartments and models the review cycle and reassignment through connected workflow elements. See [diagram coverage](traceability_matrix.md#corrected-model-coverage). No executable refactoring occurred.
+
+## Batch 2 reliability corrections
+
+| Module | Reproduction and cause | Change and result |
+|---|---|---|
+| Required labels | Four HTTP cases returned 204 for invisible-only names. The control-character regex allowed format characters, isolated marks and fillers. | Extracted the request visibility check into [VisibleText](../src/backend/Domain/VisibleText.cs). All four now return 400 for account, equipment and facility writes. Multilingual round trips passed. |
+| LoginAttempts | Filling the cache allowed an already blocked email to log another attempt. Cache compaction could evict live counters. | Replaced the cache with a locked dictionary and ordered expiry queue. The blocked account stayed blocked through second 59 and recovered at second 60. |
+| Administration and request lists | The user service loaded whole users. Filtering and sorting a constructed request record caused HTTP 500. An argument named `page` also hid sibling query parameters on page 2. | Projected selected fields after filtering and sorting. Renamed the controller argument to `query` and allowed absent filters. SQL capture showed one bounded list query with no password hash. The page-2 test passed. |
+| User and request forms | Conditional rendering discarded the user draft. The history fetch depended on equipment. The first picker retry passed a React event as a page number and blanked the screen. | Kept the user form mounted, loaded equipment on form entry and invoked retry without an event argument. Both viewport checks passed. |
+| Submission recovery | Independent review identified a delayed response that could clear a newer retry key. Storage reads could throw on blocked access or malformed JSON. | Guarded cleanup by attempt ID and form lifetime. Blocked unsafe writes on storage failure. The delayed-response test returned one row for the newer attempt and history remained accessible. |
+
+The [test record](testing.md#batch-2-reliability-and-security) includes migration and regression evidence.

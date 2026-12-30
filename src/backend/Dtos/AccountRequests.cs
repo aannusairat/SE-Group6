@@ -9,7 +9,7 @@ namespace Mms.Api.Dtos;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class LoginRequest
 {
-    [Required, AccountEmail, MaxLength(254)]
+    [Required, AccountEmail]
     public required string Email { get; init; }
 
     [Required, MaxLength(128)]
@@ -17,12 +17,12 @@ public sealed class LoginRequest
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed class AccountRequest
+public class AccountRequest
 {
-    [Required, MaxLength(100), RegularExpression(@"[^\p{Cc}]+")]
+    [Required, VisibleLabel(100)]
     public required string FullName { get; init; }
 
-    [Required, AccountEmail, MaxLength(254)]
+    [Required, AccountEmail]
     public required string Email { get; init; }
 
     [Required, AllowedValues("Administrator", "Supervisor", "Technician")]
@@ -34,6 +34,20 @@ public sealed class AccountRequest
     public AccountChanges Changes() => new(FullName, Email, Enum.Parse<UserRole>(Role), Password);
 }
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class UpdateAccountRequest : AccountRequest
+{
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int ExpectedVersion { get; init; }
+}
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed class DeactivateRequest
+{
+    [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
+    public required int ExpectedVersion { get; init; }
+}
+
 public sealed class AccountEmailAttribute : ValidationAttribute
 {
     // Match the browser's email input syntax, including its DNS label length limit.
@@ -42,11 +56,11 @@ public sealed class AccountEmailAttribute : ValidationAttribute
         RegexOptions.NonBacktracking);
 
     public override bool IsValid(object? value) =>
-        value is string email && email.Length <= 254 && Email.IsMatch(email.Trim());
+        value is string email && email.Trim().Length <= 254 && Email.IsMatch(email.Trim());
 }
 
-public sealed record UserResponse(int UserId, string FullName, string Email, string Role, bool IsActive)
+public sealed record UserResponse(int UserId, string FullName, string Email, string Role, bool IsActive, int Version)
 {
-    public static UserResponse From(User user) =>
-        new(user.UserId, user.FullName, user.Email, user.Role.ToString(), user.IsActive);
+    public static UserResponse From(ActiveUser user) =>
+        new(user.UserId, user.FullName, user.Email, user.Role.ToString(), true, user.Version);
 }

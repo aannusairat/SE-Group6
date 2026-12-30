@@ -313,4 +313,52 @@ The [student-requested refinement](../prompts/v0.4.0-maintenance-requests-ui-ref
 - Each width recorded seven decision POSTs, including the competing write and its conflicting attempt. Repeated Enter, cancellation, invalid input and refresh retries added zero writes.
 - Technicians had no decision controls. Administrators had no Requests link and received 403 on direct API access. Screenshots and page width checks showed no horizontal overflow.
 
-Browser verification covered Chrome. The previous NFR-04 list measurements remain applicable. Search, filtering and comprehensive redesign remain deferred to v1.0.0.
+Browser verification covered Chrome. The previous NFR-04 list measurements remain applicable. The original plan deferred redesign to v1.0.0. Batch 1 moves search, filters and redesign before v0.5.0.
+
+## Batch 1 planned verification
+
+PR #5 merged at `0bb1382`. The earlier 68 automated passes, seven student-reported manual passes and NFR-04 measurements remain release evidence. The [checklist](enhancement_checklist.md) defines future acceptance tests. Use isolated synthetic SQLite databases for fresh installs, upgrades, duplicate commands and concurrent writes. Verify event counts and rollback after injected failures. Exercise all roles, keyboard navigation, long multilingual labels, focus recovery and 360/1280 px layouts. Repeat NFR-04 after list changes. Batch 1 covers documentation checks only.
+
+## Final closure acceptance scenarios
+
+These are planned tests. D07 races reassignment against completion, deactivation, role changes and another supervisor. Assert one valid outcome, no stranded order, preserved work and exactly one event per committed handoff. Test cancellation, empty reasons, inactive targets and both terminal states. Verify immediate denial for the former assignee.
+
+D08 tests both sources with no shutdown, equal endpoints, a positive interval, missing endpoints and reversed timestamps. Use an order duration different from downtime. Check separate report totals. D09 checks all three default routes before and after the future screens become available, including direct unauthorized navigation.
+
+D10 tests each maximum and maximum plus one after trimming, multilingual names, invisible-only values, equivalent employee IDs, multiple NULLs and competing inserts. Verify existing data survives the name limit expansion and compare browser, API and SQLite constraints.
+
+## Batch 2 reliability and security
+
+Windows, .NET 10, EF Core 10.0.16, SQLite, Node 24.19.0 and local Chrome. The baseline at `0bb1382` passed 68 tests and both builds. Five new reproductions failed before correction. Four invisible labels returned 204 and cache pressure reopened a blocked account. The focused validation and authentication run passed 50 tests after correction.
+
+| Command | Final result |
+|---|---|
+| `dotnet build MMS.slnx --no-restore` | Passed, zero warnings and errors |
+| `dotnet test MMS.slnx --no-build` | 83 passed, zero failed or skipped. VSTest reported a temporary-directory fallback. |
+| `npm.cmd --prefix src/frontend run build` | TypeScript and Vite passed |
+| `dotnet ef migrations has-pending-model-changes --project src/backend --no-build` | No pending changes |
+| `git diff --check HEAD` | Passed. Git reported Windows line-ending conversion notices. |
+
+The [reliability tests](../tests/Mms.Api.Tests/ReliabilityTests.cs) cover Unicode, padded limits, account expiry, stale versions, competing edits, query validation, deterministic ties and executed SQL. The [request tests](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) cover ownership, role checks, CSRF, stale cycles, competing decisions, equivalent retries, different content, cross-user keys and concurrent duplicates. Direct duplicate insertion failed with SQLite extended error 2067. The existing account and equipment suites passed. A missing JSON body produced 415, so the missing-version test now sends an empty JSON object and checks 400.
+
+The generated migration initially requested SQLite table rebuilds. EF warned about nontransactional foreign-key toggling and Windows denied event logging. The revised migration uses inline checks on added columns. A fresh isolated database applied all five migrations and bootstrapped an administrator. The upgrade fixture migrated a populated v0.4.0 database twice and verified the original facility, users, equipment, pending request, owner and equipment IDs. Legacy submission ID remained NULL. Versions and cycle started at 1. Invalid zero values and broken foreign keys failed. The active development database was outside the test runs.
+
+### Batch 2 browser verification
+
+The Browser plugin and cached Playwright package were unavailable. Local Chrome used DevTools Protocol with isolated profiles and a temporary HTTPS Vite proxy at `https://127.0.0.1:5147/`. Windows blocked the standard certificate and key store. The temporary test host used ephemeral data protection and a loopback HTTP hop marked HTTPS behind the local TLS proxy. Production TLS configuration remains outside this browser check. Chrome required an unrestricted launch after its GPU subprocess failed in the sandbox.
+
+At 360 × 720 and 1280 × 800, checked page title, navigation, rendered content, screenshots, page width, console and overlay state. Both widths passed with no page-level overflow or unexpected application errors. Cancel retained the edited name and email. A conflicting facility edit disabled Save until a GET displayed the newer values and the administrator explicitly adopted that version. The draft survived. Equipment Details opened the edit form. A competing supervisor decision refreshed the saved approval and removed terminal controls.
+
+History loaded without equipment calls and reached page 2. A simulated equipment failure recovered through Retry. A lost response after a real commit reused the UUID and produced one matching row. Blocked and malformed storage left history accessible. A separate mobile run delayed the first response across navigation, dropped the second response and released the first. The second UUID survived and its retry returned the existing row. The first picker retry had blanked the page by passing a click event as the page number. The corrected callback passed both widths.
+
+### Batch 2 NFR-04
+
+**Passed.** The isolated workload used 50 equipment records, 200 pending requests, four supervisors and one technician in five independent browser contexts. The administrator seeded accounts and equipment and left the workload. The technician submitted all requests. Each user made 20 GETs per endpoint. After an initial overlap assertion failed, the harness synchronized start times and used each browser context’s time origin. All five calls overlapped in each of 40 batches. Timings include fetch and JSON parsing. Percentiles use nearest rank.
+
+| Endpoint | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 10.5 ms | 19.7 ms | 22.3 ms |
+| /api/requests | 100 | 100% | 8.3 ms | 14.2 ms | 42.6 ms |
+| Combined | 200 | 100% | 8.8 ms | 19.7 ms | 42.6 ms |
+
+Every response returned 200 and 50 unique records. A separate four-page traversal returned all 200 distinct request IDs. The threshold is 95% within three seconds. This measures local page latency. Other browsers, production deployment and student manual verification remain pending.

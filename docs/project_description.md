@@ -28,8 +28,8 @@ The MMS aims to address these problems by providing a centralized system that im
 The main objectives of the system are to:
 
 1. Centralize equipment information within the facility.
-2. Allow users to submit and manage maintenance requests.
-3. Enable supervisors to create and assign work orders to technicians.
+2. Allow technicians to submit and track requests and supervisors to review and reopen eligible decisions.
+3. Enable supervisors to create, assign and reassign work orders to technicians.
 4. Track the progress and completion of maintenance activities.
 5. Support preventive maintenance scheduling.
 6. Manage spare parts and maintenance costs.
@@ -43,7 +43,9 @@ The main objectives of the system are to:
 
 The system will include:
 
-- User authentication and role-based access control.
+- Authentication, self-service password changes, administrator reactivation and role-based access.
+- Facility, user and equipment profiles, automatic tags and protected activity history.
+- Industrial Precision redesign before Work Orders, with local display of UTC timestamps.
 - Equipment management within a single facility.
 - Maintenance request submission and management.
 - Work order creation, assignment, and tracking.
@@ -57,6 +59,7 @@ The system will include:
 
 The following features are outside the initial project scope:
 
+- Image uploads and profile pictures.
 - Integration with physical IoT hardware.
 - Mobile application development.
 - Automatic purchasing of spare parts.

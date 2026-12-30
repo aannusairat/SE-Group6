@@ -1,4 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { PageButtons, PageLoading, usePage } from './Pages'
+import { Conflict, useVersion } from './Conflict'
 import { useAuth } from './Auth'
 import { ApiError, errorMessage } from './api'
 import { Notice } from './Shared'
@@ -10,6 +12,7 @@ const statuses = {
 }
 
 export interface Item {
+  version: number
   equipmentId: number
   name: string
   assetTag: string
@@ -22,8 +25,9 @@ export function Status({ status }: { status: Item['status'] }) {
   return <span className={'badge text-bg-' + color}>{statuses[status]}</span>
 }
 
-function EquipmentForm({ item, close }: { item?: Item; close: (message: string) => void }) {
+function EquipmentForm({ item: initial, close }: { item?: Item; close: (message: string) => void }) {
   const { request } = useAuth()
+  const { record: item, stale, handleError, accept } = useVersion(initial)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -40,13 +44,13 @@ function EquipmentForm({ item, close }: { item?: Item; close: (message: string) 
     setBusy(true)
     setError('')
     try {
-      if (item) await request<void>('equipment/' + item.equipmentId, 'PUT', changes)
+      if (item) await request<void>('equipment/' + item.equipmentId, 'PUT', { ...changes, expectedVersion: item.version })
       else await request<void>('equipment', 'POST', { ...changes, assetTag })
       close(item ? 'Equipment updated.' : 'Equipment registered.')
     } catch (error) {
       setError(!item && error instanceof ApiError && error.status === 400
         ? 'Check the equipment fields. Use a visible asset tag without hidden characters.'
-        : errorMessage(error))
+        : handleError(error))
     } finally {
       setBusy(false)
     }
@@ -55,6 +59,9 @@ function EquipmentForm({ item, close }: { item?: Item; close: (message: string) 
   return <section className="editor">
     <h1>{item ? 'Edit equipment' : 'Register equipment'}</h1>
     <Notice message={error} />
+    {stale && <Conflict<Item> path={'equipment/' + item!.equipmentId}
+      show={latest => <p>{latest.name} · {statuses[latest.status]} · {latest.description}</p>}
+      accept={latest => { accept(latest); setError('') }} />}
     <form className="border rounded-3 p-4" onSubmit={save}>
       <fieldset disabled={busy}>
         <label className="form-label" htmlFor="assetTag">Asset tag</label>
@@ -71,7 +78,7 @@ function EquipmentForm({ item, close }: { item?: Item; close: (message: string) 
           {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <div className="d-flex gap-2 flex-wrap">
-          <button className="btn btn-primary" type="submit">{busy ? 'Saving…' : 'Save equipment'}</button>
+          <button className="btn btn-primary" type="submit" disabled={stale}>{busy ? 'Saving…' : 'Save equipment'}</button>
           <button className="btn btn-outline-secondary" type="button" onClick={() => close('')}>Cancel</button>
         </div>
       </fieldset>
@@ -82,28 +89,32 @@ function EquipmentForm({ item, close }: { item?: Item; close: (message: string) 
 export function Equipment() {
   const { user, request } = useAuth()
   const admin = user?.role === 'Administrator'
-  const [items, setItems] = useState<Item[]>()
+  const page = usePage<Omit<Item, 'description'>>('equipment')
+  const items = page.items
+  const [opening, setOpening] = useState(false)
   const [selected, setSelected] = useState<Item>()
   const [editing, setEditing] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    if (items || error) return
-    const controller = new AbortController()
-    request<Item[]>('equipment', 'GET', undefined, controller.signal)
-      .then(setItems)
-      .catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)) })
-    return () => controller.abort()
-  }, [items, request, error])
+  async function open(id: number) {
+    setOpening(true)
+    setError('')
+    setMessage('')
+    try {
+      setSelected(await request<Item>('equipment/' + id))
+    } catch (error) {
+      setError(errorMessage(error))
+    } finally {
+      setOpening(false)
+    }
+  }
 
   function close(message: string) {
     setEditing(false)
     setMessage(message)
-    if (message) {
-      setItems(undefined)
-      setSelected(undefined)
-    }
+    page.load()
+    setSelected(undefined)
   }
 
   if (editing) return <EquipmentForm item={selected} close={close} />
@@ -126,12 +137,11 @@ export function Equipment() {
   return <>
     <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
       <h1 className="mb-0">Equipment</h1>
-      {admin && <button className="btn btn-primary" disabled={!items} onClick={() => setEditing(true)}>Register equipment</button>}
+      {admin && <button className="btn btn-primary" disabled={!items || opening} onClick={() => setEditing(true)}>Register equipment</button>}
     </div>
     <Notice message={message} success />
     <Notice message={error} />
-    {error ? <button className="btn btn-primary" onClick={() => setError('')}>Retry</button>
-      : !items ? <p role="status">Loading equipment…</p>
+    {!items ? <PageLoading error={page.error} retry={page.load} label="equipment" />
       : !items.length ? <p>No equipment registered.</p>
       : <div className="border rounded-3 overflow-hidden">
         <table className="table align-middle mb-0">
@@ -140,9 +150,10 @@ export function Equipment() {
             <td><strong>{item.name}</strong><small className="d-block text-secondary">{item.assetTag}</small></td>
             <td><Status status={item.status} /></td>
             <td className="text-end"><button className="btn btn-outline-secondary btn-sm" aria-label={`Details for ${item.assetTag}`}
-              onClick={() => { setSelected(item); setMessage('') }}>Details</button></td>
+              disabled={opening} onClick={() => open(item.equipmentId)}>Details</button></td>
           </tr>)}</tbody>
         </table>
       </div>}
+    <PageButtons {...page} disabled={opening} />
   </>
 }
