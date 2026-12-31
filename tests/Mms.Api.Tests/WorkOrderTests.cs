@@ -172,6 +172,11 @@ public sealed class WorkOrderTests : MmsApiTest
 
         await Refused(Complete(version: 2, parts: [new { sparePartId = partId, quantity = 1, expectedVersion = 1 },
             new { sparePartId = partId, quantity = 1, expectedVersion = 1 }]), HttpStatusCode.BadRequest, "urn:mms:part-quantity");
+        foreach (var quantity in new object?[] { null, "", "2-", "2", 1.5m, 0, -2 })
+            await Refused(Complete(version: 2, parts: [new { sparePartId = partId, quantity, expectedVersion = 1 }]), HttpStatusCode.BadRequest);
+        // A client cannot set the price of a part, or send any other unknown field.
+        await Refused(Complete(version: 2, parts: [new { sparePartId = partId, quantity = 1, expectedVersion = 1, unitPrice = 0m }]),
+            HttpStatusCode.BadRequest);
         await Conflict(Complete(version: 2, parts: [new { sparePartId = partId, quantity = 6, expectedVersion = 1 }]), "urn:mms:insufficient-stock");
         Assert.Equal((5, 0, 0), await Read(async db =>
         {
@@ -211,6 +216,49 @@ public sealed class WorkOrderTests : MmsApiTest
         var priced = await Order(supervisor);
         Assert.Equal((2.125m, 4.25m, 5.25m),
             (Assert.Single(priced.UsedParts).UnitPrice, priced.PartsCost, priced.TotalCost));
+    }
+
+    [Theory]
+    [InlineData(AdminEmail, true)]
+    [InlineData("supervisor@example.invalid", true)]
+    [InlineData(StaffEmail, false)]
+    public async Task TheServiceKeepsSinglePartsAndTheirPriceFromTechnicians(string email, bool allowed)
+    {
+        await Seed();
+        using var created = await Write(admin, "spare-parts", new { name = "Belt", unitPrice = 4m, stockQuantity = 1 });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        // With work in progress the technician may list parts, but not their prices.
+        await Ok(Start());
+        await using var scope = host.Services.CreateAsyncScope();
+        var actor = await scope.ServiceProvider.GetRequiredService<AuthService>()
+            .LoginAsync(email, password, new ClaimsPrincipal(), default);
+        var service = scope.ServiceProvider.GetRequiredService<AdministrationService>();
+        var part = await service.GetSparePartAsync(actor!, 1, default);
+        Assert.Equal(allowed ? 4m : null, part?.UnitPrice);
+        Assert.Equal(allowed, part is not null);
+    }
+
+    [Fact]
+    public async Task ANullPartIsRefusedWithoutAChange()
+    {
+        await Seed();
+        using var created = await Write(admin, "spare-parts", new { name = "Seal", unitPrice = 1m, stockQuantity = 5 });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        await Ok(Start());
+        var valid = new { sparePartId = 1, quantity = 2, expectedVersion = 1 };
+        foreach (var parts in new object[][] { [null!], [valid, null!], [null!, valid] })
+            await Refused(Complete(version: 2, parts: parts), HttpStatusCode.BadRequest, "urn:mms:part-quantity");
+        Assert.Equal((5, 1, 0, 0), await Read(async db =>
+        {
+            var part = await db.SpareParts.SingleAsync();
+            return (part.StockQuantity, part.Version, await db.WorkOrderSpareParts.CountAsync(), await db.MaintenanceRecords.CountAsync());
+        }));
+        var order = await Order(technician);
+        Assert.Equal(("InProgress", 2, null), (order.Status, order.Version, order.CompletedAt));
+
+        // The same order can still be completed with valid parts.
+        await Ok(Complete(version: 2, parts: [valid]));
+        Assert.Equal(3, await Read(db => db.SpareParts.Select(p => p.StockQuantity).SingleAsync()));
     }
 
     [Fact]

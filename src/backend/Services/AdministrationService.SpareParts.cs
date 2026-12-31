@@ -13,12 +13,8 @@ public sealed partial class AdministrationService
         CancellationToken cancellationToken)
     {
         var user = await auth.AuthorizeAsync(actor, cancellationToken);
-        if (user is null)
-            return null;
-        if (user.Role == UserRole.Technician && !await db.WorkOrders.AsNoTracking().AnyAsync(o =>
-                o.AssignedTo == user.UserId && o.Status == WorkOrderStatus.InProgress, cancellationToken))
-            return null;
-        if (user.Role is not (UserRole.Administrator or UserRole.Supervisor or UserRole.Technician))
+        // The answer includes the price, so technicians only use the list (D15).
+        if (user?.Role is not (UserRole.Administrator or UserRole.Supervisor))
             return null;
         return await db.SpareParts.AsNoTracking().Where(p => p.SparePartId == id)
             .Select(p => new SparePartResponse(p.SparePartId, p.Name, p.Description, p.UnitPrice, p.StockQuantity, p.Version))

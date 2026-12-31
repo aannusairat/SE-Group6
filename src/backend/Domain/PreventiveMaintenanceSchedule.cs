@@ -23,6 +23,8 @@ public sealed class PreventiveMaintenanceSchedule
     {
         RequireSupervisor(supervisor);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(equipmentId);
+        if (!IsValidDueDate(details.NextDueDate))
+            throw new ArgumentOutOfRangeException(nameof(details), "Invalid due date.");
         var schedule = new PreventiveMaintenanceSchedule { EquipmentId = equipmentId, IsActive = true };
         schedule.SetDetails(details);
         return schedule;
@@ -32,6 +34,8 @@ public sealed class PreventiveMaintenanceSchedule
     public bool Update(ActiveUser supervisor, ScheduleDetails details, bool isActive)
     {
         RequireSupervisor(supervisor);
+        if (!AcceptsDueDate(details.NextDueDate))
+            throw new ArgumentOutOfRangeException(nameof(details), "Invalid due date.");
         var before = (Task, IntervalDays, NextDueDate, IsActive);
         SetDetails(details);
         IsActive = isActive;
@@ -55,14 +59,15 @@ public sealed class PreventiveMaintenanceSchedule
 
     public static bool IsValidDueDate(DateOnly date) => date >= EarliestDueDate && date <= LatestDueDate;
 
+    // Creating an order can move the date past the limit (BR-07). That stored date may stay, but nobody can enter one.
+    public bool AcceptsDueDate(DateOnly date) => date == NextDueDate || IsValidDueDate(date);
+
     private void SetDetails(ScheduleDetails details)
     {
         if (!MaintenanceRequest.IsValidText(details.Task))
             throw new ArgumentException("Enter a visible task.", nameof(details));
         if (!IsValidInterval(details.IntervalDays))
             throw new ArgumentOutOfRangeException(nameof(details), "Invalid interval.");
-        if (!IsValidDueDate(details.NextDueDate))
-            throw new ArgumentOutOfRangeException(nameof(details), "Invalid due date.");
         Task = details.Task.Trim();
         IntervalDays = details.IntervalDays;
         NextDueDate = details.NextDueDate;

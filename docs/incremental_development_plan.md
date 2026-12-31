@@ -62,7 +62,7 @@ The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhanc
 | v0.8.0-design | Design | Maintenance history, reports, and dashboard | Reporting and dashboard design | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
 | v0.8.0 | Working | Maintenance history, reports, and dashboard | Maintenance history, response time, downtime, reports, and dashboard functionality · [implementation and evidence](traceability_matrix.md#v080-implementation). Merged into `dev` by PR #12 at `371d273`. The test record followed in PR #13 at `0eab18e`, tagged `v0.8.0`. Student review pending | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
 | v0.9.0-design | Design | Simulated IoT monitoring and alerts | Sensor data flow, threshold, and alert design | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
-| v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests · [implementation and evidence](traceability_matrix.md#v090-implementation). In review on `feature/iot-monitoring` | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
+| v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests · [implementation and evidence](traceability_matrix.md#v090-implementation). Merged into `dev` by PR #14 at `1f37b4d`, not tagged. Student review pending | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
 | v1.0.0 | Final Release | Complete integrated MMS | Integrated application, final tests, documentation, and demonstration | All approved requirements and final design |
 
 ## 4. Detailed Increment Descriptions

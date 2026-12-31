@@ -99,6 +99,34 @@ test('a competing edit is compared and a used due date is refused', async ({ as 
   await expect(page.getByText('Every 45 days')).toBeVisible()
 })
 
+test('a schedule that passed the last allowed date can still be edited', async ({ as }) => {
+  const mms = await as('supervisor')
+  const technician = await as('technician')
+  const { page } = mms
+  const id = await mms.addSchedule('QA limit ' + unique(), '2100-12-31')
+  const technicianId = (await technician.api('auth/me')).body.userId
+  expect((await mms.api(`schedules/${id}/work-order`, 'POST',
+    { expectedVersion: 1, expectedDueDate: '2100-12-31', technicianId, priority: 'Low' })).status).toBe(200)
+
+  await mms.open(`schedules/${id}/edit`, 'Edit schedule')
+  const date = page.getByLabel('Next due date')
+  await expect(date).toHaveValue('2101-01-30')
+  await date.fill('2101-01-31')
+  await mms.button('Save changes').click()
+  await expect(page.locator('#nextDueDate-error')).toContainText('Use a date from 2000 to 2100.')
+  await expect(date).toBeFocused()
+  expect((await mms.api('schedules/' + id)).body.version).toBe(2)
+
+  await date.fill('2101-01-30')
+  await expect(page.locator('#nextDueDate-error')).toBeEmpty()
+  await page.getByLabel('Days between maintenance').fill('45')
+  await page.getByLabel('Schedule status').selectOption('Inactive')
+  await mms.button('Save changes').click()
+  await mms.confirm('Deactivate schedule')
+  await expect(page.getByText(`Schedule #${id} updated.`)).toBeVisible()
+  expect((await mms.api('schedules/' + id)).body).toMatchObject({ nextDueDate: '2101-01-30', intervalDays: 45, isActive: false })
+})
+
 test('a lost answer to preventive order creation is checked first', async ({ as }) => {
   const mms = await as('supervisor')
   const { page, dialog } = mms

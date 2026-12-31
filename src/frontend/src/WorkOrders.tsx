@@ -10,6 +10,7 @@ import { DataTable, Facts, FilterSelect, Metrics, focusHeading, PageHeader, Pagi
 import { ConfirmDialog } from './ui/Dialog'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
 import { SelectField, TextField, useForm } from './ui/Form'
+import { Icon } from './ui/Icon'
 import { AssetTag, CalendarDate, DateTime, currency, duration, Money, Priority, RecordId, StatusBadge, StatusMark, statusLabel, UserText } from './ui/Format'
 import { cost, text, trimText } from './ui/validate'
 
@@ -331,6 +332,12 @@ const shutdownTime = (label: string) => (value: string, values: Record<string, s
   return label === 'end' && values.start && new Date(value) < new Date(values.start) ? 'The end must not be before the start.' : ''
 }
 
+interface StockPart { sparePartId: number; name: string; description: string | null; stockQuantity: number; version: number }
+
+// An untouched quantity is 0. A cleared or unfinished one is not, so the technician must correct it.
+const quantityError = (value = '0', stock: number) => !/^\d+$/.test(trimText(value)) ? 'Enter a whole number, or 0 if this part was not used.'
+  : Number(trimText(value)) > stock ? 'Only ' + stock.toLocaleString('en') + ' available.' : ''
+
 function CompletionForm({ item, back, updated }: { item: Order; back: Back; updated: (item: Order) => void }) {
   const { request } = useAuth()
   const { navigate } = useRouter()
@@ -338,8 +345,11 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
   const mounted = useMounted()
   const details = 'work-orders/' + item.workOrderId
   const kept = useKeptDraft(details)
-  const [available, setAvailable] = useState<{ sparePartId: number; name: string; description: string | null; unitPrice: number | null; stockQuantity: number; version: number }[]>()
-  const [partFailure, setPartFailure] = useState('')
+  const [available, setAvailable] = useState<StockPart[]>()
+  // The last list stays on screen while a new one loads or fails. Only a current list can be used to complete the work.
+  const [inventory, setInventory] = useState<{ current: boolean; error: string }>({ current: false, error: '' })
+  const [inventoryLoads, setInventoryLoads] = useState(0)
+  const [showQuantityErrors, setShowQuantityErrors] = useState(false)
   const [quantities, setQuantities] = useState<Record<number, string>>(() => {
     try { return kept?.parts ? JSON.parse(kept.parts) as Record<number, string> : {} }
     catch { return {} }
@@ -347,21 +357,28 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
-      const parts: NonNullable<typeof available> = []
+      const parts: StockPart[] = []
       let page = 1
       while (true) {
-        const result = await request<{ items: NonNullable<typeof available>; hasNext: boolean }>(
+        const result = await request<{ items: StockPart[]; hasNext: boolean }>(
           'spare-parts?' + new URLSearchParams({ page: String(page), pageSize: '100' }), 'GET', undefined, controller.signal)
         parts.push(...result.items)
         if (!result.hasNext) break
         page++
       }
-      if (!controller.signal.aborted) setAvailable(parts)
+      if (controller.signal.aborted) return
+      setAvailable(parts)
+      setInventory({ current: true, error: '' })
     }
     load()
-      .catch(error => { if (!controller.signal.aborted) setPartFailure(errorMessage(error)) })
+      .catch(error => { if (!controller.signal.aborted) setInventory({ current: false, error: errorMessage(error) }) })
     return () => controller.abort()
-  }, [request, item.workOrderId])
+  }, [request, item.workOrderId, inventoryLoads])
+  // Reads the stock again. The entered quantities stay as they are, even when they no longer fit.
+  function reloadInventory() {
+    setInventory({ current: false, error: '' })
+    setInventoryLoads(value => value + 1)
+  }
   const form = useForm({ details: '', cost: '', shutdown: '', start: '', end: '' }, {
     details: text('the maintenance details', 2000, { required: true, multiline: true }), cost,
     shutdown: value => value ? '' : 'Choose whether the equipment was shut down.',
@@ -372,7 +389,15 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
   const { start, locked, feedback } = useOrderCommands((latest, outcome) => {
     updated(latest)
     // A late answer must not move a technician who has left. The draft stays while the work can still be completed.
-    if (!mounted.current || latest.status === 'InProgress') return
+    if (!mounted.current) return
+    if (latest.status === 'InProgress') {
+      if (outcome !== 'conflict') return
+      reloadInventory()
+      // The reason is at the top of the page, far above the button that was used.
+      focusHeading()
+      window.scrollTo(0, 0)
+      return
+    }
     if (outcome === 'conflict') toast('This work order was already completed. Check the saved details.', 'info')
     navigate(details, { saved: true, replace: true })
   })
@@ -384,18 +409,21 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (locked || !form.validate()) return
-    const parts = Object.entries(quantities).filter(([, quantity]) => quantity && Number(quantity) > 0)
-      .map(([sparePartId, quantity]) => ({ sparePartId: Number(sparePartId), quantity: Number(quantity),
-        expectedVersion: available?.find(part => part.sparePartId === Number(sparePartId))?.version ?? 0 }))
-    if (Object.values(quantities).some(quantity => quantity && (!/^\d+$/.test(quantity) || Number(quantity) < 0))) {
-      setPartFailure('Enter a whole quantity of 0 or more for each part.')
+    if (locked || !inventory.current || !form.validate()) return
+    const parts = available ?? []
+    // A part renamed while the pages load can be missing. Never leave out what was entered for it.
+    if (Object.entries(quantities).some(([id, quantity]) => trimText(quantity) !== '0' && !parts.some(part => part.sparePartId === Number(id)))) {
+      setInventory({ current: false, error: 'A part with an entered quantity is missing from this list. Nothing was sent.' })
+      document.getElementById('parts-heading')?.scrollIntoView({ block: 'center' })
       return
     }
-    setPartFailure('')
+    const wrong = parts.find(part => quantityError(quantities[part.sparePartId], part.stockQuantity))
+    setShowQuantityErrors(true)
+    if (wrong) return document.getElementById('part-' + wrong.sparePartId)?.focus()
     const work = {
       expectedVersion: item.version, maintenanceDescription: trimText(values.details), otherCost: Number(trimText(values.cost)),
-      parts,
+      parts: parts.map(part => ({ sparePartId: part.sparePartId, quantity: Number(trimText(quantities[part.sparePartId] ?? '0')),
+        expectedVersion: part.version })).filter(part => part.quantity !== 0),
       // The fields hold local time. The server stores UTC.
       ...shut ? { downtimeStart: new Date(values.start).toISOString(), downtimeEnd: new Date(values.end).toISOString() } : {},
     }
@@ -422,16 +450,23 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
         <section className="field field-wide" aria-labelledby="parts-heading">
           <h2 id="parts-heading">Spare parts used</h2>
           <p className="field-hint">Enter the quantity used for each part. Stock is deducted when you complete this work order.</p>
-          {partFailure && <p className="field-error">{partFailure}</p>}
-          {!available && !partFailure && <p className="field-hint">Loading the available inventory…</p>}
+          {inventory.error && <p className="field-error" role="alert"><span>{inventory.error} <button type="button" className="text-button"
+            onClick={reloadInventory}>Try again</button></span></p>}
+          {!inventory.current && !inventory.error && <p className="field-hint">Loading the available inventory…</p>}
           {available?.length === 0 && <p className="field-hint">No spare parts are registered yet.</p>}
-          {available?.map(part => <label className="field" key={part.sparePartId}>
-            <span>{part.name} <span className="optional">({part.stockQuantity.toLocaleString('en')} available)</span></span>
-            <input className="control" type="number" min="0" max={part.stockQuantity} step="1" inputMode="numeric"
-              aria-label={'Quantity used for ' + part.name} value={quantities[part.sparePartId] ?? '0'}
-              onChange={event => setQuantities({ ...quantities, [part.sparePartId]: event.target.value })} />
-            {part.description && <span className="field-hint">{part.description}</span>}
-          </label>)}
+          {available?.map(part => {
+            const id = 'part-' + part.sparePartId
+            const error = showQuantityErrors ? quantityError(quantities[part.sparePartId], part.stockQuantity) : ''
+            return <label className={'field' + (error ? ' field-invalid' : '')} key={part.sparePartId}>
+              <span>{part.name} <span className="optional">({part.stockQuantity.toLocaleString('en')} available)</span></span>
+              <input id={id} className="control" inputMode="numeric" autoComplete="off" dir="ltr"
+                aria-label={'Quantity used for ' + part.name} value={quantities[part.sparePartId] ?? '0'}
+                aria-invalid={!!error || undefined} aria-describedby={error ? id + '-error' : undefined}
+                onChange={event => setQuantities({ ...quantities, [part.sparePartId]: event.target.value })} />
+              {part.description && <span className="field-hint">{part.description}</span>}
+              {error && <span className="field-error" id={id + '-error'}><Icon name="alert" size={14} />{error}</span>}
+            </label>
+          })}
         </section>
         <SelectField {...form.field('shutdown')} label="Was the equipment shut down?" options={[['', 'Choose an answer'], ['no', 'No'], ['yes', 'Yes']]}
           hint="Downtime counts only the time the equipment was actually stopped." />
@@ -442,7 +477,7 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
         </>}
       </div>
       <div className="form-actions">
-        <Button type="submit" kind="primary" disabled={locked || !available}>Complete work</Button>
+        <Button type="submit" kind="primary" disabled={locked || !inventory.current}>Complete work</Button>
         <Button onClick={() => navigate(back.href)}>Cancel</Button>
       </div>
     </form>

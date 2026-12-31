@@ -59,8 +59,8 @@ The script builds MMS, fills a new isolated database with synthetic records, ins
 | [equipment](browser/specs/equipment.spec.ts), [facility](browser/specs/facility.spec.ts), [users](browser/specs/users.spec.ts) | Forms, lists, unchanged saves, conflicts and the unsaved changes guard |
 | [requests](browser/specs/requests.spec.ts), [activity](browser/specs/activity.spec.ts) | Submission, lost responses, decisions, reopening, log filters and details |
 | [work-orders](browser/specs/work-orders.spec.ts) | Creation, work, completion, review, reassignment, lost responses and conflicts |
-| [spare-parts](browser/specs/spare-parts.spec.ts) | Inventory access, technician stock use, role privacy and historical costs |
-| [schedules](browser/specs/schedules.spec.ts) | Schedules, preventive orders, deactivation, conflicts and lost responses |
+| [spare-parts](browser/specs/spare-parts.spec.ts) | Inventory access, technician stock use, refused and unfinished quantities, changed stock, competing edits, role privacy and historical costs |
+| [schedules](browser/specs/schedules.spec.ts) | Schedules, preventive orders, deactivation, the due date limit, conflicts and lost responses |
 | [reporting](browser/specs/reporting.spec.ts) | Equipment history by role, dashboard links, reports and retry |
 | [monitoring](browser/specs/monitoring.spec.ts) | Readings, alerts, equipment sensors, role limits and the running simulation |
 | [search](browser/specs/search.spec.ts) | Search in any letter case on every list |

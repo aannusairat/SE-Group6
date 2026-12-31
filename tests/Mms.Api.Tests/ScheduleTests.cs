@@ -296,6 +296,37 @@ public sealed class ScheduleTests : MmsApiTest
     }
 
     [Fact]
+    public async Task ADueDatePastTheLimitCanStayButNotBeEntered()
+    {
+        await Seed(withSchedule: false);
+        var last = new DateOnly(2100, 12, 31);
+        await Id(Add(due: last), "scheduleId");
+        await Id(Create(due: last));
+        // BR-07 moved the date past the limit.
+        var stored = last.AddDays(30);
+        Assert.Equal((stored, 2), ((await Schedule()).NextDueDate, (await Schedule()).Version));
+
+        await Refused(Edit(2, due: stored.AddDays(1)), HttpStatusCode.BadRequest);
+        await Refused(Edit(2, due: stored.AddDays(-1)), HttpStatusCode.BadRequest);
+        await Refused(Edit(2, due: default(DateOnly)), HttpStatusCode.BadRequest);
+        // The unchanged date does not switch off the other rules.
+        await Refused(Edit(2, task: " ", due: stored), HttpStatusCode.BadRequest);
+        // An old version is reported first, because only the current record knows the stored date.
+        await Refused(Edit(1, due: stored.AddDays(1)), HttpStatusCode.Conflict, Stale);
+        await Refused(Edit(2, due: last), HttpStatusCode.Conflict, Exists);
+        await Ok(Edit(2, due: stored));
+        Assert.Equal(2, (await Schedule()).Version);
+
+        await Ok(Edit(2, "Grease and inspect", 14, stored));
+        await Ok(Edit(3, "Grease and inspect", 14, stored, isActive: false));
+        await Ok(Edit(4, "Grease and inspect", 14, stored));
+        // Once a date within the limit is saved, the old one counts as new.
+        await Ok(Edit(5, due: last.AddDays(-1)));
+        await Refused(Edit(6, due: stored), HttpStatusCode.BadRequest);
+        Assert.Equal((last.AddDays(-1), 6, true), ((await Schedule()).NextDueDate, (await Schedule()).Version, (await Schedule()).IsActive));
+    }
+
+    [Fact]
     public async Task OnlySupervisorsReachSchedules()
     {
         await Seed();
@@ -398,6 +429,14 @@ public sealed class ScheduleTests : MmsApiTest
         Assert.Throws<InvalidOperationException>(schedule.AdvanceDueDate);
         Assert.Throws<InvalidOperationException>(() =>
             WorkOrder.CreatePreventive(User(UserRole.Supervisor), schedule, assignee, Priority.Low, DateTime.UtcNow));
+        foreach (var date in new[] { default, new DateOnly(1999, 12, 31), new DateOnly(2101, 1, 1) })
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                PreventiveMaintenanceSchedule.Create(User(UserRole.Supervisor), 1, details with { NextDueDate = date }));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                schedule.Update(User(UserRole.Supervisor), details with { NextDueDate = date }, true));
+        }
+        Assert.Equal((new DateOnly(2027, 2, 4), false), (schedule.NextDueDate, schedule.IsActive));
         Assert.True(PreventiveMaintenanceSchedule.IsValidInterval(3650));
         Assert.False(PreventiveMaintenanceSchedule.IsValidInterval(0));
     }

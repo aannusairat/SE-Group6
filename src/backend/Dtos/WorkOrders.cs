@@ -61,6 +61,7 @@ public sealed class CompleteRequest : WorkOrderCommand
     public List<UsedPartInput>? Parts { get; init; }
 }
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class UsedPartInput
 {
     [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]

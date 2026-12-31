@@ -213,3 +213,25 @@ The student approved D20 on 31 December 2026. Evidence is in [testing](testing.m
 |---|---|---|
 | [WorkOrder](../src/backend/Domain/WorkOrder.cs), [WorkOrderService](../src/backend/Services/WorkOrderService.cs) | Editing a schedule changed the task shown on its completed orders, against the intent of D18. | The order saves the task when it is created. Older orders keep it only when it is proved. |
 | [Schedules](../src/frontend/src/Schedules.tsx) | Medium, found by the independent review. The edit form said that existing orders show the new text, which was no longer true. | It says that they keep their saved task. |
+
+### Final quality review after v0.9.0
+
+A read-only review of the complete system at `1f37b4d` found one High, one Medium and two Low defects in the code. The student approved the corrections on 31 December 2026. Every defect was reproduced first. Evidence is in [testing](testing.md#final-quality-review).
+
+| ID | Module | Problem | Change |
+|---|---|---|---|
+| H1 · High | [Completion form](../src/frontend/src/WorkOrders.tsx), [Commands](../src/frontend/src/Commands.tsx), [api](../src/frontend/src/api.ts) | When the stock was too low or a part had changed, the form said that the work order had changed. It kept the old stock, so every further attempt failed too. A failed inventory load had no retry. | The form gives the real reason and brings it into view. It reads the stock again and keeps every entry. A quantity above the stock is marked and not sent. Nothing is sent again without a new confirmation. A failed load has Try again. The server rules did not change. |
+| M1 · Medium | [Spare part form](../src/frontend/src/SpareParts.tsx) | After a competing edit, the draft was lost. An unchanged save reported an update. A slow save moved a user who had left, and the next form lost its unsaved changes without a question. | It uses the shared `Conflict`, `saveRecord` and `useMounted`, like the other edit forms. |
+| L1 · Low | [UsedPartInput](../src/backend/Dtos/WorkOrders.cs) | The API ignored unknown fields inside a used part. Every other request refuses them. | The same attribute as the other requests. |
+| L2 · Low | [AdministrationService](../src/backend/Services/AdministrationService.SpareParts.cs) | The method that reads one part would have given a technician the price. The controller already refused technicians, so no price was exposed. | The service allows only administrators and supervisors. The unreachable branch for technicians is removed. |
+| Quantity | Completion form | A number field reports an unfinished entry such as `2-` as empty. The work was completed without that part and without a message. | A text field with a numeric keypad, like the other whole numbers. It keeps what was typed. Everything except a whole number is refused, also an empty field. |
+| Date limit | [Schedule](../src/backend/Domain/PreventiveMaintenanceSchedule.cs), [service](../src/backend/Services/MaintenanceService.Schedules.cs), [request](../src/backend/Dtos/Schedules.cs), [form](../src/frontend/src/Schedules.tsx) | An order can move the due date past 2100 (BR-07). After that, every edit and the deactivation were refused. | The stored date is accepted while it is unchanged. The service checks this for updates, because the request alone cannot know the stored date. Every new date keeps the limit. |
+
+One rule in M1 differs from the other forms. If the administrator did not edit the quantity, Keep my draft takes the saved quantity. Otherwise a change to the description could undo the stock deduction of completed work. The student approved this rule.
+
+An independent AI review of all these changes found no Critical, High or Medium defect. It found six Low issues in them, all corrected, and one older one:
+
+- A part with an entered quantity could be missing from the list, if someone renames it while more than 100 parts load. An unfinished entry was then left out, and a valid one was refused without a clear reason. The form now stops, says so and offers Try again.
+- The check and the conversion of a quantity removed different white space. Both now use the same function.
+- Three tests were too weak: Keep my draft with an edited quantity, a part quantity after an expired session, and the order of the version and date checks.
+- The older issue: a completion request with `"parts": [null]` returned 500. Nothing was saved, and the interface never sends it. The student approved the fix afterwards. [WorkOrderService](../src/backend/Services/WorkOrderService.cs) now refuses an empty entry with 400, like every other invalid part.
