@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
+import { Conflict, isStale, saveRecord, type Difference } from './Conflict'
 import { ListBody, ListPanel, RecordPage, usePage, useRecord } from './Pages'
-import { useListState, useRouter, useUnsaved } from './router'
+import { useListState, useMounted, useRouter, useUnsaved } from './router'
 import { Button, LinkButton } from './ui/Button'
 import { DataTable, Facts, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
@@ -50,14 +51,19 @@ function SparePartList() {
   </>
 }
 
+const draftOf = (part?: Part) => ({ name: part?.name ?? '', description: part?.description ?? '',
+  unitPrice: String(part?.unitPrice ?? '0'), stockQuantity: String(part?.stockQuantity ?? '0') })
+
 function PartForm({ item, back }: { item?: Part; back: { href: string; label: string } }) {
   const { request } = useAuth()
   const { navigate } = useRouter()
+  const mounted = useMounted()
   const toast = useToast()
+  const [saved, setSaved] = useState(item)
+  const [stale, setStale] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const form = useForm({ name: item?.name ?? '', description: item?.description ?? '', unitPrice: String(item?.unitPrice ?? '0'),
-    stockQuantity: String(item?.stockQuantity ?? '0') }, {
+  const form = useForm(draftOf(item), {
     name: text('the part name', 150, { required: true }), description: text('the description', 2000, { multiline: true }),
     unitPrice: cost, stockQuantity: value => /^\d{1,10}$/.test(trimText(value)) && Number(trimText(value)) <= 2147483647
       ? '' : 'Enter a whole quantity of 0 or more.',
@@ -68,27 +74,39 @@ function PartForm({ item, back }: { item?: Part; back: { href: string; label: st
   async function save(event: FormEvent) {
     event.preventDefault()
     setError('')
-    if (!form.validate()) return
+    if (stale || !form.validate()) return
     setBusy(true)
     const changes = { name: trimText(values.name), description: trimText(values.description) || null,
       unitPrice: Number(trimText(values.unitPrice)), stockQuantity: Number(trimText(values.stockQuantity)) }
     try {
-      if (item) await request('spare-parts/' + item.sparePartId, 'PUT', { ...changes, expectedVersion: item.version })
-      else await request('spare-parts', 'POST', changes)
-      toast(item ? item.name + ' updated.' : 'Spare part registered.')
-      navigate(item ? 'spare-parts/' + item.sparePartId : 'spare-parts', { saved: true, replace: !item })
+      if (saved) {
+        const { unchanged } = await saveRecord<Part>(request, 'spare-parts/' + saved.sparePartId, saved.version, changes)
+        toast(unchanged ? 'No changes to save. ' + changes.name + ' is unchanged.' : changes.name + ' updated.', unchanged ? 'info' : 'success')
+      } else {
+        await request('spare-parts', 'POST', changes)
+        toast('Spare part registered.')
+      }
+      if (mounted.current) navigate(saved ? 'spare-parts/' + saved.sparePartId : 'spare-parts', { saved: true, replace: !saved })
     } catch (reason) {
-      const uncertain = !item && (!(reason instanceof ApiError) || reason.status >= 500)
-      setError(uncertain ? 'The registration may have completed. Check the spare parts list before trying again.'
-        : reason instanceof ApiError && reason.status === 409
-          ? 'This part changed in another session. Return to the list and open it again.' : errorMessage(reason))
+      const uncertain = !saved && (!(reason instanceof ApiError) || reason.status >= 500)
+      if (isStale(reason)) setStale(true)
+      else setError(uncertain ? 'The registration may have completed. Check the spare parts list before trying again.' : errorMessage(reason))
       setBusy(false)
     }
   }
 
+  // Completed work also changes the stock. A quantity that was not edited here follows the saved one, so it cannot undo that.
+  const draft = (latest: Part) => values.stockQuantity === draftOf(saved).stockQuantity ? draftOf(latest).stockQuantity : values.stockQuantity
+  const compare = (latest: Part): Difference[] => ([
+    ['Part name', 'name'], ['Description', 'description'], ['Unit price (JOD)', 'unitPrice'], ['Available quantity', 'stockQuantity'],
+  ] as const).map(([label, name]) => [label, draftOf(latest)[name], trimText(name === 'stockQuantity' ? draft(latest) : values[name])])
+
   return <>
     <PageHeader back={back} title={item ? 'Edit spare part' : 'Register spare part'} />
     <Notice>{error}</Notice>
+    {stale && saved && <Conflict<Part> path={'spare-parts/' + saved.sparePartId} compare={compare}
+      keepDraft={latest => { form.set('stockQuantity', draft(latest)); setSaved(latest); form.rebase(draftOf(latest)); setStale(false) }}
+      useSaved={latest => { setSaved(latest); form.reset(draftOf(latest)); setStale(false) }} />}
     <form className="form panel" noValidate onSubmit={save}>
       <fieldset disabled={busy}>
         <div className="fields">
@@ -98,7 +116,7 @@ function PartForm({ item, back }: { item?: Part; back: { href: string; label: st
           <TextField {...form.field('stockQuantity')} label="Available quantity" inputMode="numeric" />
         </div>
         <div className="form-actions">
-          <Button type="submit" kind="primary" busy={busy}>{item ? 'Save changes' : 'Register spare part'}</Button>
+          <Button type="submit" kind="primary" busy={busy} disabled={stale}>{item ? 'Save changes' : 'Register spare part'}</Button>
           <Button onClick={() => navigate(back.href)}>Cancel</Button>
         </div>
       </fieldset>

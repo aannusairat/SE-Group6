@@ -1047,6 +1047,61 @@ The code of the reports did not change. The other calls show no consistent diffe
 - The browser test of the label changes the answer of the server. An API test covers a real order without a saved task.
 - MMS cannot detect personal information in the maintenance details.
 
+## Final quality review
+
+Run on 31 December 2026 on Windows with Chrome, on `fix/final-quality-review` at `1f37b4d` with the [corrections](refactoring_log.md#final-quality-review-after-v090) not committed. All checks ran in a copy with identical source and test files. Every database was new and isolated. The active development database was not opened.
+
+| Check | Before the corrections | After |
+|---|---|---|
+| `dotnet build MMS.slnx -warnaserror` | Passed | Passed, no warnings |
+| Full backend suite on SQLite | 251 passed | 256 passed, zero failed, run in two halves. Final run, after the fix for empty part entries |
+| New and extended API tests | **4 failed** as expected: L1, L2, the date limit and an empty part entry | Passed |
+| `dotnet ef migrations has-pending-model-changes` | Not run | No changes |
+| Frontend build and `npm run check` in `tests/browser` | Passed | Passed |
+| Nine new browser tests | **9 failed** as expected, at 1280 px | Passed at five widths |
+| Full browser suite at five widths | Not run. The last run had [602 passed](#scheduled-task-and-summary-wording) | 647 passed, zero failed, 4 skipped as before, in 4.9 minutes. An earlier full run, before the last two fixes and the independent review, had 632 passed |
+| `dotnet publish src/backend -c Release` | Not run | Passed. `sensors.json` is identical to the source |
+
+| Finding | Type | Test |
+|---|---|---|
+| H1 | System | [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts): a quantity above the stock is not sent, changed stock keeps all entries and sends nothing again, the server refuses when the form shows too much stock, a failed load can be repeated |
+| M1 | System | spare-parts.spec: a competing edit is compared, an unedited quantity follows the saved one, an unchanged save says so, a slow save does not move the user |
+| L1 | Integration | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs): a used part with an unknown field is refused |
+| L2 | Component | WorkOrderTests, `TheServiceKeepsSinglePartsAndTheirPriceFromTechnicians`: the service without the controller, for three roles |
+| Quantity | System | spare-parts.spec: unfinished and invalid entries are refused and kept as typed, an entered part that is missing from the list is not left out. [work-orders.spec](../tests/browser/specs/work-orders.spec.ts): a quantity survives an expired session |
+| Quantity | Integration | WorkOrderTests: the API refuses missing, text, decimal, zero and negative quantities. It already did so before |
+| Empty part entry | Integration | WorkOrderTests, `ANullPartIsRefusedWithoutAChange`: alone, before and after a valid part. Stock, order and records stay unchanged |
+| Date limit | Unit and integration | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs): the stored date may stay, a new one past the limit is refused, also in the domain model |
+| Date limit | System | [schedules.spec](../tests/browser/specs/schedules.spec.ts): edit and deactivate with the stored date, a new date is refused |
+
+**NFR-04 passed.** The published build, before the fix for empty part entries, through the HTTPS proxy, with 50 equipment records, 200 requests and five users in separate Chrome sessions. All 40 batches of five calls overlapped, and no other test ran at the same time. The database held almost no sensor readings, unlike the v0.9.0 runs.
+
+| GET, 50 records per page | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 12.3 ms | 15.2 ms | 17.3 ms |
+| /api/requests | 100 | 100% | 13.0 ms | 14.4 ms | 19.7 ms |
+| **NFR-04 combined** | 200 | 100% | 12.8 ms | 15.2 ms | 19.7 ms |
+
+**Independent review.** It found no Critical, High or Medium defect. Its six Low findings are [corrected](refactoring_log.md#final-quality-review-after-v090). Of 12 faults added on purpose to the backend, 10 were caught and one was harmless. The remaining one, the order of the version and date checks, is caught since the correction.
+
+**Correction during the work.** In the first version of the H1 fix the reason was above the visible part of the page, at 390 and 1280 px. A new assertion failed at both widths and passes since the form returns to the top.
+
+### Final quality review limits
+
+- One browser and one computer.
+- The independent reviewer did not run browser tests. The corrections after the review were not reviewed again.
+- The browser suite, publish and NFR-04 ran before the fix for empty part entries. They were not repeated, because that fix adds one check to the server and the interface never sends such an entry.
+
+### Final quality review student manual testing
+
+Pending.
+
+- [ ] MT-68 As a technician, open Complete work and enter more than the available quantity of a part. The part shows how many are available and nothing is saved.
+- [ ] MT-69 Open Complete work and enter a quantity. As an administrator, change the stock of that part. Complete the work. The form gives the reason, shows the new stock and keeps every entry. Complete it again.
+- [ ] MT-70 As an administrator, open the same spare part in two tabs and save the first. Save a new description in the second. Compare the values and keep the draft. The saved quantity stays.
+- [ ] MT-71 As a technician, open Complete work, type `2-` as a quantity and select Complete work. The part shows an error, the entry stays and nothing is saved.
+- [ ] MT-72 As a supervisor, add a schedule due on 31 December 2100 and create its work order. Edit the schedule without changing its date. It is saved. Enter a later date. It is refused.
+
 ## Developer setup check
 
 Run on 30 December 2026 on one Windows computer with the certificate folder set up as in the [README](../README.md#first-time-setup).

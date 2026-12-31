@@ -5,7 +5,7 @@ using Mms.Api.Dtos;
 
 namespace Mms.Api.Services;
 
-public enum ScheduleResult { Saved, Unauthorized, Missing, Stale, Inactive, OccurrenceExists, TechnicianUnavailable }
+public enum ScheduleResult { Saved, Unauthorized, Missing, Stale, Inactive, InvalidDueDate, OccurrenceExists, TechnicianUnavailable }
 
 public sealed partial class MaintenanceService
 {
@@ -111,6 +111,8 @@ public sealed partial class MaintenanceService
             return ScheduleResult.Missing;
         if (schedule.Version != expectedVersion)
             return ScheduleResult.Stale;
+        if (!schedule.AcceptsDueDate(details.NextDueDate))
+            return ScheduleResult.InvalidDueDate;
         // A due date that already has an order could never create another one.
         if (details.NextDueDate != schedule.NextDueDate
             && await HasOccurrenceAsync(id, details.NextDueDate, cancellationToken))

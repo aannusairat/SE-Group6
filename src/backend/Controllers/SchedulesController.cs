@@ -61,6 +61,7 @@ public sealed class SchedulesController(MaintenanceService maintenance) : Contro
             type: "urn:mms:stale-version"),
         ScheduleResult.Inactive => Problem(statusCode: 409, title: "Only an active schedule can create work orders.",
             type: "urn:mms:schedule-inactive"),
+        ScheduleResult.InvalidDueDate => Problem(statusCode: 400, title: "Use a due date from 2000 to 2100."),
         ScheduleResult.OccurrenceExists => Problem(statusCode: 409, title: "This due date already has a work order.",
             type: "urn:mms:occurrence-exists"),
         ScheduleResult.TechnicianUnavailable => Problem(statusCode: 409, title: "Choose an active technician.",

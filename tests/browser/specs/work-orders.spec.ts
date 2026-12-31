@@ -164,10 +164,13 @@ async function signInAgain(mms: Mms, cookies: Awaited<ReturnType<typeof expire>>
 test('a completion draft survives an expired session for the same user only', async ({ as }) => {
   const technician = await as('technician')
   const supervisor = await as('supervisor')
+  const partName = 'QA kept ' + unique()
+  expect((await (await as('admin')).api('spare-parts', 'POST', { name: partName, description: null, unitPrice: 1, stockQuantity: 9 })).status).toBe(201)
   const id = await supervisor.addOrder(technician, 'QA expired ' + unique())
   await startOrder(technician, id)
   const { page } = technician
   const details = page.getByLabel('Maintenance details')
+  const used = page.getByLabel('Quantity used for ' + partName)
   const draft = 'Draft ' + unique()
   const [start, end] = [local(90), local(30)]
   const fill = async () => {
@@ -179,6 +182,7 @@ test('a completion draft survives an expired session for the same user only', as
   }
   await technician.open(`work-orders/${id}/complete`, 'Complete work order #' + id)
   await fill()
+  await used.fill('4')
   let cookies = await expire(technician)
   await technician.button('Complete work').click()
   await technician.confirm('Complete work order')
@@ -191,6 +195,7 @@ test('a completion draft survives an expired session for the same user only', as
   await technician.heading('Complete work order #' + id)
   await expect(page.getByText(/Your entries are back/)).toBeVisible()
   await expect(details).toHaveValue(draft)
+  await expect(used).toHaveValue('4')
   await expect(page.getByLabel('Additional repair cost')).toHaveValue('7.25')
   await expect(page.getByLabel('Shutdown start')).toHaveValue(start)
   await expect(page.getByLabel('Shutdown end')).toHaveValue(end)
@@ -210,6 +215,7 @@ test('a completion draft survives an expired session for the same user only', as
   await signInAgain(technician, cookies)
   await technician.open(`work-orders/${id}/complete`, 'Complete work order #' + id)
   await expect(details).toHaveValue('')
+  await expect(used).toHaveValue('0')
   await expect(page.getByText(/Your entries are back/)).toHaveCount(0)
 
   await fill()

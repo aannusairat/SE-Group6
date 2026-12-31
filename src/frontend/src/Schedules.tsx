@@ -174,7 +174,9 @@ function ScheduleForm({ item, back }: { item?: Schedule; back: Back }) {
   const [error, setError] = useState('')
   const form = useForm(draftOf(item), {
     equipment: () => item || picked ? '' : 'Choose equipment from the list.',
-    task: text('the maintenance task', 2000, { required: true, multiline: true }), intervalDays: interval, nextDueDate: dueDate,
+    task: text('the maintenance task', 2000, { required: true, multiline: true }), intervalDays: interval,
+    // An order can move the saved date past the limit. It may stay.
+    nextDueDate: (value, values) => value === saved?.nextDueDate ? '' : dueDate(value, values),
   })
   useUnsaved(form.dirty)
 

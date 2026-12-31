@@ -251,7 +251,7 @@ The approved design did not settle these points. The student approved them on 31
 | Overdue | Due before today, using the local date of the server. Work due today is Upcoming |
 | Upcoming | Every active schedule that is not overdue, without a limit in days |
 | Next date | Due date plus interval, as BR-07 says. A schedule that is several intervals late therefore stays overdue until each due date has an order or a supervisor edits the date |
-| Limits | Interval from 1 to 3650 days. Due date from 2000 to 2100. A past due date is allowed |
+| Limits | Interval from 1 to 3650 days. Due date from 2000 to 2100. A past due date is allowed. If an order moves the date past 2100, that date may stay when the schedule is edited, as approved on 31 December 2026 |
 | Used due date | A schedule cannot return to a due date that already has an order |
 | Task text · D20 | A preventive order saves the task of its schedule when it is created and never changes it. This follows D18. An older order keeps its text only when the original is [proved](data_model.md#v090-scheduled-task-migration). Otherwise it shows the current text with the label "Current schedule task. The original was not recorded." The first default showed the current text for every order |
 | Activity log | No schedule events, because the approved event list has none |
@@ -292,7 +292,7 @@ The approved design did not settle these points. The student approved all five o
 
 ## v0.9.0 implementation
 
-The [student brief](../prompts/v0.9.0-simulated-iot-monitoring.md) defines this scope. [Traceability](traceability_matrix.md#v090-implementation) holds the mapping. On `feature/iot-monitoring`, integrated with v0.8.0, in review and not merged into `dev`.
+The [student brief](../prompts/v0.9.0-simulated-iot-monitoring.md) defines this scope. [Traceability](traceability_matrix.md#v090-implementation) holds the mapping. It is integrated with v0.8.0 and merged into `dev` by PR #14 at `1f37b4d`. It is not tagged. Student review and manual acceptance are pending.
 
 | Task | Implemented |
 |---|---|

@@ -133,7 +133,7 @@ public sealed class WorkOrderService(MmsDbContext db, AuthService auth, TimeProv
                 if (!MaintenanceRecord.IsValidDowntime(work.DowntimeStart, work.DowntimeEnd, now))
                     return WorkOrderResult.InvalidDowntime;
                 var parts = work.Parts ?? [];
-                if (parts.Any(p => p.SparePartId <= 0 || p.Quantity <= 0)
+                if (parts.Any(p => p is null || p.SparePartId <= 0 || p.Quantity <= 0)
                     || parts.Select(p => p.SparePartId).Distinct().Count() != parts.Count)
                     return WorkOrderResult.InvalidParts;
                 var partIds = parts.Select(p => p.SparePartId).ToArray();

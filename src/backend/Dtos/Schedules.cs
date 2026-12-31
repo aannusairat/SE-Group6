@@ -21,8 +21,7 @@ public abstract class ScheduleRequest
     [Range(1, PreventiveMaintenanceSchedule.MaximumInterval), JsonNumberHandling(JsonNumberHandling.Strict)]
     public required int IntervalDays { get; init; }
 
-    [DueDate]
-    public required DateOnly NextDueDate { get; init; }
+    public abstract required DateOnly NextDueDate { get; init; }
 
     public ScheduleDetails Details() => new(Task, IntervalDays, NextDueDate);
 }
@@ -32,6 +31,9 @@ public sealed class CreateScheduleRequest : ScheduleRequest
 {
     [Range(1, int.MaxValue), JsonNumberHandling(JsonNumberHandling.Strict)]
     public required int EquipmentId { get; init; }
+
+    [DueDate]
+    public override required DateOnly NextDueDate { get; init; }
 }
 
 // The equipment is not part of an update, because it is fixed after creation.
@@ -42,6 +44,9 @@ public sealed class UpdateScheduleRequest : ScheduleRequest
     public required int ExpectedVersion { get; init; }
 
     public required bool IsActive { get; init; }
+
+    // The service checks it, because only the stored date may be past the limit.
+    public override required DateOnly NextDueDate { get; init; }
 }
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

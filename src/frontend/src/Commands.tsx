@@ -32,6 +32,8 @@ interface Refresh<T> { attempt: Attempt<T>; outcome: Outcome }
 
 // The user can correct these. Every other conflict means that the record changed.
 const correctable = ['urn:mms:server-clock', 'urn:mms:technician-unavailable']
+// The spare parts changed, not the record. The dialog closes, because it holds the old stock versions.
+const stock = ['urn:mms:insufficient-stock', 'urn:mms:stale-part-version']
 
 // Runs one command at a time and always reads the saved record back before allowing another.
 export function useCommands<T extends { version: number }>({ record, changed, unsaved, resolved, missing, updated }: {
@@ -71,7 +73,7 @@ export function useCommands<T extends { version: number }>({ record, changed, un
     } catch (error) {
       if (error instanceof ApiError && error.status === 409 && !correctable.includes(error.type ?? '')) {
         outcome = 'conflict'
-        setError(changed)
+        setError(stock.includes(error.type ?? '') ? error.message : changed)
       } else if (error instanceof ApiError && error.status < 500 && error.status !== 408) {
         // Keep the dialog open for a refusal the user can correct. The typed values stay.
         if ([400, 409, 429].includes(error.status)) setAttempt({ command, draft, error: errorMessage(error) })
