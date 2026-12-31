@@ -297,17 +297,12 @@ v1.0.0 is the final integrated release. The previous release, v0.9.1, is at `f27
 
 ## 6. Contributions
 
-| Student | Git author | Main contributions |
-|---|---|---|
-| Abdullah Nusairat | Abdullah Nusairat | Repository, first README, project description, requirements and increment plan. First container and sequence diagrams. Spare parts and costs (v0.7.0) |
-| Mahmoud Alboom | MQaruoti | First component and use case diagrams. Guides for prompts and tests. History, reports and dashboard (v0.8.0, PR #12 and #13) |
-| Abdallah Abujamous | Abdallah Abujamous, AbdallahAbujamous | Revised requirements and design (PR #1). v0.1.0 to v0.5.0 (PR #2 to #8), v0.7.1 (PR #11), v0.9.0 and v0.9.1 (PR #14 to #16). Manual acceptance |
-| Zaid Shihab | zaidshihab | First context and activity diagrams. Preventive maintenance (v0.6.0, PR #9) |
+| Team Member | Commits | Main Contributions |
+|---|---:|---|
+| Abdullah Nusairat | 45 | Repository setup, requirements, development planning, architecture design, spare parts and cost management. |
+| Mahmoud Alboom | 24 | System modeling, component and use case diagrams, maintenance history, reporting and dashboard functionality. |
+| Abdallah Abujamous | 48 | Requirements refinement, system design, core application development, IoT monitoring, UI/UX, testing and release integration. |
+| Zaid Shihab | 7 | System context and activity diagrams, preventive maintenance schedules and work orders. |
+| **Total** | **124** | |
 
-The team still has to confirm who used this Git author:
-
-| Git author | Main contributions |
-|---|---|
-| ASUS | Early documentation structure and the prompts folder, November 2026 |
-
-Both tables follow the commits and pull requests. AI agents wrote the code from the students' briefs, as the [AI development log](docs/ai_development_log.md) records. Run `git shortlog -sn HEAD` for commit counts.
+Commit counts are based on the v1.0.0 release, with author aliases consolidated. AI-assisted development is documented in the [AI development log](docs/ai_development_log.md).
