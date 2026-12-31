@@ -47,24 +47,32 @@ export interface Metric {
   tone?: Tone
 }
 
-// Counts double as filters. The bar shows how the statuses share the total.
-export function Metrics({ label, items, active, onSelect, error, retry }: {
+// Counts double as filters, or as links when href is set. Without either they are plain figures.
+// The bar shows how the statuses share the total.
+export function Metrics({ label, items, active, onSelect, href, error, retry }: {
   label: string
   items: Metric[]
-  active: string
-  onSelect: (key: string) => void
+  active?: string
+  onSelect?: (key: string) => void
+  href?: (key: string) => string
   error?: string
-  retry: () => void
+  retry?: () => void
 }) {
   if (error) return <p className="metrics-error">Totals are unavailable. <button type="button" className="text-button" onClick={retry}>Try again</button></p>
   const parts = items.filter(item => item.tone && item.value)
   return <div className={'metrics metrics-' + items.length} role="group" aria-label={label}>
     <div className="metrics-cells">
-      {items.map(item => <button key={item.key || 'all'} type="button" className="metric" aria-pressed={active === item.key}
-        onClick={() => onSelect(item.key)}>
-        <span className="metric-label">{item.tone && <i className={'mark mark-' + item.tone} />}{item.label}</span>
-        <span className="metric-value">{item.value === undefined ? <i className="metric-wait" /> : formatNumber(item.value)}</span>
-      </button>)}
+      {items.map(item => {
+        const key = item.key || 'all'
+        const content = <>
+          <span className="metric-label">{item.tone && <i className={'mark mark-' + item.tone} />}{item.label}</span>
+          <span className="metric-value">{item.value === undefined ? <i className="metric-wait" /> : formatNumber(item.value)}</span>
+        </>
+        if (href) return <a key={key} className="metric" href={href(item.key)}>{content}</a>
+        if (!onSelect) return <div key={key} className="metric metric-plain">{content}</div>
+        return <button key={key} type="button" className="metric" aria-pressed={active === item.key}
+          onClick={() => onSelect(item.key)}>{content}</button>
+      })}
     </div>
     <div className="metrics-bar" aria-hidden="true">
       {parts.map(item => <i key={item.key} className={'mark-' + item.tone} style={{ flexGrow: item.value }} />)}

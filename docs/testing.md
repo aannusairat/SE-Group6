@@ -809,6 +809,53 @@ No assertion, timeout or skip was relaxed.
 
 Limits: Chrome only. The upgraded copy held no preventive schedules. A user who opens the completion address by hand while the start is still being saved can see the outdated status until the page is opened again. The server state stays correct. Student review and manual testing remain pending.
 
+## v0.8.0 maintenance history, reports and dashboard
+
+The [prompt](../prompts/v0.8.0-history-reporting.md) defines the scope. **The checks on real SQLite are still open.** The agent's environment could not download the NuGet packages, so EF Core, SQLite and xUnit did not run there.
+
+| Test type | Coverage added |
+|---|---|
+| Integration | 11 cases in [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs): history of both sources, privacy, every route by role, response times across reopening, totals for each source, refused intervals, price at use, dashboard |
+| System | 6 tests in [reporting.spec](../tests/browser/specs/reporting.spec.ts) at five widths, and the new pages in the navigation, accessibility and keyboard tests |
+
+### v0.8.0 checks before handover
+
+The agent compiled the backend and ran the API with a temporary in-memory replacement for EF Core, kept outside the repository. This checks the calculations, access rules, routes and pages. It does not check the SQL that EF Core generates, the database constraints or the migrations.
+
+| Check, 31 December 2026, Linux | Result |
+|---|---|
+| Frontend build and `npm run check` in `tests/browser` | Passed |
+| ReportingTests on the replacement | 11 passed |
+| Full browser suite on the replacement | 517 passed, 4 skipped, 16 failed. All 16 are the first cause below |
+| Equipment, reporting, navigation, accessibility and keyboard specs after the correction | 289 passed, 1 failed. See the second cause below |
+
+| Failure | Cause and correction |
+|---|---|
+| Four equipment tests at up to five widths | They expected administrators to start on Equipment. The first page is now Dashboard (UX-023). The tests open Equipment first. |
+| `technician work-orders shows every tab stop`, once | One link was not yet in view when it was checked. It passed in the full run and in five repeats. No cause was confirmed and nothing was changed. |
+| First run of ReportingTests | The tests moved the clock past the 30-minute session. The waits are shorter now. |
+
+### v0.8.0 checks still open
+
+- [ ] `dotnet build MMS.slnx`
+- [ ] `dotnet test MMS.slnx --no-build` on SQLite
+- [ ] `dotnet ef migrations has-pending-model-changes`. No change is expected
+- [ ] Full browser suite with `start.ps1 -Test`
+- [ ] NFR-04 workload, repeated as the increment plan requires
+
+### v0.8.0 student manual testing
+
+Pending.
+
+- [ ] MT-49 Sign in as an administrator and as a supervisor. Both start on Dashboard. A technician starts on My work orders and has no Dashboard or Reports in the menu.
+- [ ] MT-50 As a supervisor, select Pending under Maintenance requests. The list opens with that filter.
+- [ ] MT-51 As an administrator, open the dashboard. Requests, work orders and schedules have no links.
+- [ ] MT-52 Complete a corrective order with a shutdown of two hours and a cost. The equipment shows it under Maintenance history with the same downtime and cost.
+- [ ] MT-53 Open the same equipment as another technician. The work is listed without the technician name and cost.
+- [ ] MT-54 Complete a preventive order without a shutdown. In Reports, only the preventive row changes and its downtime does not increase.
+- [ ] MT-55 Reject a request, reopen it and approve it. In Reports, the first response count rises by one and the review cycles by two.
+- [ ] MT-56 Repeat MT-50 and MT-52 at 390 px width.
+
 ## Developer setup check
 
 Run on 30 December 2026 on one Windows computer with the certificate folder set up as in the [README](../README.md#first-time-setup).

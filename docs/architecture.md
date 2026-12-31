@@ -204,3 +204,13 @@ Schedules use the existing table, tiers and packages. [MaintenanceService](../sr
 ## 18. v0.7.0 implementation
 
 `SparePartsController` exposes the paged inventory boundary. `AdministrationService` checks D15 for each list request and owns inventory updates, while `WorkOrderService` completes the order with any submitted part quantities. `SparePart` validates inventory and stock changes; `WorkOrderSparePart` stores the usage-time price. `MmsDbContext` maps both staged tables. Completion writes part usage, stock changes, the maintenance record and the completed work order in one SQLite transaction. The browser shows administrators the inventory editor, supervisors read-only inventory and technicians only unpriced available quantities while an assigned order is InProgress.
+
+## 19. v0.8.0 implementation
+
+[ReportingService](../src/backend/Services/ReportingService.cs) has the three read operations of CD02. The [reporting API](../CONTRIBUTING.md#reporting-api) lists the routes. No table, migration or package was added.
+
+- History, downtime, costs and durations are calculated from the work orders, maintenance records, part usage and activity events when they are read.
+- A work order takes its equipment from its request or schedule, as in the work order list.
+- SQLite stores decimals as text. The service therefore reads the cost of each completed order and adds the exact values itself. The report reads all completed orders and decisions, which suits a single facility.
+- The dashboard counts equipment through AdministrationService. It counts requests, orders and schedules itself, because administrators may see these totals but not the lists behind them.
+- The separate reads are not one snapshot. A change between them can show for a moment, as in the lists.

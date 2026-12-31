@@ -81,9 +81,9 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 | FR-13 | UC08 | SparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
 | FR-14 | UC18; SD04 / AD03 | WorkOrderSparePart, SparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
 | FR-15 | UC18; SD04 / AD03 | WorkOrder, WorkOrderSparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
-| FR-16 | UC04, UC18; SD04 / AD03 (history creation) | WorkOrder, MaintenanceRecord | v0.8.0 | Pending | Pending | Mapped |
-| FR-17 | UC09, UC14, UC18; SD02, SD04 / AD01, AD03 | MaintenanceRequest, MaintenanceRecord, WorkOrder | v0.8.0 | Pending | Pending | Mapped |
-| FR-18 | UC14 | ReportingService | v0.8.0 | Pending | Pending | Mapped |
+| FR-16 | UC04, UC18; SD04 / AD03 (history creation) | WorkOrder, MaintenanceRecord | v0.8.0 | [v0.8.0](#v080-implementation) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | In review |
+| FR-17 | UC09, UC14, UC18; SD02, SD04 / AD01, AD03 | MaintenanceRequest, MaintenanceRecord, WorkOrder | v0.8.0 | [v0.8.0](#v080-implementation) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | In review |
+| FR-18 | UC14 | ReportingService | v0.8.0 | [v0.8.0](#v080-implementation). Sensor alerts follow in v0.9.0 | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | In review |
 | FR-19 | UC19; SD05 / AD04 | Sensor, SensorReading, Alert, SensorWorker | v0.9.0 | Pending | Pending | Mapped |
 | FR-20 | UC15; SD05 | MonitoringService, SensorReading, Alert | v0.9.0 | Pending | Pending | Mapped |
 
@@ -245,7 +245,7 @@ The student approved the corrections and the design baseline. Manual acceptance 
 | D13 | FR-21, BR-13, UC21 | Implemented in Batch 4 | [ActivityLogTests](../tests/Mms.Api.Tests/ActivityLogTests.cs) |
 | D14 | FR-08/11/19, BR-04/11, UC10, UC12, UC19, ERD | Schedule table in [v0.5.0](#v050-implementation). Sensor setup planned for v0.9.0 | [WorkOrderMigrationTests](../tests/Mms.Api.Tests/WorkOrderMigrationTests.cs). Repeated setup run planned |
 | M2 lookups | FR-08/14, BR-05/08/12, UC08, UC12, UC18, CD02 | Technician lookup in [v0.5.0](#v050-implementation). Parts lookup in [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) for technicians and parts |
-| L7 | FR-17, UC14, SD07 | Planned for v0.8.0 | Separate downtime and cost totals planned |
+| L7 | FR-17, UC14, SD07 | [v0.8.0](#v080-implementation) | ReportingTests: separate downtime and cost totals |
 
 ## Batch 4 implementation
 
@@ -261,7 +261,7 @@ The [test record](testing.md#batch-4-activity-log-and-reopening) covers the loca
 | NFR-05, A01 | ERD, [migration](data_model.md#batch-4-physical-migration) | [AddActivityLog](../src/backend/Data/Migrations/20261230113211_AddActivityLog.cs) | [ActivityMigrationTests](../tests/Mms.Api.Tests/ActivityMigrationTests.cs), populated upgrade |
 | FR-02/03/04, FR-21, BR-15 unchanged updates | UC05, UC06, UC07, SD06 | [User](../src/backend/Domain/User.cs), [Facility](../src/backend/Domain/Facility.cs), [Equipment](../src/backend/Domain/Equipment.cs) and AdministrationService | [UnchangedUpdateTests](../tests/Mms.Api.Tests/UnchangedUpdateTests.cs), browser checks |
 | BR-05, FR-02/08/09, A02 stranded orders | UC05, UC12, SD04, SD06 | [v0.5.0](#v050-implementation) | Reassignment and account races |
-| FR-16, BR-12, UX-020 equipment history | UC04, UC18, SD04 | Planned for v0.8.0 | Planned |
+| FR-16, BR-12, UX-020 equipment history | UC04, UC18, SD04 | [v0.8.0](#v080-implementation) | ReportingTests, reporting.spec |
 | NFR-09, A09 final report and contributions | [Plan](incremental_development_plan.md) | Baseline reconciled in Batch 1. Report and contributions planned for v1.0.0 | Clean setup check planned |
 | BR-04 linked-order limit | UC12, SD02 | [v0.5.0](#v050-implementation) | [Mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050) passed |
 | D15, D16 | FR-13/14/19, UC08, UC18, UC19 | D15 in [v0.7.0](#v070-implementation). D16 planned for v0.9.0 | Role tests in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs). Repeated-setup tests planned |
@@ -323,7 +323,7 @@ The [test record](testing.md#v060-preventive-maintenance) states which checks ar
 
 ## v0.7.0 implementation
 
-The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix on `fix/v0.7.0-regression` is not yet merged. With the fix, the automated tests pass; see [v0.7.0 testing](testing.md#v070-browser-regression). Student review is pending.
+The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix is merged by PR #11 at `8f90ace` and tagged `v0.7.1`. With the fix, the automated tests pass; see [v0.7.0 testing](testing.md#v070-browser-regression). Student review is pending.
 
 | Requirement | Design | Implementation | Evidence |
 |---|---|---|---|
@@ -331,3 +331,17 @@ The implementation is merged into `dev` at `bfd5177` and tagged. The regression 
 | FR-14, BR-08, D05, D15 | UC18, SD04, AD03, ERD | [WorkOrderService](../src/backend/Services/WorkOrderService.cs), [WorkOrderSparePart](../src/backend/Domain/WorkOrderSparePart.cs), [completion form](../src/frontend/src/WorkOrders.tsx) | WorkOrderTests: technician resource access, positive unique quantities, insufficient stock rollback, deduction and competing completions. Passed |
 | FR-15, BR-09, D04 | UC18, SD04, AD03, ERD | WorkOrderService computes usage-time parts and total cost; [migration](../src/backend/Data/Migrations/20261231000000_AddSparePartsCosts.cs) stores historical prices | WorkOrderTests: price-at-use and cost totals; `spare-parts.spec`: technician privacy and supervisor cost view. Passed |
 | NFR-01/02/05/07 | D15, BR-08, BR-09, BR-15 | SparePartsController, AdministrationService, WorkOrderService, EF concurrency mapping | WorkOrderTests on SQLite, including role checks. Passed |
+
+## v0.8.0 implementation
+
+The [test record](testing.md#v080-maintenance-history-reports-and-dashboard) states which checks are still open. Student review is pending.
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-16, UX-020 | UC04, CD02 | [ReportingService](../src/backend/Services/ReportingService.cs), [Equipment](../src/frontend/src/Equipment.tsx) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs): both sources, order, pages, open work left out. [reporting.spec](../tests/browser/specs/reporting.spec.ts): history by role, empty history |
+| FR-17, D05 | UC14, SD07 | ReportingService, [Reports](../src/frontend/src/Reports.tsx) | ReportingTests: first response after reopening, cycle durations, unanswered cycle, empty report |
+| FR-17, BR-10, D08, L7 | UC14, SD07 | ReportingService, Reports | ReportingTests: totals for each source, no shutdown, equal endpoints, refused intervals |
+| FR-17, BR-09 | UC14, SD07 | ReportingService | ReportingTests: price at use after a price change |
+| FR-18 | UC14, SD07 | ReportingService, [Dashboard](../src/frontend/src/Dashboard.tsx) | ReportingTests: totals and short lists. reporting.spec: links by role, retry |
+| BR-12, NFR-01, NFR-02 | [Security](security.md#v080-controls) | [ReportingController](../src/backend/Controllers/ReportingController.cs), ReportingService | ReportingTests: every route by role, without a session, without the controller |
+| NFR-06, D09, UX-023 | [Design system](design_system.md) | [Shell](../src/frontend/src/Shell.tsx) | navigation.spec: first page by role. Accessibility and keyboard tests |

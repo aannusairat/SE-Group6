@@ -147,3 +147,12 @@ Activation and self-service password change above are now implemented. [Batch 4]
 - **Input.** Unknown fields are refused, including the equipment on an edit. The server sets the source, the due date of the order and the next due date.
 
 **Remaining limits.** Schedule changes are not in the Activity log. The task is free text and can hold personal data.
+
+## v0.8.0 controls
+
+- **Access.** Every signed-in user reads the maintenance history. Only administrators and supervisors read the dashboard and reports, and technicians receive 403. The controller and the service both check the role and the session.
+- **Exposure.** Technicians see the type of work, completion time, maintenance details and downtime. The server sends them no work order number, technician name or cost. No reporting route returns the text of a request.
+- **Administrators.** They see request, work order and schedule numbers with their equipment on the dashboard. The lists and records behind them still return 403, so the page shows no links to them.
+- **Integrity.** All three routes only read. They add no way to change a completed order.
+
+**Remaining limits.** Maintenance details are free text that every signed-in user can now read, so technicians must not write personal data there.
