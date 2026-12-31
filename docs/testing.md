@@ -1347,7 +1347,6 @@ The independent AI review of the interface changes from v0.9.0 to v0.9.1 only re
 | Low | Just above 860 px, the title column of the technician's work order list is narrow. Calculated from the CSS, not checked in the browser |
 
 - Student code review is not recorded for v0.6.0 to v0.9.1.
-- The team has not confirmed who used the [Git author](../README.md#6-contributions) `ASUS`.
 - 77 of the 81 [numbered manual tests](#mapping-to-the-numbered-manual-tests) are open. 25 of them are partly covered.
 - Not tested: Firefox, Safari, screen readers, real touch devices and a clean computer.
 
