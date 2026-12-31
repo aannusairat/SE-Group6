@@ -268,7 +268,7 @@ The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment
 
 ## v0.8.0 implementation
 
-The [task prompt](../prompts/v0.8.0-history-reporting.md) defines this increment. [Traceability](traceability_matrix.md#v080-implementation) holds the mapping. It is merged into `dev` by PR #12 at `371d273`. Student review and manual acceptance are pending.
+The [task prompt](../prompts/v0.8.0-history-reporting.md) defines this increment. [Traceability](traceability_matrix.md#v080-implementation) holds the mapping. It is merged into `dev` by PR #12 at `371d273`. The test record followed in PR #13 at `0eab18e`, tagged `v0.8.0`. Student review and manual acceptance are pending.
 
 | Task | Implemented |
 |---|---|

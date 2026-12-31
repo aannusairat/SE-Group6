@@ -4,7 +4,7 @@
 
 1. Read [AGENTS.md](AGENTS.md), its [course rules](AGENTS.md#course-rules) and the scope in the [increment plan](docs/incremental_development_plan.md).
 2. Complete the [first-time setup](README.md#first-time-setup).
-3. Create a short-lived `feature/<scope>` branch from the latest `dev`. The current release is `v0.7.1` at `8f90ace`.
+3. Create a short-lived `feature/<scope>` branch from the latest `dev`. The current release is `v0.8.0` at `0eab18e`.
 4. Check the relevant requirements, use cases and diagrams against `v0.4.0-design` at `66baca2` and the [approved decisions](docs/enhancement_checklist.md). Get student approval for changes to the requirements, security, architecture or logical schema.
 5. Run the baseline before changing executable code. Use separate test databases and synthetic data. Keep local settings, keys, credentials, data, logs, dependencies and build output outside Git.
 

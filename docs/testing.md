@@ -811,16 +811,23 @@ Limits: Chrome only. The upgraded copy held no preventive schedules. A user who 
 
 ## v0.8.0 maintenance history, reports and dashboard
 
-The [prompt](../prompts/v0.8.0-history-reporting.md) defines the scope. The checks on real SQLite were open at handover and passed later in the [integration](#v080-and-v090-integration). The agent's environment could not download the NuGet packages, so EF Core, SQLite and xUnit did not run there.
+The [prompt](../prompts/v0.8.0-history-reporting.md) defines the scope. The student ran the build and the full test suite on SQLite at `bc0f54b`, and both passed. The agent's environment could not download the NuGet packages, so its own checks used a replacement for EF Core. The other SQLite checks ran later, on the merged code, in the [integration](#v080-and-v090-integration).
 
 | Test type | Coverage added |
 |---|---|
 | Integration | 11 cases in [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs): history of both sources, privacy, every route by role, response times across reopening, totals for each source, refused intervals, price at use, dashboard |
 | System | 6 tests in [reporting.spec](../tests/browser/specs/reporting.spec.ts) at five widths, and the new pages in the navigation, accessibility and keyboard tests |
 
+### v0.8.0 student run
+
+| Check, 31 December 2026, Windows, branch commit `bc0f54b` | Result |
+|---|---|
+| `dotnet build MMS.slnx --no-restore` | Passed |
+| `dotnet test MMS.slnx --no-build` | 199 passed, 0 failed, 0 skipped |
+
 ### v0.8.0 checks before handover
 
-The agent compiled the backend and ran the API with a temporary in-memory replacement for EF Core, kept outside the repository. This checks the calculations, access rules, routes and pages. It does not check the SQL that EF Core generates, the database constraints or the migrations.
+The agent compiled the backend and ran the API with a temporary in-memory replacement for EF Core, kept outside the repository. This checks the calculations, access rules, routes and pages. It does not check the SQL that EF Core generates, the database constraints or the migrations. The student run above covers these for the tested cases.
 
 | Check, 31 December 2026, Linux | Result |
 |---|---|
@@ -837,7 +844,7 @@ The agent compiled the backend and ran the API with a temporary in-memory replac
 
 ### v0.8.0 checks open at handover
 
-All five ran during the [integration](#v080-and-v090-integration).
+The [student run](#v080-student-run) closed the first two on the v0.8.0 code. The other three closed on the merged code in the [integration](#v080-and-v090-integration), which also repeated the first two.
 
 - [x] `dotnet build MMS.slnx`
 - [x] `dotnet test MMS.slnx` on SQLite

@@ -335,7 +335,7 @@ The implementation is merged into `dev` at `bfd5177` and tagged. The regression 
 
 ## v0.8.0 implementation
 
-The checks left open at handover passed in the [integration](testing.md#v080-and-v090-integration). Student review is pending.
+The build and SQLite tests passed in the [student run](testing.md#v080-student-run), and the other checks left open at handover passed in the [integration](testing.md#v080-and-v090-integration). Student review is pending.
 
 | Requirement | Design | Implementation | Evidence |
 |---|---|---|---|
