@@ -332,3 +332,13 @@ test('a slow spare part save does not move an administrator who has left', async
   await admin.button('Cancel').click()
   await expect(admin.dialog).toContainText('Discard unsaved changes?')
 })
+
+test('an empty inventory offers one way to register a part', async ({ as }) => {
+  for (const [role, links] of [['admin', 1], ['supervisor', 0]] as const) {
+    const mms = await as(role)
+    await mms.page.route('**/api/spare-parts?*', route => route.fulfill({ json: { items: [], totalCount: 0 } }))
+    await mms.open('spare-parts', 'Spare parts')
+    await expect(mms.page.getByRole('heading', { name: 'No spare parts registered' })).toBeVisible()
+    await expect(mms.page.getByRole('link', { name: 'Register spare part' })).toHaveCount(links)
+  }
+})

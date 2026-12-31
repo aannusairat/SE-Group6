@@ -1,9 +1,9 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
-import { useCommands, type DialogProps } from './Commands'
+import { useCommands, type DialogProps, type Outcome } from './Commands'
 import { EquipmentPicker, type EquipmentStatus } from './Equipment'
-import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
+import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord, useRowAction } from './Pages'
 import { CreateOrderDialog } from './WorkOrders'
 import { useListState, useMounted, useRouter, useUnsaved } from './router'
 import { Button, IconButton, LinkButton } from './ui/Button'
@@ -70,7 +70,7 @@ function DecisionDialog({ item, action, draft, busy, error, onCancel, onConfirm 
   </ConfirmDialog>
 }
 
-function useReview(updated: (item: MaintenanceRequest) => void) {
+function useReview(updated: (item: MaintenanceRequest, outcome: Outcome) => void) {
   const { start, ...commands } = useCommands<MaintenanceRequest>({
     record: item => 'requests/' + item.requestId,
     changed: 'The request changed. Check its latest status and decision history.',
@@ -106,13 +106,8 @@ function RequestList({ technician }: { technician: boolean }) {
   const status = statuses.find(value => value === list.get('status')) ?? ''
   const page = usePage<MaintenanceRequest>('requests', { page: list.page, pageSize: list.pageSize, search, status }, list.setPage)
   const { counts, error, reload } = useCounts<Counts>('requests/summary')
-  const results = useRef<HTMLElement>(null)
-  const { decide, order, locked, feedback } = useReview(() => {
-    page.reload()
-    reload()
-    // The decided row may leave the filtered list, so keep the focus on the list itself.
-    results.current?.focus()
-  })
+  const row = useRowAction(page.reload, reload)
+  const { decide, order, locked, feedback } = useReview((_, outcome) => row.done(outcome))
   const clear = () => list.clear('search', 'status')
 
   return <>
@@ -125,7 +120,7 @@ function RequestList({ technician }: { technician: boolean }) {
       { key: 'Approved', label: 'Approved', value: counts?.approved, tone: 'good' },
       { key: 'Rejected', label: 'Rejected', value: counts?.rejected, tone: 'danger' },
     ]} />
-    <ListPanel label="Request list" ref={results}>
+    <ListPanel label="Request list" ref={row.list}>
       <div className="toolbar">
         <SearchField label="Search requests" placeholder={technician ? 'Equipment or description' : 'Equipment, technician or description'}
           value={search} onSearch={value => list.change({ search: value })} />

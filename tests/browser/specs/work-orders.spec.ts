@@ -329,3 +329,142 @@ test('work order filters and totals follow the role', async ({ as }) => {
   expect(all.total).toBe(all.assigned + all.inProgress + all.completed + all.reviewed)
   expect(own.total).toBeLessThan(all.total)
 })
+
+test('a technician starts assigned work from the list', async ({ as }) => {
+  const technician = await as('technician')
+  const supervisor = await as('supervisor')
+  const description = 'QA quick ' + unique()
+  const id = await supervisor.addOrder(technician, description)
+  const { page, dialog, rows } = technician
+  const start = page.getByRole('button', { name: 'Start work order ' + id })
+  const query = 'work-orders?search=' + encodeURIComponent(description)
+
+  await supervisor.open(query)
+  await expect(supervisor.rows).toHaveCount(1)
+  await expect(supervisor.page.getByRole('button', { name: /^Start work/ })).toHaveCount(0)
+
+  await technician.open(query)
+  await start.click()
+  await expect(dialog).toContainText('MMS records the current time as the start of your work.')
+  await technician.confirm('Cancel')
+  await expect(start).toBeFocused()
+  expect((await technician.api('work-orders/' + id)).body.status).toBe('Assigned')
+
+  // The request never reaches the server, so the same confirmation offers another try.
+  await page.route(`**/api/work-orders/${id}/start`, route => route.abort(), { times: 1 })
+  await start.click()
+  await technician.confirm('Start work')
+  await expect(dialog.getByText(/This action was not saved. The work order is still assigned/)).toBeVisible()
+  await technician.confirm('Start work')
+  await expect(page.getByText(`Work order #${id} started.`)).toBeVisible()
+  await expect(rows).toContainText('In progress')
+  await expect(start).toHaveCount(0)
+  await expect(page.getByLabel('Work order list')).toBeFocused()
+  await expect(page).toHaveURL(new RegExp('#work-orders\\?search='))
+  expect((await technician.api('work-orders/' + id)).body.status).toBe('InProgress')
+
+  // Completing needs details, so the row only opens the form.
+  await page.getByRole('link', { name: 'Complete work order ' + id }).click()
+  await technician.heading('Complete work order #' + id)
+})
+
+test('starting from an outdated list saves nothing and shows the current state', async ({ as }) => {
+  const technician = await as('technician')
+  const supervisor = await as('supervisor')
+  const admin = await as('admin')
+  const description = 'QA outdated ' + unique()
+  const started = await supervisor.addOrder(technician, description)
+  const moved = await supervisor.addOrder(technician, description)
+  const next = await admin.addUser('QA Next ' + unique(), unique() + '@mms.example')
+  const { page, rows } = technician
+  await technician.open('work-orders?search=' + encodeURIComponent(description))
+  await expect(rows).toHaveCount(2)
+  await startOrder(technician, started)
+  expect((await supervisor.api(`work-orders/${moved}/reassign`, 'POST',
+    { expectedVersion: 1, technicianId: next.userId, reason: 'Shift change', confirmed: true })).status).toBe(204)
+
+  await page.getByRole('button', { name: 'Start work order ' + started }).click()
+  await technician.confirm('Start work')
+  await expect(page.getByText('The work order changed. Check its latest status and technician.')).toBeInViewport()
+  await expect(page.locator('h1')).toBeFocused()
+  await expect(rows).toHaveCount(1)
+  await expect(rows).toContainText('In progress')
+  expect((await technician.api('work-orders/' + started)).body.version).toBe(2)
+})
+
+test('work that left the technician disappears from the list after a refused start', async ({ as }) => {
+  const technician = await as('technician')
+  const supervisor = await as('supervisor')
+  const admin = await as('admin')
+  const description = 'QA moved ' + unique()
+  const id = await supervisor.addOrder(technician, description)
+  const next = await admin.addUser('QA Next ' + unique(), unique() + '@mms.example')
+  await technician.open('work-orders?search=' + encodeURIComponent(description))
+  await expect(technician.rows).toHaveCount(1)
+  expect((await supervisor.api(`work-orders/${id}/reassign`, 'POST',
+    { expectedVersion: 1, technicianId: next.userId, reason: 'Shift change', confirmed: true })).status).toBe(204)
+  await technician.page.getByRole('button', { name: 'Start work order ' + id }).click()
+  await technician.confirm('Start work')
+  await expect(technician.page.getByText(/no longer available to you/)).toBeInViewport()
+  await expect(technician.page.getByText('No work orders match')).toBeVisible()
+})
+
+test('the asset tags and actions of the work order list fit at every table width', async ({ as }, { project }) => {
+  test.skip(project.name !== 'desktop-1280', 'Runs once and covers every width.')
+  for (const role of ['technician', 'supervisor'] as const) {
+    const { page } = await as(role)
+    // Work in progress has the widest actions of a technician.
+    await page.goto('/#work-orders?status=InProgress')
+    const tags = page.locator('.data-table .asset-tag')
+    await expect(tags.first()).toBeVisible()
+    for (let width = 900; width <= 1920; width += 20) {
+      await page.setViewportSize({ width, height: 800 })
+      const heights = await tags.evaluateAll(items => items.map(item => item.getBoundingClientRect().height))
+      expect(Math.max(...heights), `${role} at ${width} px`).toBeLessThan(32)
+      const beyond = await page.locator('.row-actions').evaluateAll(items => items.map(item =>
+        item.getBoundingClientRect().right - item.closest('td')!.getBoundingClientRect().right))
+      expect(Math.max(...beyond), `${role} actions at ${width} px`).toBeLessThanOrEqual(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    }
+  }
+})
+
+test('completed work awaiting review looks different from reviewed work everywhere', async ({ as }) => {
+  const technician = await as('technician')
+  const supervisor = await as('supervisor')
+  const description = 'QA review ' + unique()
+  const orders = [await supervisor.addOrder(technician, description + ' A'), await supervisor.addOrder(technician, description + ' B')]
+  for (const id of orders) {
+    await startOrder(technician, id)
+    expect((await technician.api(`work-orders/${id}/complete`, 'POST',
+      { expectedVersion: 2, maintenanceDescription: 'Done', otherCost: 0, parts: [] })).status).toBe(204)
+  }
+  const [waiting, reviewed] = orders
+  expect((await supervisor.api(`work-orders/${reviewed}/review`, 'POST', { expectedVersion: 3 })).status).toBe(204)
+
+  for (const mms of [technician, supervisor]) {
+    const { page, rows } = mms
+    await mms.open('work-orders?search=' + encodeURIComponent(description))
+    await expect(rows).toHaveCount(2)
+    const row = (id: number) => rows.filter({ has: page.getByRole('link', { name: 'Work order ' + id, exact: true }) })
+    await expect(row(waiting)).toContainText(/Completed\s*Awaiting review/)
+    await expect(row(reviewed)).toContainText('Reviewed')
+    await expect(row(reviewed)).not.toContainText('Awaiting review')
+    // The filter and the total use the saved status and the same words.
+    await page.getByRole('combobox', { name: 'Status' }).selectOption('Awaiting review')
+    await expect(page).toHaveURL(/status=Completed/)
+    await expect(rows).toHaveCount(1)
+    await expect(page.locator('.metric[aria-pressed=true]')).toContainText('Awaiting review')
+
+    await mms.open('work-orders/' + waiting, 'Work order #' + waiting)
+    await expect(page.locator('.page-title')).toContainText(/Completed\s*Awaiting review/)
+    await expect(page.getByText('Waiting for supervisor review')).toBeVisible()
+    await mms.open('work-orders/' + reviewed, 'Work order #' + reviewed)
+    await expect(page.locator('.page-title')).toContainText('Reviewed')
+    await expect(page.locator('#content')).not.toContainText(/awaiting review|waiting for supervisor review/i)
+  }
+  // The board has room for a shorter label only.
+  await supervisor.open('dashboard', 'Dashboard')
+  await expect(supervisor.page.getByRole('group', { name: 'Work orders' }).getByRole('link', { name: /To review/ }))
+    .toHaveAttribute('href', '#work-orders?status=Completed')
+})

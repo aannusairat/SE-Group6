@@ -8,7 +8,7 @@ import { Button, LinkButton } from './ui/Button'
 import { Facts, PageHeader, Panel } from './ui/Data'
 import { Notice, useToast } from './ui/Feedback'
 import { TextField, useForm } from './ui/Form'
-import { UserText } from './ui/Format'
+import { EmailAddress, UserText } from './ui/Format'
 import { email, text, trimText } from './ui/validate'
 
 interface FacilityInfo {
@@ -91,14 +91,14 @@ export function Facility() {
   const { path } = useRouter()
   const source = useRecord<FacilityInfo>('facility')
   const editing = path[1] === 'edit'
-  return <RecordPage source={source} title={editing ? 'Edit facility' : 'Facility'} name="facility" back={back}>
+  return <RecordPage source={source} title={editing ? 'Edit facility' : 'Facility'} name="facility" back={editing ? back : undefined}>
     {facility => editing ? <FacilityForm facility={facility} /> : <>
       <PageHeader title="Facility" actions={<LinkButton kind="primary" icon="edit" href="#facility/edit">Edit facility</LinkButton>} />
       <Panel>
         <Facts items={[
           ['Facility name', <UserText>{facility.name}</UserText>],
           ['Location', <UserText>{facility.location}</UserText>],
-          ['Contact email', facility.contactEmail ? <bdi dir="ltr">{facility.contactEmail}</bdi> : <UserText>{null}</UserText>],
+          ['Contact email', facility.contactEmail ? <EmailAddress>{facility.contactEmail}</EmailAddress> : <UserText>{null}</UserText>],
           ['Contact phone', facility.contactPhone ? <bdi dir="ltr" className="figures">{facility.contactPhone}</bdi> : <UserText>{null}</UserText>],
           ['Description', <UserText block>{facility.description}</UserText>, 'wide'],
         ]} />

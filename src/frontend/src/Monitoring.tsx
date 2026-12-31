@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { ListBody, ListPanel, useCounts, usePage, useRecord } from './Pages'
 import { useListState } from './router'
 import { Button } from './ui/Button'
+import { Meter } from './ui/Charts'
 import { DataTable, Facts, FilterSelect, Metrics, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
 import { Dialog } from './ui/Dialog'
 import { EmptyState, LoadError, Skeleton } from './ui/Feedback'
@@ -37,6 +38,13 @@ interface Sensor {
 
 function Measure({ value, unit }: { value: number; unit: string }) {
   return <span className="figures">{formatNumber(value)}{'\u00a0'}<bdi>{unit}</bdi></span>
+}
+
+// The limit line stands at four fifths of the scale, so an exceeded threshold stays visible.
+const limit = .8
+
+function ThresholdMeter({ value, threshold, exceeded }: { value: number; threshold: number; exceeded: boolean }) {
+  return <Meter share={value / threshold * limit} limit={limit} tone={exceeded ? 'danger' : 'good'} />
 }
 
 const statusOf = (exceeded: boolean) => exceeded ? 'Exceeded' : 'WithinThreshold'
@@ -111,6 +119,7 @@ export function Monitoring() {
             </button> },
           { header: 'Equipment', cell: item => <span><AssetTag>{item.assetTag}</AssetTag><span className="row-note"><UserText>{item.equipmentName}</UserText></span></span> },
           { header: 'Reading', width: '10rem', cell: item => <span><Measure value={item.value} unit={item.unit} />
+            <ThresholdMeter value={item.value} threshold={item.thresholdValue} exceeded={!!item.alert} />
             <span className="row-note">Threshold <Measure value={item.thresholdValue} unit={item.unit} /></span></span> },
           { header: 'Recorded', width: '11rem', cell: item => <DateTime value={item.recordedAt} /> },
           { header: 'Status', width: '10rem', cell: item => <StatusBadge status={statusOf(!!item.alert)} /> },
@@ -128,15 +137,20 @@ export function EquipmentSensors({ equipmentId, assetTag }: { equipmentId: numbe
   return <Panel title="Sensors" actions={!!sensors?.length && <a href={'#monitoring?search=' + encodeURIComponent(assetTag)}>View readings</a>}>
     {error ? <LoadError message={error} retry={reload} /> : !sensors ? <Skeleton label="sensors" rows={2} />
       : !sensors.length ? <Empty>No sensors are set up for this equipment</Empty>
-        : <Facts items={sensors.map(sensor => [sensor.sensorType, <>
-          {sensor.latestValue === null ? <Empty>No reading yet</Empty> : <span className="value-status">
-            <Measure value={sensor.latestValue} unit={sensor.unit} /><StatusBadge status={statusOf(!!sensor.latestExceeded)} />
-          </span>}
-          <p className="field-hint">
+        : <dl className="facts sensors">{sensors.map(sensor => <div key={sensor.sensorId}>
+          <dt>{sensor.sensorType}</dt>
+          {sensor.latestValue === null ? <dd><Empty>No reading yet</Empty></dd> : <>
+            <dd><Measure value={sensor.latestValue} unit={sensor.unit} /></dd>
+            <dd>
+              <StatusBadge status={statusOf(!!sensor.latestExceeded)} />
+              <ThresholdMeter value={sensor.latestValue} threshold={sensor.thresholdValue} exceeded={!!sensor.latestExceeded} />
+            </dd>
+          </>}
+          <dd><p className="field-hint">
             Threshold <Measure value={sensor.thresholdValue} unit={sensor.unit} />
-            {sensor.latestRecordedAt && <>. Recorded <DateTime value={sensor.latestRecordedAt} /></>}
-            {!sensor.isActive && '. This sensor is inactive'}.
-          </p>
-        </>])} />}
+            {sensor.latestRecordedAt && <><br />Recorded <DateTime value={sensor.latestRecordedAt} /></>}
+            {!sensor.isActive && <><br />This sensor is inactive</>}
+          </p></dd>
+        </div>)}</dl>}
   </Panel>
 }

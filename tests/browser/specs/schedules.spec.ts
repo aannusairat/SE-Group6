@@ -198,3 +198,30 @@ test('schedule totals filter the list', async ({ as }) => {
   const { total, overdue, upcoming, inactive } = (await mms.api('schedules/summary')).body
   expect(total).toBe(overdue + upcoming + inactive)
 })
+
+test('a supervisor creates a work order from the schedule list', async ({ as }) => {
+  const mms = await as('supervisor')
+  const technician = await as('technician')
+  const { page, dialog, rows } = mms
+  const task = 'QA quick plan ' + unique()
+  const id = await mms.addSchedule(task, '2027-01-31')
+  await mms.open('schedules?search=' + encodeURIComponent(task))
+  const create = page.getByRole('button', { name: 'Create work order for schedule ' + id })
+  await create.click()
+  await expect(dialog).toContainText('31 Jan 2027')
+  await expect(dialog).toContainText('02 Mar 2027')
+  await mms.confirm('Create work order')
+  await expect(dialog.getByText('Choose a technician.')).toBeVisible()
+  await dialog.getByLabel('Technician').selectOption(String((await technician.api('auth/me')).body.userId))
+  await mms.confirm('Create work order')
+  await expect(page.getByText(`Work order created for schedule #${id}.`)).toBeVisible()
+  await expect(rows).toContainText('02 Mar 2027')
+  await expect(page.getByLabel('Schedule list')).toBeFocused()
+
+  // An inactive schedule creates no work order.
+  const { version } = (await mms.api('schedules/' + id)).body
+  expect((await mms.api('schedules/' + id, 'PUT', { expectedVersion: version, task, intervalDays: 30, nextDueDate: '2027-03-02', isActive: false })).status).toBe(204)
+  await page.reload()
+  await expect(rows).toContainText('Inactive')
+  await expect(create).toHaveCount(0)
+})

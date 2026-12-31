@@ -1049,7 +1049,7 @@ The code of the reports did not change. The other calls show no consistent diffe
 
 ## Final quality review
 
-Run on 31 December 2026 on Windows with Chrome, on `fix/final-quality-review` at `1f37b4d` with the [corrections](refactoring_log.md#final-quality-review-after-v090) not committed. All checks ran in a copy with identical source and test files. Every database was new and isolated. The active development database was not opened.
+Run on 31 December 2026 on Windows with Chrome, on `fix/final-quality-review` at `1f37b4d` with the [corrections](refactoring_log.md#final-quality-review-after-v090), before PR #15 merged them. All checks ran in a copy with identical source and test files. Every database was new and isolated. The active development database was not opened.
 
 | Check | Before the corrections | After |
 |---|---|---|
@@ -1101,6 +1101,204 @@ Pending.
 - [ ] MT-70 As an administrator, open the same spare part in two tabs and save the first. Save a new description in the second. Compare the values and keep the draft. The saved quantity stays.
 - [ ] MT-71 As a technician, open Complete work, type `2-` as a quantity and select Complete work. The part shows an error, the entry stays and nothing is saved.
 - [ ] MT-72 As a supervisor, add a schedule due on 31 December 2100 and create its work order. Edit the schedule without changing its date. It is saved. Enter a later date. It is refused.
+
+## Interface polish for v1.0.0
+
+Run on 31 December 2026 on Windows with Chrome, on `dev` at `f0d078c`, tagged `v0.9.0`, with the [interface polish](refactoring_log.md#interface-polish-for-v100) not committed. All checks ran in a copy with identical source and test files. Every database was new and isolated. The active development database was not opened.
+
+| Check | Result |
+|---|---|
+| `dotnet build MMS.slnx -warnaserror` | Passed, no warnings |
+| Full backend suite on SQLite | 256 passed, zero failed, run in two halves. No backend file changed |
+| Frontend build and `npm run check` in `tests/browser` | Passed |
+| Two new browser tests on the version that was reviewed | **2 failed** as expected |
+| Full browser suite at five widths, final code | 653 passed, zero failed, 8 skipped, in 5.2 minutes. Two tests cover every width themselves and run once, so each is skipped at four widths. An earlier full run, before the review corrections and the new tests, had 647 passed |
+| Visual check | Every page of the three roles at 390, 768, 1280 and 1920 px, before and after. Also dialogs, loading, empty and error states, very small and very large totals, print and forced colors |
+
+The new tests are system tests in [reporting.spec](../tests/browser/specs/reporting.spec.ts). One shows a single machine and a share of 1 in 1,000 in the charts. The other checks every label of the board at 53 widths from 360 to 1,920 px. No existing test changed.
+
+**NFR-04 passed.** The published build through the HTTPS proxy, with the same workload as the [final quality review](#final-quality-review). All 40 batches of five calls overlapped, and no other test ran at the same time.
+
+| GET, 50 records per page | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 12.5 ms | 16.8 ms | 18.5 ms |
+| /api/requests | 100 | 100% | 13.6 ms | 15.6 ms | 20.0 ms |
+| **NFR-04 combined** | 200 | 100% | 13.2 ms | 16.8 ms | 20.0 ms |
+
+**Frontend performance.** Production builds of `v0.9.0` and of the polish against the same API and data, in alternating order, with the processor slowed four times. Medians of 8 loads of the dashboard and 5 of each list.
+
+| Measure | v0.9.0 | Polish |
+|---|---:|---:|
+| CSS, compressed | 11.34 kB | 13.20 kB |
+| JavaScript, compressed | 105.57 kB | 107.27 kB |
+| Dashboard, largest paint | 528 ms | 624 ms |
+| Maintenance requests, largest paint | 568 ms | 568 ms |
+| Sensor monitoring, largest paint | 528 ms | 552 ms |
+| Layout shift on these pages, highest | 0.0007 | 0.0008 |
+| Frames later than 34 ms after loading | 0 | 0 |
+
+The dashboard needs about 80 to 100 ms longer on the slowed processor, which is about 20 to 25 ms at normal speed. Tests without single parts show that this is the drawing of the board and its opening motion. The additional `reports` request does not delay it.
+
+**Independent review.** It found no High, five Medium and six Low issues, all [corrected](refactoring_log.md#interface-polish-for-v100). It measured at least 4.79:1 for text on the board and 3.10:1 for its status marks.
+
+### Student visual corrections
+
+The student reviewed the result on 31 December 2026, approved the dashboard and the visual direction and requested [two corrections](refactoring_log.md#student-visual-corrections). These checks ran on the corrected code. Two copies used other ports, because a review instance of the student was open.
+
+| Check | Result |
+|---|---|
+| Two new browser tests before the corrections | **2 failed** as expected. The sensor test found uneven parts at all 53 widths |
+| Full browser suite at five widths, in two parallel halves | 659 passed, zero failed, 12 skipped by design: three tests cover every width themselves and run once. The second half first had [one failure](#student-visual-corrections-failure) and passed completely when repeated |
+| `dotnet build MMS.slnx -warnaserror` and full backend suite | Passed, no warnings. 256 passed, zero failed. No backend file changed |
+| Frontend build and `npm run check` in `tests/browser` | Passed. CSS 13.25 kB and JavaScript 107.30 kB, compressed |
+| Visual check | Sensors with short, long, exceeded and missing values at 360, 390, 768, 1024, 1280 and 1920 px. The empty inventory at 1280 px |
+
+Both tests are system tests. [monitoring.spec](../tests/browser/specs/monitoring.spec.ts) compares the position of status, bar, threshold and time between four simulated sensors, from 360 to 1,920 px. [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) checks that an empty inventory has one link to register a part for administrators and none for supervisors. NFR-04 and the loading times were not measured again, because no list, request or API changed.
+
+#### Student visual corrections failure
+
+`Refresh shows the time of the last successful load only` failed once at 1920 px. The page showed a time one second later than expected after a filter. It shows the older load time of the list and the totals. If the totals arrive in a later second than the list, a filter moves the time to that of the totals. With delayed totals, the same failure appears on the unchanged page of `v0.9.0`. So it is an older timing weakness of the test, not an effect of the corrections. The test is unchanged and can fail again.
+
+Before that, the second half did not start, because the test copy lacked files of Vite. The copy was repaired.
+
+### Usability corrections
+
+After the [manual acceptance](#student-manual-acceptance) the student requested [three corrections](refactoring_log.md#usability-corrections): UI-03 back navigation, UI-04 quick actions and UI-05 review status. The checks ran on 31 December 2026 in two copies with the final code and new databases.
+
+| Check | Result |
+|---|---|
+| Nine new browser tests before the corrections, at 1280 px | **9 failed** as expected |
+| Full browser suite at five widths, in two parallel halves | 712 passed, **1 failed**, 16 skipped by design: four tests cover every width themselves and run once. The sign-in steps ran in both halves |
+| Repeat of the file with the failure | 39 passed, 4 skipped by design |
+| `dotnet build MMS.slnx -warnaserror` and full backend suite | Passed, no warnings. 256 passed, zero failed. No backend file changed |
+| Frontend build and `npm run check` in `tests/browser` | Passed. CSS 13.27 kB and JavaScript 107.67 kB, compressed |
+| Visual check | Work orders, schedules and the dashboard between 360 and 1920 px, also at 1160 and 1200 px. Examples of detail and form pages |
+
+The failure is `Refresh shows the time of the last successful load only`, at 390 px. It is the [known timing weakness](#student-visual-corrections-failure): the page showed one second more than expected. The test is unchanged and can fail again.
+
+All 11 new tests are system tests. No existing test changed.
+
+| ID | Evidence |
+|---|---|
+| UI-03 | [navigation.spec](../tests/browser/specs/navigation.spec.ts): one link back on 21 detail and nested pages of the three roles, used with the keyboard. It keeps the filters and page size of a list and asks before unsaved changes are lost. Missing records and the loading facility page show no needless link |
+| UI-04 | [work-orders.spec](../tests/browser/specs/work-orders.spec.ts): start from the list with cancel, a lost request, success, an order started elsewhere and an order that was reassigned. Supervisors have no start action. Actions and asset tags fit at 52 widths. [schedules.spec](../tests/browser/specs/schedules.spec.ts): work order from the list, not for an inactive schedule |
+| UI-05 | work-orders.spec: completed and reviewed orders in the list, filter, totals and details of both roles, and on the dashboard |
+
+Two faults in the new tests and two layout faults were found and corrected before the full run. The layout faults were a squeezed Equipment column at about 1180 px and actions wider than their column. NFR-04 was not measured again, because no API or list request changed. After a quick action, the list and its totals load once more.
+
+### Interface polish limits
+
+- One browser and one computer. No screen reader, Firefox, Safari or real touch device was used.
+- The corrections after the review, including UI-01 to UI-05, were tested but not reviewed independently.
+- A link back opens the list or record above the page, not always the page visited before. Back in the browser does that.
+- The maintenance history of equipment and the recently completed work on the dashboard do not show whether a work order was reviewed. The API does not return it there.
+- Every visit of the dashboard now also reads `/api/reports`, which calculates its totals from all completed orders and decisions. This is fast for one facility, but its time grows with the history.
+- For administrators, the lists below the downtime ranking can still move once by up to 126 px while it loads. They are below the visible part at 1280 by 800 px.
+- Under the pointer, the green and red marks in a window of the board fall to 2.96:1 and 2.45:1. The label beside them names the status.
+
+### Interface polish student manual testing
+
+MT-73 to MT-77 are pending, with [partial coverage](#mapping-to-the-numbered-manual-tests) of three. MT-78 to MT-81 [passed](#acceptance-of-the-usability-corrections).
+
+- [ ] MT-73 As an administrator, open the dashboard on a desktop and on a phone. The totals match the lists. Only the equipment totals open a list.
+- [ ] MT-74 As a supervisor, point at a total on the board. Its part of the chart stands out. Select Pending. The filtered requests open.
+- [ ] MT-75 Use the main pages of each role with the keyboard only. The focus is always visible. Turn on reduced motion in the system. The charts appear without motion.
+- [ ] MT-76 Compare the bars in Reports and Sensor monitoring with their figures. The threshold line and the status agree.
+- [ ] MT-77 Look at the main pages of the three roles on a desktop, a tablet and a phone, and accept or refuse the design.
+- [x] MT-78 Open a filtered list, then a record, then its edit form. Change a field and select the link back. MMS asks first. Go back twice. The list has its filter.
+- [x] MT-79 As a technician, start an assigned work order from the list, then select Complete in its row. The form opens.
+- [x] MT-80 As a supervisor, create a work order for a schedule from the list.
+- [x] MT-81 As a supervisor, compare a completed and a reviewed work order in the list and in their details. The difference is clear.
+
+## Student manual acceptance
+
+Abdallah Abujamous completed 30 grouped manual checks on 31 December 2026 in the isolated QA environment, before UI-03, UI-04 and UI-05 were corrected. The student reported all 30 as passed. The exact build, the screen widths and screenshots were not reported.
+
+| No. | Role | Reported check, passed |
+|---:|---|---|
+| 1 | Administrator | Sign in, role and authorized pages |
+| 2 | Administrator | Users: required fields, create a technician, edit, deactivate and reactivate |
+| 3 | Administrator | Equipment: register QA Water Pump, automatic asset tag, details, edit and search |
+| 4 | Administrator | Spare parts: register QA Bearing with quantity 10 at 15 JOD, edit its description, negative quantity rejected |
+| 5 | Administrator | Facility: view, edit, save and reload |
+| 6 | Administrator | Activity log shows the performed operations |
+| 7 | Administrator | Temperature and Vibration sensors line up, also on other screen sizes (UI-01) |
+| 8 | Technician | Authorized navigation, equipment is read-only |
+| 9 | Technician | Request: required fields, submit for QA Water Pump |
+| 10 | Technician | Request details: equipment, description, date, Pending, no decision actions |
+| 11 | Supervisor | Pages of the role, administrator-only restrictions |
+| 12 | Supervisor | Approve the QA Water Pump request |
+| 13 | Supervisor | Create and assign its work order, links and Assigned status |
+| 14 | Supervisor | Reject another request, reason required, then reopen it with a reason |
+| 15 | Technician | Find the assigned work order |
+| 16 | Technician | Start it, In progress and start time |
+| 17 | Technician | Completion: required fields, quantity 11 rejected with 10 available |
+| 18 | Technician | Complete it with two QA Bearing parts, details, cost and downtime |
+| 19 | Technician | Completed details, no second completion and no improper edit |
+| 20 | Supervisor | Inspect work, parts, cost and timing, then mark as reviewed |
+| 21 | Supervisor | Schedule for QA Water Pump every 30 days |
+| 22 | Supervisor | Preventive order created and assigned, next due date moves on |
+| 23 | Supervisor | Schedule description edited, the existing order keeps its task |
+| 24 | Not reported | QA Bearing stock went from 10 to 8, price still 15 JOD |
+| 25 | Not reported | Corrective work in the maintenance history of QA Water Pump |
+| 26 | Not reported | Reports: repair cost, downtime, response time, 30 JOD for the two parts |
+| 27 | Not reported | Sensor values, units, thresholds, times and states |
+| 28 | Not reported | Alerts agree with the thresholds |
+| 29 | Not reported | Dashboard counts and charts agree with the data |
+| 30 | Not reported | Key pages, navigation and responsive presentation |
+
+### Mapping to the numbered manual tests
+
+A numbered test counts as passed only if the report covers all of its steps and results. None of MT-01 to MT-77 meets this rule yet, so their boxes stay open. An open box does not mean that a test failed.
+
+| Result | Count | Tests |
+|---|---:|---|
+| Passed in full | 0 | None |
+| Partly covered | 25 | In the table below |
+| Not covered by the report | 52 | All others from MT-01 to MT-77 |
+| Not part of this report | 4 | MT-78 to MT-81, [passed later](#acceptance-of-the-usability-corrections) |
+
+| Test | Checks | Still to confirm |
+|---|---|---|
+| MT-01 | 5 | Exactly the five listed fields appear |
+| MT-03 | 2 | Phone and specialization are saved. No employee ID or job title |
+| MT-06 | 8, 11 | Users and Facility are refused for the technician and for the supervisor |
+| MT-13 | 12 | History with decision, name, time and response time |
+| MT-14 | 14 | Reopen an approved request. Blank reopening reason refused, review cycle 2, first decision kept |
+| MT-16 | 10 | Read the history after the decisions. No actions there |
+| MT-18 | 2, 3, 5, 6 | All three changes appear with your name |
+| MT-20 | 11 | `#activity` is refused for the supervisor and for the technician |
+| MT-23 | 1, 8, 11 | Starting page of each role. Sign out from the sidebar and from the profile menu |
+| MT-33 | 13 | The request can no longer be reopened |
+| MT-34 | 16, 18, 19 | The displayed downtime equals the entered interval |
+| MT-36 | 20 | No further action after the review |
+| MT-42 | 22 | The dialog names both dates. The schedule links to the order |
+| MT-47 | 1, 8 | Preventive maintenance is missing from both menus |
+| MT-49 | 1, 8, 11 | Starting pages. No Dashboard or Reports for the technician |
+| MT-52 | 18, 25 | A shutdown of two hours. The history shows the same downtime and cost |
+| MT-57, MT-60 | 27, 28 | Open one alert, once as a supervisor and once as an administrator |
+| MT-59 | 7 | Equipment EQP-000001. View readings lists only that machine |
+| MT-61 | 8 | No Sensor monitoring in the menu and no Sensors panel |
+| MT-66 | 23 | Search and technician page keep the first task. The next order has the new one |
+| MT-68 | 17, 18, 24 | The message names the available quantity |
+| MT-73 | 29 | Desktop and phone. Only the equipment totals open a list for an administrator |
+| MT-76 | 27, 28 | Bars in Reports and Sensor monitoring agree with their figures |
+| MT-77 | 30 | Main pages of all three roles on a desktop, a tablet and a phone |
+
+Checks 4, 9, 15, 21 and 26 match no result of a numbered test. They remain valid evidence of the workflow.
+
+### Acceptance of the usability corrections
+
+Abdallah Abujamous checked UI-03, UI-04 and UI-05 on 31 December 2026 in Chrome with an isolated QA database. The window width was not reported.
+
+| Test | Correction | Result |
+|---|---|---|
+| MT-78 | UI-03 back navigation | Passed |
+| MT-79 | UI-04 start and complete from the list | Passed |
+| MT-80 | UI-04 work order from the schedule list | Passed |
+| MT-81 | UI-05 awaiting review and reviewed | Passed |
+
+The student reported no further issue and approved the final interface changes. MT-77 stays open, because the desktop, tablet and phone views were not reported.
 
 ## Developer setup check
 

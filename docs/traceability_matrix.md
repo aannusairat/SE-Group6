@@ -96,7 +96,7 @@ Status reflects full acceptance at v1.0.0. "Partial" means that the implemented 
 | NFR-01 | Authentication tests | Partial |
 | NFR-02 | Positive/negative role and resource authorization tests | Partial |
 | NFR-03 | Password hashing code and database review | Partial |
-| NFR-04 | Defined local API workload and measured latency | [PASS, v0.4.0](testing.md#nfr-04-local-workload), repeated in [v0.9.0](testing.md#v090-nfr-04) |
+| NFR-04 | Defined local API workload and measured latency | [PASS, v0.4.0](testing.md#nfr-04-local-workload), repeated in [v0.9.0](testing.md#v090-nfr-04) and after the [interface polish](testing.md#interface-polish-for-v100) |
 | NFR-05 | Transaction and concurrency integration tests | Partial |
 | NFR-06 | Responsive browser and role-navigation checks | Partial |
 | NFR-07 | Validation and feedback scenario tests | Partial |
@@ -360,3 +360,17 @@ The build and SQLite tests passed in the [student run](testing.md#v080-student-r
 | NFR-04 | List bounds | Equipment, request and monitoring lists | [Measurement](testing.md#v090-nfr-04) |
 | NFR-05 | SD05, AD04, ERD | [AddMonitoring](../src/backend/Data/Migrations/20261231110240_AddMonitoring.cs), SensorWorker | MonitoringTests: rollback, retry, repeated sample, database rules, locked database, upgrade and refused downgrade |
 | NFR-06, NFR-07 | [Design system](design_system.md) | Monitoring, [Shell](../src/frontend/src/Shell.tsx) | `monitoring.spec`, navigation, search, accessibility and keyboard tests |
+
+## Interface polish for v1.0.0
+
+Presentation only. [Testing](testing.md#interface-polish-for-v100) holds the results. The [student manual acceptance](testing.md#student-manual-acceptance) covers the core workflows, with a [mapping](testing.md#mapping-to-the-numbered-manual-tests) to the numbered tests. The student [accepted](testing.md#acceptance-of-the-usability-corrections) UI-03 to UI-05 and approved the final interface. Code review is pending.
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-18, BR-12 | UC14, [instrument board](design_system.md#instrument-board) | [Dashboard](../src/frontend/src/Dashboard.tsx), [Charts](../src/frontend/src/ui/Charts.tsx) | [reporting.spec](../tests/browser/specs/reporting.spec.ts): links by role, a single machine and a very small share, labels at 53 widths |
+| FR-17, FR-20 | UC14, UC15 | [Reports](../src/frontend/src/Reports.tsx), [Monitoring](../src/frontend/src/Monitoring.tsx) | reporting.spec. monitoring.spec: sensor readings line up at 53 widths |
+| FR-13 | UC08 | [Spare parts](../src/frontend/src/SpareParts.tsx) | [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts): an empty inventory offers one way to register a part |
+| FR-09, FR-10, BR-06 | UC13, UC17 | [Work orders](../src/frontend/src/WorkOrders.tsx), [status](../src/frontend/src/ui/Format.tsx) | [work-orders.spec](../tests/browser/specs/work-orders.spec.ts): start from the list, awaiting review and reviewed |
+| FR-08, BR-07 | UC12 | [Schedules](../src/frontend/src/Schedules.tsx) | [schedules.spec](../tests/browser/specs/schedules.spec.ts): work order from the list |
+| NFR-04 | List bounds | No change to the lists of the API | [Measurement](testing.md#interface-polish-for-v100) |
+| NFR-06, NFR-07 | [Design system](design_system.md) | [Components, tokens and styles](../src/frontend/src/ui/) | Accessibility, keyboard, states and navigation tests |

@@ -2,34 +2,16 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
 import { Button } from './ui/Button'
+import { EntryGauge } from './ui/Charts'
 import { Notice } from './ui/Feedback'
 import { PasswordField, TextField, useForm } from './ui/Form'
 import { Wordmark } from './ui/Icon'
 import { email } from './ui/validate'
 
-// A gauge face: 101 divisions over 270 degrees, with a longer line at every fifth and tenth.
-const divisions = Array.from({ length: 101 }, (_, index) => {
-  const angle = (135 + index * 2.7) * Math.PI / 180
-  const inner = index % 10 === 0 ? 404 : index % 5 === 0 ? 430 : 446
-  const point = (radius: number) => (500 + radius * Math.cos(angle)).toFixed(1) + ' ' + (500 + radius * Math.sin(angle)).toFixed(1)
-  return { major: index % 10 === 0, path: 'M' + point(inner) + 'L' + point(470) }
-})
-const lines = (major: boolean) => divisions.filter(line => line.major === major).map(line => line.path).join('')
-
-function Gauge() {
-  return <svg className="entry-gauge" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
-    <circle className="gauge-face" cx="500" cy="500" r="498" />
-    <circle className="gauge-ring" cx="500" cy="500" r="340" />
-    <path className="gauge-minor" d={lines(false)} />
-    <path className="gauge-major" d={lines(true)} />
-    <g className="gauge-needle"><path d="M500 500H54" /><circle cx="500" cy="500" r="26" /></g>
-  </svg>
-}
-
 export function Entry({ children }: { children: ReactNode }) {
   return <div className="entry">
     <header className="entry-side">
-      <Gauge />
+      <EntryGauge />
       <Wordmark />
       <div className="entry-intro">
         <p>Maintenance Management System</p>

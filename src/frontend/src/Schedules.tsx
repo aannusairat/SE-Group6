@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
-import { useCommands } from './Commands'
+import { useCommands, type Outcome } from './Commands'
 import { Conflict, isStale, saveRecord, type Difference } from './Conflict'
 import { EquipmentPicker, type EquipmentStatus } from './Equipment'
-import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
+import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord, useRowAction } from './Pages'
 import { useListState, useMounted, useRouter, useUnsaved } from './router'
-import { Button, LinkButton } from './ui/Button'
-import { DataTable, Facts, FilterSelect, focusHeading, Metrics, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
+import { Button, IconButton, LinkButton } from './ui/Button'
+import { DataTable, Facts, FilterSelect, focusHeading, Metrics, PageHeader, Pagination, Panel, SearchField, type Back } from './ui/Data'
 import { ConfirmDialog } from './ui/Dialog'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
 import { SelectField, TextField, useForm, type Option } from './ui/Form'
@@ -38,7 +38,6 @@ interface Schedule extends Row {
 }
 
 interface Counts { total: number; overdue: number; upcoming: number; inactive: number }
-interface Back { href: string; label: string }
 
 const everyDays = (days: number) => days === 1 ? 'Every day' : 'Every ' + formatNumber(days) + ' days'
 
@@ -49,23 +48,49 @@ function addDays(date: string, days: number) {
   return next.toISOString().slice(0, 10)
 }
 
+function useScheduleOrder(updated: (latest: Schedule, outcome: Outcome) => void) {
+  const { start, ...commands } = useCommands<Row, Schedule>({
+    record: schedule => 'schedules/' + schedule.scheduleId,
+    changed: 'The schedule changed. Check its latest due date and work order.',
+    unsaved: () => 'The due date is unchanged.',
+    resolved: latest => 'The schedule changed. ' + (latest.lastWorkOrderId ? 'Its latest work order is #' + latest.lastWorkOrderId + '. ' : '')
+      + 'Check it before continuing.',
+    updated,
+  })
+  return {
+    ...commands,
+    order: (item: Row) => start({
+      item, path: 'schedules/' + item.scheduleId + '/work-order', saved: 'Work order created for schedule #' + item.scheduleId + '.',
+      body: ({ technicianId, priority }) => ({ expectedVersion: item.version, expectedDueDate: item.nextDueDate,
+        technicianId: Number(technicianId), priority }),
+      dialog: props => <CreateOrderDialog {...props} assetTag={item.assetTag} equipmentName={item.equipmentName}
+        title={<>Create work order for schedule <RecordId>{item.scheduleId}</RecordId>?</>}
+        note={<>This covers the work due on <strong><CalendarDate value={item.nextDueDate} /></strong>. The next due date
+          becomes <strong><CalendarDate value={addDays(item.nextDueDate, item.intervalDays)} /></strong>.</>} />,
+    }),
+  }
+}
+
 function ScheduleList() {
   const list = useListState()
   const search = list.get('search')
   const status = statuses.find(value => value === list.get('status')) ?? ''
   const page = usePage<Row>('schedules', { page: list.page, pageSize: list.pageSize, search, status }, list.setPage)
   const { counts, error, reload } = useCounts<Counts>('schedules/summary')
+  const row = useRowAction(page.reload, reload)
+  const { order, locked, feedback } = useScheduleOrder((_, outcome) => row.done(outcome))
   const clear = () => list.clear('search', 'status')
 
   return <>
     <PageHeader title="Preventive maintenance" actions={<LinkButton kind="primary" icon="plus" href="#schedules/new">Add schedule</LinkButton>} />
+    {feedback}
     <Metrics label="Schedules by status" active={status} error={error} retry={reload} onSelect={value => list.change({ status: value })} items={[
       { key: '', label: 'All schedules', value: counts?.total },
       { key: 'Overdue', label: 'Overdue', value: counts?.overdue, tone: 'danger' },
       { key: 'Upcoming', label: 'Upcoming', value: counts?.upcoming, tone: 'good' },
       { key: 'Inactive', label: 'Inactive', value: counts?.inactive, tone: 'quiet' },
     ]} />
-    <ListPanel label="Schedule list">
+    <ListPanel label="Schedule list" ref={row.list}>
       <div className="toolbar">
         <SearchField label="Search schedules" placeholder="Equipment or task" value={search} onSearch={value => list.change({ search: value })} />
         <FilterSelect label="Status" value={status} options={[['', 'All statuses'], ...statuses.map(value => [value, statusLabel(value)] as const)]}
@@ -88,7 +113,9 @@ function ScheduleList() {
           { header: 'Next due', width: '10rem', cell: item => <span><CalendarDate value={item.nextDueDate} />
             <span className="row-note">{everyDays(item.intervalDays)}</span></span> },
           { header: 'Status', width: '8.5rem', cell: item => <StatusBadge status={item.status} /> },
-          { header: 'Actions', kind: 'actions', width: '7rem', cell: item => <span className="row-actions">
+          { header: 'Actions', kind: 'actions', width: '9.5rem', cell: item => <span className="row-actions">
+            {item.status !== 'Inactive' && <IconButton icon="wrench" label={'Create work order for schedule ' + item.scheduleId}
+              disabled={locked} onClick={() => order(item)} />}
             <LinkButton small kind="quiet" icon="eye" href={'#schedules/' + item.scheduleId} label={'Details for schedule ' + item.scheduleId}>Details</LinkButton>
           </span> },
         ]} />
@@ -100,34 +127,16 @@ function ScheduleList() {
 
 function ScheduleDetails({ item, back, updated }: { item: Schedule; back: Back; updated: (item: Schedule) => void }) {
   const mounted = useMounted()
-  const { start, locked, feedback } = useCommands<Schedule>({
-    record: schedule => 'schedules/' + schedule.scheduleId,
-    changed: 'The schedule changed. Check its latest due date and work order.',
-    unsaved: () => 'The due date is unchanged.',
-    resolved: latest => 'The schedule changed. ' + (latest.lastWorkOrderId ? 'Its latest work order is #' + latest.lastWorkOrderId + '. ' : '')
-      + 'Check it before continuing.',
-    updated: latest => {
-      updated(latest)
-      if (mounted.current) focusHeading()
-    },
-  })
-  const next = addDays(item.nextDueDate, item.intervalDays)
-
-  const order = () => start({
-    item, path: 'schedules/' + item.scheduleId + '/work-order', saved: 'Work order created for schedule #' + item.scheduleId + '.',
-    body: ({ technicianId, priority }) => ({ expectedVersion: item.version, expectedDueDate: item.nextDueDate,
-      technicianId: Number(technicianId), priority }),
-    dialog: props => <CreateOrderDialog {...props} assetTag={item.assetTag} equipmentName={item.equipmentName}
-      title={<>Create work order for schedule <RecordId>{item.scheduleId}</RecordId>?</>}
-      note={<>This covers the work due on <strong><CalendarDate value={item.nextDueDate} /></strong>. The next due date
-        becomes <strong><CalendarDate value={next} /></strong>.</>} />,
+  const { order, locked, feedback } = useScheduleOrder(latest => {
+    updated(latest)
+    if (mounted.current) focusHeading()
   })
 
   return <>
     <PageHeader back={back} title={<>Schedule <RecordId>{item.scheduleId}</RecordId></>} status={<StatusBadge status={item.status} />}
       actions={<>
         <LinkButton icon="edit" href={'#schedules/' + item.scheduleId + '/edit'}>Edit schedule</LinkButton>
-        {item.isActive && <Button kind="primary" icon="wrench" disabled={locked} onClick={order}>Create work order</Button>}
+        {item.isActive && <Button kind="primary" icon="wrench" disabled={locked} onClick={() => order(item)}>Create work order</Button>}
       </>} />
     {feedback}
     <div className="columns">

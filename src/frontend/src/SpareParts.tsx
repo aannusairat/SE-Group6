@@ -32,7 +32,7 @@ function SparePartList() {
         onSearch={value => list.change({ search: value })} /></div>
       <ListBody label="spare parts" page={page} empty={search
         ? <EmptyState title="No spare parts match">Try another name or description.</EmptyState>
-        : <EmptyState title="No spare parts registered" action={admin && <LinkButton kind="primary" icon="plus" href="#spare-parts/new">Register spare part</LinkButton>}>
+        : <EmptyState title="No spare parts registered">
           {admin ? 'Add the parts your technicians use for maintenance.' : 'An administrator manages the spare part inventory.'}
         </EmptyState>}>
         <DataTable caption="Spare parts" rows={page.items ?? []} busy={page.busy} rowKey={row => row.sparePartId} columns={[

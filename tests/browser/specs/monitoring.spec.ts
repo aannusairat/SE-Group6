@@ -122,3 +122,33 @@ test('failed, empty and slow answers are explained', async ({ as }) => {
   await panel.getByRole('button', { name: /again|Retry/ }).click()
   await expect(panel.getByText('Threshold 80 °C')).toBeVisible()
 })
+
+test('sensor readings line up for every type, value and width', async ({ as }, { project }) => {
+  test.skip(project.name !== 'desktop-1280', 'Runs once and covers every width.')
+  const mms = await as('supervisor')
+  const { page } = mms
+  const sensor = (sensorId: number, sensorType: string, unit: string, thresholdValue: number, latestValue: number | null) => ({
+    sensorId, sensorType, unit, thresholdValue, isActive: latestValue !== null, latestValue,
+    latestRecordedAt: latestValue && '2026-12-31T16:13:00Z', latestExceeded: latestValue && latestValue > thresholdValue,
+  })
+  await page.route('**/api/monitoring/equipment/1', route => route.fulfill({ json: [
+    sensor(1, 'Temperature', '°C', 80, 6.5), sensor(2, 'Vibration', 'mm/s', 7.1, 5.878),
+    sensor(3, 'Pressure', 'bar', 100000, 123456.789), sensor(4, 'Temperature', '°C', 80, null),
+  ] }))
+  await mms.open('equipment/1')
+  const sensors = page.locator('.panel', { has: page.getByRole('heading', { name: 'Sensors' }) }).locator('dl > div')
+  await expect(sensors).toHaveCount(4)
+
+  const uneven: string[] = []
+  for (let width = 360; width <= 1920; width += 30) {
+    await page.setViewportSize({ width, height: 900 })
+    uneven.push(...await sensors.evaluateAll((sensors, width) => ['.status', '.meter', '.field-hint', 'time'].filter(part => {
+      const places = sensors.flatMap(sensor => {
+        const [cell, box] = [sensor, sensor.querySelector(part)].map(element => element?.getBoundingClientRect())
+        return cell && box ? [{ row: Math.round(cell.top), top: Math.round(box.top - cell.top), left: Math.round(box.left - cell.left) }] : []
+      })
+      return places.some(place => place.left !== places[0].left || places.some(other => other.row === place.row && other.top !== place.top))
+    }).map(part => width + ' px: ' + part), width))
+  }
+  expect(uneven).toEqual([])
+})
