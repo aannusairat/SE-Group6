@@ -1,0 +1,10 @@
+[
+  { "assetTag": "EQP-000001", "sensorType": "Temperature", "unit": "°C", "thresholdValue": 80 },
+  { "assetTag": "EQP-000001", "sensorType": "Vibration", "unit": "mm/s", "thresholdValue": 7.1 },
+  { "assetTag": "EQP-000002", "sensorType": "Temperature", "unit": "°C", "thresholdValue": 105 },
+  { "assetTag": "EQP-000002", "sensorType": "Pressure", "unit": "bar", "thresholdValue": 10 },
+  { "assetTag": "EQP-000003", "sensorType": "Vibration", "unit": "mm/s", "thresholdValue": 4.5 },
+  { "assetTag": "EQP-000005", "sensorType": "Temperature", "unit": "°C", "thresholdValue": 190 },
+  { "assetTag": "EQP-000005", "sensorType": "Pressure", "unit": "bar", "thresholdValue": 12.5 },
+  { "assetTag": "EQP-000009", "sensorType": "Temperature", "unit": "°C", "thresholdValue": 45 }
+]

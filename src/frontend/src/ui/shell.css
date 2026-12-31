@@ -1,0 +1,123 @@
+/* Application frame, sign-in and status screens. */
+
+.wordmark { font-size: 1.375rem; font-weight: 750; letter-spacing: -.035em; line-height: 1; color: inherit; }
+
+.shell { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-height: 100dvh; transition: grid-template-columns var(--base) var(--ease); }
+.shell-narrow { grid-template-columns: 4rem minmax(0, 1fr); }
+
+.sidebar { position: sticky; top: 0; height: 100dvh; background: var(--nav); color: var(--nav-text); overflow: hidden; }
+.drawer-body { height: 100%; }
+.nav { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--nav-text); }
+.nav-brand { display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 1.125rem; color: var(--white); flex: none; }
+.nav-brand a { color: inherit; text-decoration: none; border-radius: var(--r-control); }
+.nav-links { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s3) var(--s3) var(--s4); }
+.nav-group + .nav-group { margin-top: var(--s5); }
+.nav-group h2 { padding: 0 .625rem; margin-bottom: .25rem; font-size: var(--size-caption); font-weight: 500; letter-spacing: 0; color: var(--nav-faint); white-space: nowrap; }
+.nav-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.nav-item { position: relative; display: flex; align-items: center; gap: .6875rem; width: 100%; min-height: var(--control); padding: 0 .6875rem; border: 0; border-radius: var(--r-control); background: none; color: var(--nav-text); font: inherit; font-weight: 500; text-align: start; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--fast), color var(--fast); }
+.nav-item:hover { background: var(--nav-hover); color: var(--white); }
+.nav-item[aria-current] { background: var(--nav-active); color: var(--white); }
+.nav-item[aria-current]::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 3px; border-radius: 0 2px 2px 0; background: var(--amber); }
+.nav-item:disabled { opacity: .6; cursor: progress; }
+.nav-foot { flex: none; padding: var(--s3); border-top: 1px solid var(--nav-line); }
+.nav :focus-visible, .topbar-mobile :focus-visible { outline-color: var(--amber); }
+.nav .icon-button { color: var(--nav-text); }
+.nav .icon-button:hover { background: var(--nav-hover); color: var(--white); }
+
+.shell-narrow .nav-brand { justify-content: center; padding: 0; }
+.shell-narrow .wordmark { font-size: 1.0625rem; }
+
+/* The narrow rail hides text visually. Names stay available to assistive technology. */
+.shell-narrow .sidebar :is(.nav-item > span, .nav-group h2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.shell-narrow .nav-group + .nav-group { padding-top: var(--s4); margin-top: var(--s4); border-top: 1px solid var(--nav-line); }
+
+.workarea { min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--s3); height: var(--bar); padding: 0 var(--s6) 0 var(--s4); background: var(--surface); border-bottom: 1px solid var(--line); }
+.crumbs { flex: 1; min-width: 0; }
+.crumbs ol { display: flex; align-items: center; gap: .375rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; color: var(--text-muted); white-space: nowrap; }
+.crumbs li + li { display: flex; align-items: center; gap: .375rem; }
+.crumbs li + li::before { content: '/'; color: var(--line-strong); }
+.crumbs a { color: inherit; text-decoration: none; }
+.crumbs a:hover { color: var(--text-strong); text-decoration: underline; }
+.crumbs [aria-current] { color: var(--text-strong); font-weight: 550; }
+
+.account-menu { position: relative; }
+.account-button { display: flex; align-items: center; gap: .625rem; min-height: 2.5rem; padding: .1875rem .5rem .1875rem .25rem; border: 0; border-radius: var(--r-control); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.account-button:hover, .account-button[aria-expanded='true'] { background: var(--surface-hover); }
+.account-button strong { display: block; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 550; line-height: 1.25; color: var(--text-strong); }
+.account-button small { display: block; font-size: .75rem; line-height: 1.25; color: var(--text-muted); }
+.avatar { display: grid; place-content: center; flex: none; width: 2rem; height: 2rem; border-radius: var(--r-control); background: var(--steel); color: var(--white); font-size: .8125rem; font-weight: 600; }
+.avatar-large { width: 3.5rem; height: 3.5rem; font-size: 1.25rem; border-radius: var(--r-surface); }
+.menu { position: absolute; right: 0; top: calc(100% + .375rem); z-index: 30; width: 15rem; padding: .375rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-surface); box-shadow: var(--shadow-float); color: var(--text); animation: page-in var(--fast) var(--ease); }
+.menu ul { list-style: none; margin: 0; padding: 0; }
+.menu-identity { padding: .5rem .625rem .625rem; margin-bottom: .375rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; font-size: .875rem; color: var(--text-muted); }
+.menu-item { display: flex; align-items: center; gap: .625rem; width: 100%; min-height: var(--control); padding: 0 .625rem; border: 0; border-radius: var(--r-control); background: none; color: var(--text-strong); font: inherit; text-decoration: none; cursor: pointer; }
+.menu-item:hover { background: var(--surface-hover); }
+
+.topbar-mobile { display: none; }
+.content { flex: 1; width: 100%; max-width: 104rem; padding: var(--s8) var(--s8) var(--s12); }
+.content:focus { outline: none; }
+.profile-head { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s6); }
+.profile-head p { color: var(--text-muted); overflow-wrap: anywhere; }
+.profile-head h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+
+/* Sign in: a gauge face, cropped by the panel edge, above the product name. */
+.entry { display: grid; grid-template-columns: minmax(22rem, 5fr) 7fr; min-height: 100dvh; background: var(--surface); }
+.entry-side { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s8); padding: clamp(2rem, 3.4vw, 3.5rem); background: var(--board); color: var(--white); overflow: hidden; }
+.entry-side > :not(.entry-gauge) { position: relative; }
+.entry-side .wordmark { font-size: 2.25rem; }
+.entry-intro { max-width: 27rem; }
+.entry-intro p:first-child { font-size: clamp(1.75rem, 2.7vw, 2.75rem); font-weight: 600; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+.entry-intro p:last-child { max-width: 34ch; margin-top: var(--s4); font-size: var(--size-lead); line-height: 1.5; color: var(--nav-text); }
+.entry-gauge { position: absolute; top: 40%; left: 100%; width: min(150%, 100dvh); translate: -50% -58%; fill: none; }
+.gauge-face { fill: var(--board-face); }
+.gauge-ring { stroke: var(--board-line); stroke-width: 1.5; }
+.gauge-minor { stroke: #45606f; stroke-width: 1.5; }
+.gauge-major { stroke: #7e95a4; stroke-width: 3; }
+.gauge-needle { transform-origin: 500px 500px; rotate: 14deg; animation: settle var(--sweep) var(--ease) both; }
+.gauge-needle path { stroke: var(--amber); stroke-width: 4; }
+.gauge-needle circle { fill: var(--amber); }
+@keyframes settle { from { rotate: -46deg; } }
+.entry-main { display: grid; grid-template-columns: minmax(0, 23rem); place-content: center; padding: var(--s8) var(--s5); }
+.entry-panel h1 { font-size: 1.75rem; letter-spacing: -.02em; margin-bottom: var(--s6); }
+.entry-panel form { display: grid; gap: var(--s4); }
+.entry-panel .button-primary { width: 100%; margin-top: var(--s2); }
+.entry-help { margin-top: var(--s6); font-size: .875rem; color: var(--text-muted); }
+.entry-state { display: flex; align-items: center; gap: var(--s3); padding: var(--s4) 0; margin-bottom: var(--s4); border-block: 1px solid var(--line); }
+.boot { display: grid; place-content: center; justify-items: center; gap: var(--s4); min-height: 100dvh; padding: var(--s5); color: var(--navy); text-align: center; }
+.boot .wordmark { font-size: 2.25rem; }
+.boot[role='status'] .wordmark { animation: pulse 800ms ease-in-out infinite alternate; }
+
+@media (max-width: 1023px) {
+  .shell, .shell-narrow { grid-template-columns: minmax(0, 1fr); }
+  .shell > .sidebar { display: none; }
+  .topbar { background: var(--nav); color: var(--white); border: 0; padding: 0 var(--s2); }
+  .topbar .crumbs { display: none; }
+  .topbar-desktop { display: none; }
+  .topbar-mobile { display: flex; align-items: center; gap: var(--s2); flex: 1; }
+  .topbar-mobile .icon-button { color: var(--white); width: 2.75rem; height: 2.75rem; }
+  .topbar-mobile .icon-button:hover { background: var(--nav-hover); }
+  .account-button { min-width: 2.75rem; min-height: 2.75rem; padding: .25rem .375rem; }
+  .account-button:hover, .account-button[aria-expanded='true'] { background: var(--nav-hover); }
+  .account-button:focus-visible { outline-color: var(--amber); }
+  .account-button > .icon { display: none; }
+  /* The name stays available to screen readers. */
+  .account-button > span:not(.avatar) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .content { padding: var(--s6) var(--s6) var(--s12); }
+}
+
+@media (max-width: 719px) {
+  .content { padding: var(--s4) var(--s4) var(--s12); }
+  .entry { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .entry-side { gap: var(--s4); padding: var(--s6) var(--s5); }
+  .entry-side .wordmark { font-size: 1.75rem; }
+  .entry-intro p:first-child { max-width: 14rem; font-size: 1.0625rem; font-weight: 500; letter-spacing: -.01em; line-height: 1.3; }
+  .entry-intro p:last-child { display: none; }
+  .entry-gauge { top: 50%; width: min(22rem, 90vw); translate: -50% -50%; }
+  .entry-main { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: var(--s8); }
+}
+
+/* Landscape phones: keep the gauge clear of the product name. */
+@media (min-width: 720px) and (max-height: 480px) {
+  .entry-gauge { width: 72dvh; }
+}

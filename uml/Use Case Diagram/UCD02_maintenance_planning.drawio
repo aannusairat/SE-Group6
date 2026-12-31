@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="UCD02_maintenance_planning" name="UCD02_maintenance_planning">
+    <mxGraphModel dx="1710" dy="1250" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1710" pageHeight="1250" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="boundary" parent="1" vertex="1" value="Maintenance Management System (MMS) — Maintenance Planning" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#343434;strokeWidth=1.5;verticalAlign=top;spacingTop=14;fontFamily=Arial;fontSize=18;fontStyle=1;">
+          <mxGeometry x="248" y="30" width="1400" height="1180" as="geometry" />
+        </mxCell>
+        <mxCell id="UC16" parent="1" vertex="1" value="Submit and Track Own Requests" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="345" y="125" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC09" parent="1" vertex="1" value="Review Maintenance Requests" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="345" y="410" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC10" parent="1" vertex="1" value="Manage Preventive Schedules" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="345" y="680" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC11" parent="1" vertex="1" value="View Preventive Activities" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="345" y="816" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="UC12" parent="1" vertex="1" value="Create and Assign Work Order" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="345" y="954" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="D09" parent="1" vertex="1" value="Record Rejection Reason" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="1140" y="523" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="D01" parent="1" vertex="1" value="Validate Source and Assignment" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="1140" y="866" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="D02" parent="1" vertex="1" value="Advance Preventive Due Date" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="1140" y="1053" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="history" parent="1" vertex="1" value="Read Request Decision History" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="1140" y="140" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="reopen" parent="1" vertex="1" value="Reopen Request with Reason" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="1140" y="345" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="reassign" parent="1" vertex="1" value="Reassign Assigned or InProgress Work" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f7fa;strokeColor=#343434;strokeWidth=1.5;fontFamily=Arial;fontSize=16;">
+          <mxGeometry x="345" y="1094" width="410" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="Tech" parent="1" vertex="1" value="Technician" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#343434;strokeWidth=1.6;fontFamily=Arial;fontSize=15;">
+          <mxGeometry x="75" y="135" width="52" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="Supervisor" parent="1" vertex="1" value="Supervisor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#343434;strokeWidth=1.6;fontFamily=Arial;fontSize=15;">
+          <mxGeometry x="75" y="700" width="52" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.565217;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" source="Tech" target="UC16">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127.0" y="187.0" as="sourcePoint" />
+            <mxPoint x="345.0" y="163.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.565217;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" source="Supervisor" target="UC09">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127.0" y="752.0" as="sourcePoint" />
+            <mxPoint x="345.0" y="448.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.565217;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" source="Supervisor" target="UC10">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127.0" y="752.0" as="sourcePoint" />
+            <mxPoint x="345.0" y="718.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.565217;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" source="Supervisor" target="UC11">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127.0" y="752.0" as="sourcePoint" />
+            <mxPoint x="345.0" y="854.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.565217;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" source="Supervisor" target="UC12">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127.0" y="752.0" as="sourcePoint" />
+            <mxPoint x="345.0" y="992.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;fontFamily=Arial;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;labelBackgroundColor=#ffffff;fontSize=14;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=0.939024;entryY=0.736842;entryPerimeter=0;" value="«extend»&lt;br&gt;[Request rejected]" source="D09" target="UC09">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1140.0" y="561.0" as="sourcePoint" />
+            <mxPoint x="730.0" y="466.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;fontFamily=Arial;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;labelBackgroundColor=#ffffff;fontSize=14;exitX=0.939024;exitY=0.263158;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="«include»" source="UC12" target="D01">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730.0" y="974.0" as="sourcePoint" />
+            <mxPoint x="1140.0" y="904.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;fontFamily=Arial;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;labelBackgroundColor=#ffffff;fontSize=14;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=0.939024;entryY=0.736842;entryPerimeter=0;" value="«extend»&lt;br&gt;[Preventive source]" source="D02" target="UC12">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1140.0" y="1091.0" as="sourcePoint" />
+            <mxPoint x="730.0" y="1010.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="own_history" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;fontFamily=Arial;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;labelBackgroundColor=#ffffff;fontSize=14;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="«extend»&lt;br&gt;[Owner views history]" source="history" target="UC16">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1140.0" y="178.0" as="sourcePoint" />
+            <mxPoint x="755.0" y="163.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="review_history" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;fontFamily=Arial;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;labelBackgroundColor=#ffffff;fontSize=14;exitX=0.060976;exitY=0.736842;exitPerimeter=0;entryX=0.939024;entryY=0.263158;entryPerimeter=0;" value="«extend»&lt;br&gt;[Supervisor views history]" source="history" target="UC09">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1165.0" y="196.0" as="sourcePoint" />
+            <mxPoint x="730.0" y="430.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reopen_link" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;fontFamily=Arial;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;labelBackgroundColor=#ffffff;fontSize=14;exitX=0.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.5;entryPerimeter=0;" value="«extend»&lt;br&gt;[Rejected or unlinked Approved]" source="reopen" target="UC09">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1140.0" y="383.0" as="sourcePoint" />
+            <mxPoint x="755.0" y="448.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="reassign_link" parent="1" edge="1" style="html=1;rounded=0;strokeColor=#606060;strokeWidth=1.3;startArrow=none;endArrow=none;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.565217;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" value="" source="Supervisor" target="reassign">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="127.0" y="752.0" as="sourcePoint" />
+            <mxPoint x="345.0" y="1132.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
