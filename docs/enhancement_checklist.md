@@ -234,7 +234,7 @@ Preventive orders, parts, total costs and reports stay in their planned releases
 
 ## v0.6.0 implementation
 
-The [student brief](../prompts/v0.6.0-preventive-maintenance.md) defines this scope. [Traceability](traceability_matrix.md#v060-implementation) holds the mapping. In review, not released.
+The [student brief](../prompts/v0.6.0-preventive-maintenance.md) defines this scope. [Traceability](traceability_matrix.md#v060-implementation) holds the mapping. Merged by PR #9 at `9a622cb` and tagged. Student review and manual acceptance are pending.
 
 | Task | Implemented |
 |---|---|
@@ -258,7 +258,7 @@ The approved design does not settle these points. The code uses the default belo
 
 ## v0.7.0 implementation
 
-The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment. The implementation is on `feature/spare-parts-costs`; build, SQLite migration, integration and browser verification are pending because the local .NET SDK and npm dependencies are unavailable. Student review and the v0.7.0 tag remain pending.
+The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment. The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix on `fix/v0.7.0-regression` is not yet merged. The [test record](testing.md#v070-browser-regression) holds the build, integration and browser results. Student review and manual acceptance remain pending.
 
 | Task | Implemented |
 |---|---|

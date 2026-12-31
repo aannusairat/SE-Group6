@@ -287,7 +287,7 @@ function OrderDetails({ item, technician, back, updated }: { item: Order; techni
           ]} />
           {item.usedParts.length > 0 && <div className="facts"><h3>Spare parts used</h3><ul>
             {item.usedParts.map(part => <li key={part.sparePartId}><UserText>{part.name}</UserText> — {part.quantity.toLocaleString('en')} used
-              {part.lineCost !== null && <> · <Money>{part.lineCost}</Money></>}</li>)}
+              {part.unitPrice !== null && <> · <Money>{part.unitPrice}</Money> each</>}{part.lineCost !== null && <> · <Money>{part.lineCost}</Money></>}</li>)}
           </ul></div>}
         </Panel>}
         <Panel title="Assignment">

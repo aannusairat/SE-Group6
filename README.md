@@ -275,8 +275,9 @@ The MMS will be developed through design checkpoints and functional increments, 
 | v0.4.1 | PR #6, `91ad913` | [Approved enhancements](docs/enhancement_checklist.md), Batches 1 to 5 |
 | v0.5.0 | PR #7, `b09499d` | Corrective work orders |
 | v0.6.0 | PR #9, `9a622cb` | Preventive maintenance schedules and work orders |
+| v0.7.0 | Merge `bfd5177` into `dev` | Spare parts and maintenance costs |
 
-v0.6.0 is the latest merged release checkpoint and remains in review. Real SQLite tests and formal [manual acceptance](docs/testing.md#v060-preventive-maintenance) are pending. v0.7.0 is being prepared on `feature/spare-parts-costs`; it is not released. The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
+v0.7.0 is the latest tagged checkpoint. A [regression fix](docs/testing.md#v070-browser-regression) for it is on `fix/v0.7.0-regression` and is not yet merged. Student review and formal manual acceptance of v0.6.0 and v0.7.0 are [pending](docs/testing.md#v060-student-manual-testing). The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
 
 ---
 
