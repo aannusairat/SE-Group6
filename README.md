@@ -291,7 +291,7 @@ MMS was developed in design checkpoints and functional increments, following **S
 | v0.9.0 | PR #14, `1f37b4d` and PR #15, `f0d078c` | [Simulated IoT monitoring](docs/testing.md#v090-simulated-iot-monitoring-and-alerts), the [integration with v0.8.0](docs/testing.md#v080-and-v090-integration) and the [final quality review](docs/testing.md#final-quality-review) |
 | v0.9.1 | PR #16, `f27aa9e` | [Interface polish and usability corrections](docs/testing.md#interface-polish-for-v100) |
 
-v0.9.1 is the latest release, at `f27aa9e`. v1.0.0 is in preparation. The [release check](docs/testing.md#release-readiness-check) records its evidence and the student reviews and manual checks that are still open.
+v1.0.0 is the final integrated release. The previous release, v0.9.1, is at `f27aa9e`. The [release check](docs/testing.md#release-readiness-check) records its evidence and the student reviews and manual checks that are still open.
 
 ---
 

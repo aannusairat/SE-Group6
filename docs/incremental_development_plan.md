@@ -64,7 +64,7 @@ The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhanc
 | v0.9.0-design | Design | Simulated IoT monitoring and alerts | Sensor data flow, threshold, and alert design | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
 | v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests · [implementation and evidence](traceability_matrix.md#v090-implementation). Merged into `dev` by PR #14 at `1f37b4d`. The final quality review followed in PR #15 at `f0d078c`, tagged `v0.9.0` | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
 | v0.9.1 | Working | Interface polish and usability | [Dashboard, charts, back navigation and quick actions](testing.md#interface-polish-for-v100), with the [student acceptance](testing.md#acceptance-of-the-usability-corrections). Released in PR #16 at `f27aa9e` | NFR-06–NFR-07, FR-17–FR-18 · UC13–UC15, UC17 |
-| v1.0.0 | Final Release | Complete integrated MMS | Integrated application, final tests, documentation, and demonstration. In preparation. The [release check](testing.md#release-readiness-check) holds the evidence. Student code review and the open [numbered checks](testing.md#mapping-to-the-numbered-manual-tests) pending | All approved requirements and final design |
+| v1.0.0 | Final Release | Complete integrated MMS | Integrated application, final tests, documentation, and demonstration. Final integrated release. The [release check](testing.md#release-readiness-check) holds the evidence. Student code review and the open [numbered checks](testing.md#mapping-to-the-numbered-manual-tests) pending | All approved requirements and final design |
 
 ## 4. Detailed Increment Descriptions
 
