@@ -73,35 +73,36 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 | FR-05 | UC03 | Equipment | v0.3.0 | [Equipment API](../src/backend/Controllers/EquipmentController.cs), [list and details](../src/frontend/src/Equipment.tsx) | All roles, empty list and missing ID | Released |
 | FR-06 | UC16; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [Service](../src/backend/Services/MaintenanceService.cs), [Requests](../src/frontend/src/Requests.tsx) | [Submission, ownership and tracking](../tests/Mms.Api.Tests/MaintenanceRequestTests.cs) | Released |
 | FR-07 | UC09, D09; SD02 / AD01 | MaintenanceRequest | v0.4.0 | [API](../src/backend/Controllers/MaintenanceRequestsController.cs), [domain](../src/backend/Domain/MaintenanceRequest.cs), [Requests](../src/frontend/src/Requests.tsx) | [Decisions, conflicts and validation](testing.md#v040-maintenance-requests) | Released |
-| FR-08 | UC12; SD02–04 / AD01–03 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | [Corrective](#v050-implementation), [preventive](#v060-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | Corrective released. Preventive in review |
+| FR-08 | UC12; SD02–04 / AD01–03 | WorkOrder, MaintenanceRequest, PreventiveMaintenanceSchedule, User | v0.5.0 and v0.6.0 | [Corrective](#v050-implementation), [preventive](#v060-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | Released |
 | FR-09 | UC17, UC18; SD04 / AD03 | WorkOrder, MaintenanceRecord | v0.5.0 | [v0.5.0](#v050-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) | Released |
 | FR-10 | UC13; SD04 / AD03 | WorkOrder | v0.5.0 | [v0.5.0](#v050-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) | Released |
-| FR-11 | UC10; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | [v0.6.0](#v060-implementation) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | In review |
-| FR-12 | UC11; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | [v0.6.0](#v060-implementation) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | In review |
-| FR-13 | UC08 | SparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
-| FR-14 | UC18; SD04 / AD03 | WorkOrderSparePart, SparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
-| FR-15 | UC18; SD04 / AD03 | WorkOrder, WorkOrderSparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
-| FR-16 | UC04, UC18; SD04 / AD03 (history creation) | WorkOrder, MaintenanceRecord | v0.8.0 | [v0.8.0](#v080-implementation) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | In review |
-| FR-17 | UC09, UC14, UC18; SD02, SD04 / AD01, AD03 | MaintenanceRequest, MaintenanceRecord, WorkOrder | v0.8.0 | [v0.8.0](#v080-implementation) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | In review |
-| FR-18 | UC14 | ReportingService | v0.8.0 | [v0.8.0](#v080-implementation), with sensor alerts since the [integration](testing.md#v080-and-v090-integration) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | In review |
-| FR-19 | UC19; SD05 / AD04 | Sensor, SensorReading, Alert, SensorWorker | v0.9.0 | [v0.9.0](#v090-implementation) | [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs) | In review |
-| FR-20 | UC15; SD05 | MonitoringService, SensorReading, Alert | v0.9.0 | [v0.9.0](#v090-implementation) | [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs), [monitoring.spec](../tests/browser/specs/monitoring.spec.ts) | In review |
+| FR-11 | UC10; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | [v0.6.0](#v060-implementation) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | Released |
+| FR-12 | UC11; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | [v0.6.0](#v060-implementation) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | Released |
+| FR-13 | UC08 | SparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | Released |
+| FR-14 | UC18; SD04 / AD03 | WorkOrderSparePart, SparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | Released |
+| FR-15 | UC18; SD04 / AD03 | WorkOrder, WorkOrderSparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | Released |
+| FR-16 | UC04, UC18; SD04 / AD03 (history creation) | WorkOrder, MaintenanceRecord | v0.8.0 | [v0.8.0](#v080-implementation) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | Released |
+| FR-17 | UC09, UC14, UC18; SD02, SD04 / AD01, AD03 | MaintenanceRequest, MaintenanceRecord, WorkOrder | v0.8.0 | [v0.8.0](#v080-implementation) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | Released |
+| FR-18 | UC14 | ReportingService | v0.8.0 | [v0.8.0](#v080-implementation), with sensor alerts since the [integration](testing.md#v080-and-v090-integration) | [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs), [reporting.spec](../tests/browser/specs/reporting.spec.ts) | Released |
+| FR-19 | UC19; SD05 / AD04 | Sensor, SensorReading, Alert, SensorWorker | v0.9.0 | [v0.9.0](#v090-implementation) | [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs) | Released |
+| FR-20 | UC15; SD05 | MonitoringService, SensorReading, Alert | v0.9.0 | [v0.9.0](#v090-implementation) | [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs), [monitoring.spec](../tests/browser/specs/monitoring.spec.ts) | Released |
+| FR-21 | UC21; SD01, SD02, SD06 | ActivityLog | v0.4.1 and v0.5.0 | [Batch 4](#batch-4-implementation) | [ActivityLogTests](../tests/Mms.Api.Tests/ActivityLogTests.cs), [activity.spec](../tests/browser/specs/activity.spec.ts) | Released |
 
 ## Non-functional requirements
 
-Status reflects full acceptance at v1.0.0. "Partial" means that the implemented increments have evidence in the sections below and later increments are open.
+"Verified" means that automated tests, measurements or a review of the final code cover the requirement. Results are in the [release check](testing.md#release-readiness-check). Limits stay named here.
 
 | Requirement | Planned verification | Status |
 |---|---|---|
-| NFR-01 | Authentication tests | Partial |
-| NFR-02 | Positive/negative role and resource authorization tests | Partial |
-| NFR-03 | Password hashing code and database review | Partial |
-| NFR-04 | Defined local API workload and measured latency | [PASS, v0.4.0](testing.md#nfr-04-local-workload), repeated in [v0.9.0](testing.md#v090-nfr-04) and after the [interface polish](testing.md#interface-polish-for-v100) |
-| NFR-05 | Transaction and concurrency integration tests | Partial |
-| NFR-06 | Responsive browser and role-navigation checks | Partial |
-| NFR-07 | Validation and feedback scenario tests | Partial |
-| NFR-08 | Architecture review and automated business rule tests | Partial |
-| NFR-09 | Reproducible clean setup and test run | Partial |
+| NFR-01 | Authentication tests | Verified: AccountTests, AccountSecurityTests |
+| NFR-02 | Positive/negative role and resource authorization tests | Verified: every route by role, with ownership checks |
+| NFR-03 | Password hashing code and database review | Verified: AccountTests inspect the stored hash |
+| NFR-04 | Defined local API workload and measured latency | [PASS, v0.4.0](testing.md#nfr-04-local-workload), repeated in [v0.9.0](testing.md#v090-nfr-04), after the [interface polish](testing.md#interface-polish-for-v100) and in the [release check](testing.md#release-readiness-check) |
+| NFR-05 | Transaction and concurrency integration tests | Verified on SQLite: races, rollback, stale versions and upgrades |
+| NFR-06 | Responsive browser and role-navigation checks | Verified in Chrome at five widths. Other browsers, real touch devices and screen readers not tested |
+| NFR-07 | Validation and feedback scenario tests | Verified: integration and browser tests |
+| NFR-08 | Architecture review and automated business rule tests | Verified: [final quality review](refactoring_log.md#final-quality-review-after-v090) and the backend suite. Student code review pending |
+| NFR-09 | Reproducible clean setup and test run | Verified from a [fresh clone](testing.md#release-readiness-check). A clean computer not tested |
 
 ## Foundation evidence
 
@@ -117,7 +118,7 @@ The [Foundation tests](testing.md) established partial evidence for the first wo
 | NFR-08 | Controller, service, database and UI responsibilities separated | Principal business rule coverage |
 | NFR-09 | Setup commands and repeat migration on a fresh path verified locally | Independent clean setup |
 
-The [Foundation review](refactoring_log.md) and [test results](testing.md) document these checks. Full acceptance across every business workflow remains pending.
+The [Foundation review](refactoring_log.md) and [test results](testing.md) document these checks. The tables above hold the current status.
 
 The original 20 FRs map to the 19 main use cases. The nine detailed use cases have mappings as well.
 
@@ -262,7 +263,7 @@ The [test record](testing.md#batch-4-activity-log-and-reopening) covers the loca
 | FR-02/03/04, FR-21, BR-15 unchanged updates | UC05, UC06, UC07, SD06 | [User](../src/backend/Domain/User.cs), [Facility](../src/backend/Domain/Facility.cs), [Equipment](../src/backend/Domain/Equipment.cs) and AdministrationService | [UnchangedUpdateTests](../tests/Mms.Api.Tests/UnchangedUpdateTests.cs), browser checks |
 | BR-05, FR-02/08/09, A02 stranded orders | UC05, UC12, SD04, SD06 | [v0.5.0](#v050-implementation) | Reassignment and account races |
 | FR-16, BR-12, UX-020 equipment history | UC04, UC18, SD04 | [v0.8.0](#v080-implementation) | ReportingTests, reporting.spec |
-| NFR-09, A09 final report and contributions | [Plan](incremental_development_plan.md) | Baseline reconciled in Batch 1. Report and contributions planned for v1.0.0 | Clean setup check planned |
+| NFR-09, A09 contributions | [Plan](incremental_development_plan.md) | [Contributions](../README.md#6-contributions) | [Release check](testing.md#release-readiness-check) |
 | BR-04 linked-order limit | UC12, SD02 | [v0.5.0](#v050-implementation) | [Mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050) passed |
 | D15, D16 | FR-13/14/19, UC08, UC18, UC19 | D15 in [v0.7.0](#v070-implementation). D16 in [v0.9.0](#v090-implementation) | Role tests in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs). Repeated setup in [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs) |
 
@@ -363,7 +364,7 @@ The build and SQLite tests passed in the [student run](testing.md#v080-student-r
 
 ## Interface polish for v1.0.0
 
-Presentation only. [Testing](testing.md#interface-polish-for-v100) holds the results. The [student manual acceptance](testing.md#student-manual-acceptance) covers the core workflows, with a [mapping](testing.md#mapping-to-the-numbered-manual-tests) to the numbered tests. The student [accepted](testing.md#acceptance-of-the-usability-corrections) UI-03 to UI-05 and approved the final interface. Code review is pending.
+Presentation only. [Testing](testing.md#interface-polish-for-v100) holds the results. The [student manual acceptance](testing.md#student-manual-acceptance) covers the core workflows, with a [mapping](testing.md#mapping-to-the-numbered-manual-tests) to the numbered tests. The student [accepted](testing.md#acceptance-of-the-usability-corrections) UI-03 to UI-05 and approved the final interface. PR #16 merged it at `f27aa9e`, tagged `v0.9.1`. An [independent AI review](testing.md#release-readiness-check) found no blocker. Student code review is pending.
 
 | Requirement | Design | Implementation | Evidence |
 |---|---|---|---|

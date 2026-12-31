@@ -16,13 +16,13 @@ Work from [v0.4.0-design](docs/requirements.md) at `66baca2`. Read the relevant 
 
 These rules come from the CS13477 project instructions, Fall 2026.
 
-- Keep `README.md`; in `docs/`: project description, requirements, increment plan, architecture, AI log, traceability matrix, testing and report; and the `uml/` sources with `uml/rendered/`, `src/`, `tests/`, `data/`, `prompts/` and `config/`.
+- Keep `README.md`; in `docs/`: project description, requirements, increment plan, architecture, AI log, traceability matrix and testing; and the `uml/` sources with `uml/rendered/`, `src/`, `tests/`, `data/`, `prompts/` and `config/`.
 - The increment plan gives each version its type, scope, evidence and requirement links, plus the main question, tools and acceptance criteria.
 - An increment is complete when its goal, requirements, design, code and tests agree, students have reviewed and understand it, it can be demonstrated, the records are updated, the pull request is merged and the merged commit is tagged. Use semantic versions and the `-design` suffix for design checkpoints.
 - Produce all executable code through the agentic workflow. Keep each meaningful task in `prompts/`. The AI log names the agent, prompt, pull request, corrections and the student who reviewed the output.
 - Classify tests as unit, component, integration or system tests and link them to requirements. Record failures.
 - Never delete branches. Keep the commit history.
-- The README holds only group information, overview, diagram list, repository structure with setup, versions and contributions. It is the first page of the final PDF report, `se_report_group_06.pdf`.
+- The README holds only group information, overview, diagram list, repository structure with setup, versions and contributions.
 
 ## Documentation
 

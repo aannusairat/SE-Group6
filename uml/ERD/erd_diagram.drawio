@@ -977,7 +977,7 @@
         <mxCell id="table_spare_part_r4_0" parent="table_spare_part" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="147" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_spare_part_r4_1" parent="table_spare_part" vertex="1" value="quantity_in_stock" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_spare_part_r4_1" parent="table_spare_part" vertex="1" value="stock_quantity" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="147" width="262" height="26" as="geometry" />
         </mxCell>
         <mxCell id="table_spare_part_r4_2" parent="table_spare_part" vertex="1" value="INT" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
@@ -1019,7 +1019,7 @@
         <mxCell id="table_work_order_spare_part_r2_0" parent="table_work_order_spare_part" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="95" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_work_order_spare_part_r2_1" parent="table_work_order_spare_part" vertex="1" value="quantity_used" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_work_order_spare_part_r2_1" parent="table_work_order_spare_part" vertex="1" value="quantity" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="95" width="262" height="26" as="geometry" />
         </mxCell>
         <mxCell id="table_work_order_spare_part_r2_2" parent="table_work_order_spare_part" vertex="1" value="INT" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">
@@ -1028,7 +1028,7 @@
         <mxCell id="table_work_order_spare_part_r3_0" parent="table_work_order_spare_part" vertex="1" value="" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;fontStyle=1;">
           <mxGeometry x="10" y="121" width="78" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="table_work_order_spare_part_r3_1" parent="table_work_order_spare_part" vertex="1" value="unit_price_at_usage" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
+        <mxCell id="table_work_order_spare_part_r3_1" parent="table_work_order_spare_part" vertex="1" value="unit_price" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=left;">
           <mxGeometry x="92" y="121" width="262" height="26" as="geometry" />
         </mxCell>
         <mxCell id="table_work_order_spare_part_r3_2" parent="table_work_order_spare_part" vertex="1" value="DECIMAL" style="text;strokeColor=none;fillColor=none;verticalAlign=middle;html=1;fontFamily=Arial;fontColor=#24364A;fontSize=14;align=right;">

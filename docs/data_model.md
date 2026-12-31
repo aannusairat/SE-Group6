@@ -90,9 +90,9 @@ The ERD and CD01 describe the finished system. Each release creates only the tab
 | v0.1.0 to v0.4.0 and Batch 3 | FACILITY, USERS, EQUIPMENT, MAINTENANCE_REQUEST | Implemented |
 | B4 | ACTIVITY_LOG, first stage | Implemented |
 | v0.5.0 | PREVENTIVE_SCHEDULE, WORK_ORDER, MAINTENANCE_RECORD. Completes ACTIVITY_LOG | Implemented |
-| v0.6.0 | None. Adds schedule functions to the existing table | Implemented, in review |
-| v0.7.0 | SPARE_PART, WORK_ORDER_SPARE_PART | Implemented, in review. [Upgrade checked](testing.md#v070-browser-regression) |
-| v0.9.0 | SENSOR, SENSOR_READING, ALERT. Adds `scheduled_task` to WORK_ORDER | Implemented, in review. [Sensor upgrade](testing.md#v090-simulated-iot-monitoring-and-alerts) and [task upgrade](testing.md#scheduled-task-and-summary-wording) checked |
+| v0.6.0 | None. Adds schedule functions to the existing table | Implemented |
+| v0.7.0 | SPARE_PART, WORK_ORDER_SPARE_PART | Implemented. [Upgrade checked](testing.md#v070-browser-regression) |
+| v0.9.0 | SENSOR, SENSOR_READING, ALERT. Adds `scheduled_task` to WORK_ORDER | Implemented. [Sensor upgrade](testing.md#v090-simulated-iot-monitoring-and-alerts) and [task upgrade](testing.md#scheduled-task-and-summary-wording) checked |
 
 **ACTIVITY_LOG in B4.** Omit `work_order_id`, `previous_assignee_id`, `new_assignee_id` and the WorkOrderReassigned event. Only `work_order_id` depends on WORK_ORDER. The assignee columns reference USERS and wait because only reassignment uses them. Require exactly one of the four available targets, matching the event family.
 

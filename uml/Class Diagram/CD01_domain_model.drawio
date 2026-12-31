@@ -425,7 +425,7 @@
         <mxCell id="class_SparePart_a3" parent="class_SparePart" vertex="1" value="- unitPrice : decimal {&gt;= 0}" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="121" width="456" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="class_SparePart_a4" parent="class_SparePart" vertex="1" value="- quantityInStock : int {&gt;= 0}" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_SparePart_a4" parent="class_SparePart" vertex="1" value="- stockQuantity : int {&gt;= 0}" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="147" width="456" height="26" as="geometry" />
         </mxCell>
         <mxCell id="class_SparePart_a5" parent="class_SparePart" vertex="1" value="- version : int {&gt; 0}" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
@@ -449,10 +449,10 @@
         <mxCell id="header_class_WorkOrderSparePart" parent="class_WorkOrderSparePart" vertex="1" value="WorkOrderSparePart" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="480" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="class_WorkOrderSparePart_a0" parent="class_WorkOrderSparePart" vertex="1" value="- quantityUsed : int {&gt; 0}" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_WorkOrderSparePart_a0" parent="class_WorkOrderSparePart" vertex="1" value="- quantity : int {&gt; 0}" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="43" width="456" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="class_WorkOrderSparePart_a1" parent="class_WorkOrderSparePart" vertex="1" value="- unitPriceAtUsage : decimal {&gt;= 0}" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_WorkOrderSparePart_a1" parent="class_WorkOrderSparePart" vertex="1" value="- unitPrice : decimal {&gt;= 0}" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="69" width="456" height="26" as="geometry" />
         </mxCell>
         <mxCell id="class_WorkOrderSparePart_separator" parent="class_WorkOrderSparePart" vertex="1" value="" style="rounded=0;html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Arial;fontSize=15;fontColor=#24364A;fontStyle=0;strokeColor=none;fillColor=#52677B;strokeWidth=1.4;">
