@@ -718,6 +718,8 @@ Pending. Start with the [review script](../tests/README.md#review-the-interface)
 
 ## v0.6.0 preventive maintenance
 
+This section records the state before the merge. The pending automated checks later passed on real SQLite as part of the [v0.7.0 regression](#v070-browser-regression). Manual testing is still pending.
+
 **The real test suite has not been run yet.** The agent worked in an environment that blocks NuGet, so EF Core, SQLite and xUnit could not be installed. It ran the real API code on a temporary in-memory replacement of EF Core, kept outside the repository. These results show how the code and pages behave. They do not show that the queries run on SQLite.
 
 | Check, 30 December 2026, Linux | Result |
@@ -765,7 +767,7 @@ Pending.
 
 ## v0.7.0 spare parts and maintenance costs
 
-The feature branch adds integration coverage in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) and a browser workflow in [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts). After the student installed the .NET SDK and restored dependencies, `dotnet build MMS.slnx` passed. The first full test run exposed five failures; corrections are recorded below and need a rerun.
+The feature branch adds integration coverage in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) and a browser workflow in [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts). After the student installed the .NET SDK and restored dependencies, `dotnet build MMS.slnx` passed. The first full test run exposed five failures; corrections are recorded below. The [browser regression](#v070-browser-regression) section holds the latest results.
 
 | Baseline check before edits | Result |
 |---|---|
@@ -777,14 +779,35 @@ The feature branch adds integration coverage in [WorkOrderTests](../tests/Mms.Ap
 
 | Test type | Coverage added | Result |
 |---|---|---|
-| Integration | D15 role access, stock visibility, invalid and insufficient usage rollback, historical price, total calculation, stale inventory update and competing completions | First run: 188 total, 183 passed, 5 failed; corrections below, rerun pending |
-| System | Administrator inventory entry, supervisor read access, technician unpriced usage at completion and supervisor historical cost view | Pending browser run |
+| Integration | D15 role access, stock visibility, invalid and insufficient usage rollback, historical price, total calculation, stale inventory update and competing completions | First run: 183 of 188 passed. After the corrections: 188 passed |
+| System | Administrator inventory entry, supervisor read access, technician unpriced usage at completion and supervisor historical cost view | First run failed at all five widths. After the corrections: passed at all five |
 
 ### First integration run and corrections
 
-The student ran `dotnet test MMS.slnx --no-build`: 188 tests total, 183 passed, 5 failed. Two migration downgrade cases incorrectly expected no pending migrations after intentionally downgrading to `AddActivityLog`; their expectation now names the still-pending v0.7 migration. Two reassignment cases compared the expanded response record including a deserialized collection; they now compare the reassignment fields. The spare-parts test had a duplicate pre-start denial assertion; investigation found the list service omitted the approved technician access rule, which is now applied for technicians assigned to an InProgress order. These corrections have not yet been rerun.
+The student ran `dotnet test MMS.slnx --no-build`: 188 tests total, 183 passed, 5 failed. Two migration downgrade cases incorrectly expected no pending migrations after intentionally downgrading to `AddActivityLog`; their expectation now names the still-pending v0.7 migration. Two reassignment cases compared the expanded response record including a deserialized collection; they now compare the reassignment fields. The spare-parts test had a duplicate pre-start denial assertion; investigation found the list service omitted the approved technician access rule, which is now applied for technicians assigned to an InProgress order. The rerun passed 188 of 188.
 
-Before merge, run the commands in [tests/README](../tests/README.md#run-the-tests) and the browser suite. Also run `dotnet ef migrations has-pending-model-changes --project src/backend` and verify migration upgrade on an isolated copy. Record actual totals, failures, and corrections here. Student review remains pending.
+### v0.7.0 browser regression
+
+The student's first browser run gave 480 passed, 5 failed and 4 skipped. All five failures were in [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts). There were three separate causes. The first two hid the third.
+
+| Cause | Origin | Evidence | Correction |
+|---|---|---|---|
+| The test opened the completion page before the start was saved. At 360, 390 and 1920 px it stayed on "This work order cannot be completed now". | Test synchronization | A trace showed the new page's read overtaking the start request. The database held InProgress while the page showed Assigned. The heading check passed because it matched the loading title, which has no order number. | Wait for the start message, then for the heading with the order number. |
+| The test never answered "Was the equipment shut down?". At 768 and 1280 px no confirmation dialog opened. | Test data. The validation is correct. | The screenshots show "Choose whether the equipment was shut down." | Answer No. |
+| The supervisor's work order showed the line total but not the recorded unit price. | Application | With the first two corrected, all five widths failed on the existing `2.125 JOD` assertion. The API already returned the price. | [Show it](refactoring_log.md#v070-browser-regression) beside the quantity. |
+
+No assertion, timeout or skip was relaxed.
+
+| Check after the corrections, 31 December 2026, Windows | Result |
+|---|---|
+| `dotnet test MMS.slnx --no-build` | 188 passed |
+| `dotnet ef migrations has-pending-model-changes` | No changes |
+| Frontend build and `npm run check` in `tests/browser` | Passed |
+| spare-parts.spec, three repeats at each of five widths | 15 of 15 passed |
+| Full browser suite on a new isolated database | 485 passed, 4 intended skips, zero failed |
+| Migration of a populated v0.5.0 review database copy, the same schema as v0.6.0 | Applied. All rows of the eight existing tables unchanged, integrity and foreign key checks clean |
+
+Limits: Chrome only. The upgraded copy held no preventive schedules. A user who opens the completion address by hand while the start is still being saved can see the outdated status until the page is opened again. The server state stays correct. Student review and manual testing remain pending.
 
 ## Developer setup check
 

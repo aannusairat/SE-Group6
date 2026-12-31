@@ -78,9 +78,9 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 | FR-10 | UC13; SD04 / AD03 | WorkOrder | v0.5.0 | [v0.5.0](#v050-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) | Released |
 | FR-11 | UC10; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | [v0.6.0](#v060-implementation) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | In review |
 | FR-12 | UC11; SD03 / AD02 | PreventiveMaintenanceSchedule | v0.6.0 | [v0.6.0](#v060-implementation) | [ScheduleTests](../tests/Mms.Api.Tests/ScheduleTests.cs) | In review |
-| FR-13 | UC08 | SparePart | v0.7.0 | Pending | Pending | Mapped |
-| FR-14 | UC18; SD04 / AD03 | WorkOrderSparePart, SparePart | v0.7.0 | Pending | Pending | Mapped |
-| FR-15 | UC18; SD04 / AD03 | WorkOrder, WorkOrderSparePart | v0.7.0 | Pending | Pending | Mapped |
+| FR-13 | UC08 | SparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
+| FR-14 | UC18; SD04 / AD03 | WorkOrderSparePart, SparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
+| FR-15 | UC18; SD04 / AD03 | WorkOrder, WorkOrderSparePart | v0.7.0 | [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs), [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | In review |
 | FR-16 | UC04, UC18; SD04 / AD03 (history creation) | WorkOrder, MaintenanceRecord | v0.8.0 | Pending | Pending | Mapped |
 | FR-17 | UC09, UC14, UC18; SD02, SD04 / AD01, AD03 | MaintenanceRequest, MaintenanceRecord, WorkOrder | v0.8.0 | Pending | Pending | Mapped |
 | FR-18 | UC14 | ReportingService | v0.8.0 | Pending | Pending | Mapped |
@@ -244,7 +244,7 @@ The student approved the corrections and the design baseline. Manual acceptance 
 | D12 | FR-21, BR-13, CD01, ERD, [stages](data_model.md#staged-schema-delivery) | [Batch 4](#batch-4-implementation) and [v0.5.0](#v050-implementation) | [Batch 4 upgrade](testing.md#batch-4-migration), [v0.5.0 upgrade](testing.md#v050-work-orders) |
 | D13 | FR-21, BR-13, UC21 | Implemented in Batch 4 | [ActivityLogTests](../tests/Mms.Api.Tests/ActivityLogTests.cs) |
 | D14 | FR-08/11/19, BR-04/11, UC10, UC12, UC19, ERD | Schedule table in [v0.5.0](#v050-implementation). Sensor setup planned for v0.9.0 | [WorkOrderMigrationTests](../tests/Mms.Api.Tests/WorkOrderMigrationTests.cs). Repeated setup run planned |
-| M2 lookups | FR-08/14, BR-05/08/12, UC08, UC12, UC18, CD02 | Technician lookup in [v0.5.0](#v050-implementation). Parts lookup planned for v0.7.0 | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) for technicians. Parts tests planned |
+| M2 lookups | FR-08/14, BR-05/08/12, UC08, UC12, UC18, CD02 | Technician lookup in [v0.5.0](#v050-implementation). Parts lookup in [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) for technicians and parts |
 | L7 | FR-17, UC14, SD07 | Planned for v0.8.0 | Separate downtime and cost totals planned |
 
 ## Batch 4 implementation
@@ -264,7 +264,7 @@ The [test record](testing.md#batch-4-activity-log-and-reopening) covers the loca
 | FR-16, BR-12, UX-020 equipment history | UC04, UC18, SD04 | Planned for v0.8.0 | Planned |
 | NFR-09, A09 final report and contributions | [Plan](incremental_development_plan.md) | Baseline reconciled in Batch 1. Report and contributions planned for v1.0.0 | Clean setup check planned |
 | BR-04 linked-order limit | UC12, SD02 | [v0.5.0](#v050-implementation) | [Mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050) passed |
-| D15, D16 | FR-13/14/19, UC08, UC18, UC19 | Planned for v0.7.0 and v0.9.0 | Role and repeated-setup tests planned |
+| D15, D16 | FR-13/14/19, UC08, UC18, UC19 | D15 in [v0.7.0](#v070-implementation). D16 planned for v0.9.0 | Role tests in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs). Repeated-setup tests planned |
 
 ## Batch 5 implementation
 
@@ -323,11 +323,11 @@ The [test record](testing.md#v060-preventive-maintenance) states which checks ar
 
 ## v0.7.0 implementation
 
-The implementation and test source are on `feature/spare-parts-costs`. Test results are pending; see [v0.7.0 testing](testing.md#v070-spare-parts-and-maintenance-costs).
+The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix on `fix/v0.7.0-regression` is not yet merged. With the fix, the automated tests pass; see [v0.7.0 testing](testing.md#v070-browser-regression). Student review is pending.
 
 | Requirement | Design | Implementation | Evidence |
 |---|---|---|---|
-| FR-13, D15 | UC08, ERD, [security decisions](security.md#final-design-security-decisions) | [SparePartsController](../src/backend/Controllers/SparePartsController.cs), [inventory service](../src/backend/Services/AdministrationService.SpareParts.cs), [SpareParts](../src/frontend/src/SpareParts.tsx) | WorkOrderTests: supervisor prices, administrator mutations and stale inventory; `spare-parts.spec`: inventory workflow. Pending execution |
-| FR-14, BR-08, D05, D15 | UC18, SD04, AD03, ERD | [WorkOrderService](../src/backend/Services/WorkOrderService.cs), [WorkOrderSparePart](../src/backend/Domain/WorkOrderSparePart.cs), [completion form](../src/frontend/src/WorkOrders.tsx) | WorkOrderTests: technician resource access, positive unique quantities, insufficient stock rollback, deduction and competing completions. Pending execution |
-| FR-15, BR-09, D04 | UC18, SD04, AD03, ERD | WorkOrderService computes usage-time parts and total cost; [migration](../src/backend/Data/Migrations/20261231000000_AddSparePartsCosts.cs) stores historical prices | WorkOrderTests: price-at-use and cost totals; `spare-parts.spec`: technician privacy and supervisor cost view. Pending execution |
-| NFR-01/02/05/07 | D15, BR-08, BR-09, BR-15 | SparePartsController, AdministrationService, WorkOrderService, EF concurrency mapping | Integration tests are authored; real SQLite and role checks pending |
+| FR-13, D15 | UC08, ERD, [security decisions](security.md#final-design-security-decisions) | [SparePartsController](../src/backend/Controllers/SparePartsController.cs), [inventory service](../src/backend/Services/AdministrationService.SpareParts.cs), [SpareParts](../src/frontend/src/SpareParts.tsx) | WorkOrderTests: supervisor prices, administrator mutations and stale inventory; `spare-parts.spec`: inventory workflow. Passed |
+| FR-14, BR-08, D05, D15 | UC18, SD04, AD03, ERD | [WorkOrderService](../src/backend/Services/WorkOrderService.cs), [WorkOrderSparePart](../src/backend/Domain/WorkOrderSparePart.cs), [completion form](../src/frontend/src/WorkOrders.tsx) | WorkOrderTests: technician resource access, positive unique quantities, insufficient stock rollback, deduction and competing completions. Passed |
+| FR-15, BR-09, D04 | UC18, SD04, AD03, ERD | WorkOrderService computes usage-time parts and total cost; [migration](../src/backend/Data/Migrations/20261231000000_AddSparePartsCosts.cs) stores historical prices | WorkOrderTests: price-at-use and cost totals; `spare-parts.spec`: technician privacy and supervisor cost view. Passed |
+| NFR-01/02/05/07 | D15, BR-08, BR-09, BR-15 | SparePartsController, AdministrationService, WorkOrderService, EF concurrency mapping | WorkOrderTests on SQLite, including role checks. Passed |

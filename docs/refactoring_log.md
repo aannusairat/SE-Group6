@@ -165,3 +165,10 @@ Closure:
 |---|---|---|
 | [Auth](../src/frontend/src/Auth.tsx), [Form](../src/frontend/src/ui/Form.tsx), Work orders | Any 401 removes the page, so a technician who typed for longer than the session lasts lost the whole completion. A new browser test reproduced it. | The entries stay in memory and return to the same user on the same order. See the [controls](security.md#v050-controls). The test passes at five widths. |
 | [requests.spec](../tests/browser/specs/requests.spec.ts) | An older test could reload before its request was sent and then failed at random. | It waits for the lost answer first. Repeated runs are in [testing](testing.md#v050-closure). |
+
+## v0.7.0 browser regression
+
+| Module | Reason | Change and result |
+|---|---|---|
+| [Work orders](../src/frontend/src/WorkOrders.tsx) | The supervisor could not see the unit price recorded at usage (BR-08, D15), although the API returned it. | Each used part shows its unit price before the line total. Technicians still receive no prices from the server. |
+| [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | It did not wait for the start and left a required answer empty. | It waits for the saved start and answers the question. Causes and results are in [testing](testing.md#v070-browser-regression). |
