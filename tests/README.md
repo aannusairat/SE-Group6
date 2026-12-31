@@ -20,6 +20,8 @@ The automated tests use xUnit. Integration tests send real HTTP requests to the 
 | [ListSupportTests](Mms.Api.Tests/ListSupportTests.cs) | List totals, search in any letter case, status counts and suggestions, with role limits | FR-02, FR-05, FR-06, UX-028 |
 | [WorkOrderTests](Mms.Api.Tests/WorkOrderTests.cs) | Work order creation, access, execution, reassignment, review, spare part stock and pricing, and competing changes | FR-08–FR-10, FR-13–FR-15, BR-04–BR-06, BR-08–BR-10 |
 | [ScheduleTests](Mms.Api.Tests/ScheduleTests.cs) | Preventive schedules, overdue rules, one order per due date, both work order sources and competing changes | FR-08, FR-11, FR-12, BR-04, BR-07 |
+| [ReportingTests](Mms.Api.Tests/ReportingTests.cs) | Maintenance history, dashboard, response times, and downtime and cost for each source, with role limits | FR-16–FR-18, BR-09, BR-10, BR-12 |
+| [ScheduledTaskTests](Mms.Api.Tests/ScheduledTaskTests.cs) | Saved task of preventive orders, proof for older orders, upgrade, downgrade and rollback | BR-07, NFR-05 |
 | [MonitoringTests](Mms.Api.Tests/MonitoringTests.cs) | Sensor setup, simulated readings, thresholds, alerts, scheduler failures and shutdown, access, upgrade and downgrade | FR-19, FR-20, BR-11, BR-12, NFR-05 |
 | [WorkOrderMigrationTests](Mms.Api.Tests/WorkOrderMigrationTests.cs) | Extension of a populated activity log, rollback, downgrade | FR-21, NFR-05 |
 
@@ -59,6 +61,7 @@ The script builds MMS, fills a new isolated database with synthetic records, ins
 | [work-orders](browser/specs/work-orders.spec.ts) | Creation, work, completion, review, reassignment, lost responses and conflicts |
 | [spare-parts](browser/specs/spare-parts.spec.ts) | Inventory access, technician stock use, role privacy and historical costs |
 | [schedules](browser/specs/schedules.spec.ts) | Schedules, preventive orders, deactivation, conflicts and lost responses |
+| [reporting](browser/specs/reporting.spec.ts) | Equipment history by role, dashboard links, reports and retry |
 | [monitoring](browser/specs/monitoring.spec.ts) | Readings, alerts, equipment sensors, role limits and the running simulation |
 | [search](browser/specs/search.spec.ts) | Search in any letter case on every list |
 | [states](browser/specs/states.spec.ts), [recovery](browser/specs/recovery.spec.ts) | Loading, errors and defects found by the Batch 5 review |

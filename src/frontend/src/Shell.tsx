@@ -12,6 +12,8 @@ const everyone: Role[] = ['Administrator', 'Supervisor', 'Technician']
 
 // One list drives the navigation, breadcrumbs and access messages. The server enforces access.
 export const destinations: Destination[] = [
+  { section: 'dashboard', label: 'Dashboard', icon: 'dashboard', group: 'Overview', roles: ['Administrator', 'Supervisor'] },
+  { section: 'reports', label: 'Reports', icon: 'report', group: 'Overview', roles: ['Administrator', 'Supervisor'] },
   { section: 'work-orders', label: 'My work orders', icon: 'wrench', group: 'Operations', roles: ['Technician'] },
   { section: 'requests', label: 'Maintenance requests', icon: 'requests', group: 'Operations', roles: ['Supervisor'] },
   { section: 'requests', label: 'My maintenance requests', icon: 'requests', group: 'Operations', roles: ['Technician'] },
@@ -26,7 +28,7 @@ export const destinations: Destination[] = [
   { section: 'account', label: 'My account', icon: 'user', group: 'Settings', roles: everyone },
 ]
 
-export const landing: Record<Role, string> = { Administrator: 'equipment', Supervisor: 'requests', Technician: 'work-orders' }
+export const landing: Record<Role, string> = { Administrator: 'dashboard', Supervisor: 'dashboard', Technician: 'work-orders' }
 
 export const destinationFor = (role: Role, section: string) =>
   destinations.find(item => item.section === section && item.roles.includes(role))

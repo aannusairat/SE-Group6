@@ -133,6 +133,9 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
             table.HasCheckConstraint("CK_ORDER_Source",
                 "(request_id IS NOT NULL AND schedule_id IS NULL AND scheduled_due_date IS NULL)"
                 + " OR (request_id IS NULL AND schedule_id IS NOT NULL AND scheduled_due_date IS NOT NULL)");
+            // Older preventive orders may have no saved task, so its absence is allowed.
+            table.HasCheckConstraint("CK_ORDER_ScheduledTask",
+                "scheduled_task IS NULL OR (schedule_id IS NOT NULL AND length(trim(scheduled_task)) BETWEEN 1 AND 2000)");
             table.HasCheckConstraint("CK_ORDER_Priority", "priority IN ('Low', 'Medium', 'High')");
             // Each status needs the times of every step before it and none of the later ones (BR-06, BR-09).
             table.HasCheckConstraint("CK_ORDER_State",
@@ -157,6 +160,9 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         order.Property(o => o.RequestId).HasColumnName("request_id");
         order.Property(o => o.ScheduleId).HasColumnName("schedule_id");
         order.Property(o => o.ScheduledDueDate).HasColumnName("scheduled_due_date");
+        // EF rejects any later change, so the order keeps the task it was created with (D18).
+        order.Property(o => o.ScheduledTask).HasColumnName("scheduled_task").HasMaxLength(2000)
+            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
         order.Property(o => o.CreatedBy).HasColumnName("created_by");
         order.Property(o => o.AssignedTo).HasColumnName("assigned_to");
         order.Property(o => o.ReviewedBy).HasColumnName("reviewed_by");

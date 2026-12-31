@@ -77,7 +77,7 @@ The design assumes one backend deployment with an internal simulation task and a
 | Application | ASP.NET Core Web API on .NET 10, DI, OpenAPI, cookie authentication and Identity password hashing | Controllers handle HTTP and DTOs. Services coordinate business rules and domain classes. See [security](security.md). |
 | Data | EF Core 10, SQLite, local dotnet-ef | One backend-owned database. Apply migrations explicitly. Start with FACILITY and one sample row. |
 
-Use xUnit for automated tests. The first request path is browser → GET /api/health → health service → EF Core → SQLite. It checks database readiness without returning facility data. Future FR-19 uses an in-process BackgroundService for the internal scheduler and scoped sensor worker. No scheduler ran at that stage. It arrived with [v0.9.0](#19-v090-implementation).
+Use xUnit for automated tests. The first request path is browser → GET /api/health → health service → EF Core → SQLite. It checks database readiness without returning facility data. Future FR-19 uses an in-process BackgroundService for the internal scheduler and scoped sensor worker. No scheduler ran at that stage. It arrived with [v0.9.0](#20-v090-implementation).
 
 ## 9. Historical baseline review
 
@@ -199,13 +199,24 @@ Schedules use the existing table, tiers and packages. [MaintenanceService](../sr
 - Creating an order checks the schedule version, the due date the supervisor saw, the active state and the technician after it holds the SQLite writer. The order and the next due date are saved in one transaction.
 - `WorkOrderService` and the Activity log join the request and the schedule as optional sources and take the equipment from the one that exists.
 - Overdue is calculated when a list is read. Nothing stores it, so it cannot become outdated.
+- Since v0.9.0 the order saves the task of its schedule (D20). `originalTaskMissing` marks an older order that shows the current text instead.
 - The request and schedule pages share one order dialog and one equipment picker.
 
 ## 18. v0.7.0 implementation
 
 `SparePartsController` exposes the paged inventory boundary. `AdministrationService` checks D15 for each list request and owns inventory updates, while `WorkOrderService` completes the order with any submitted part quantities. `SparePart` validates inventory and stock changes; `WorkOrderSparePart` stores the usage-time price. `MmsDbContext` maps both staged tables. Completion writes part usage, stock changes, the maintenance record and the completed work order in one SQLite transaction. The browser shows administrators the inventory editor, supervisors read-only inventory and technicians only unpriced available quantities while an assigned order is InProgress.
 
-## 19. v0.9.0 implementation
+## 19. v0.8.0 implementation
+
+[ReportingService](../src/backend/Services/ReportingService.cs) has the three read operations of CD02. The [reporting API](../CONTRIBUTING.md#reporting-api) lists the routes. No table, migration or package was added.
+
+- History, downtime, costs and durations are calculated from the work orders, maintenance records, part usage and activity events when they are read.
+- A work order takes its equipment from its request or schedule, as in the work order list.
+- SQLite stores decimals as text. The service therefore reads the cost of each completed order and adds the exact values itself. The report reads all completed orders and decisions, which suits a single facility.
+- The dashboard counts equipment through AdministrationService. It counts requests, orders and schedules itself, because administrators may see these totals but not the lists behind them.
+- The separate reads are not one snapshot. A change between them can show for a moment, as in the lists.
+
+## 20. v0.9.0 implementation
 
 | Part | Role |
 |---|---|

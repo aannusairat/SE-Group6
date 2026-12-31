@@ -6,10 +6,10 @@ import { EquipmentSensors } from './Monitoring'
 import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
 import { useListState, useMounted, useRouter, useUnsaved } from './router'
 import { Button, LinkButton } from './ui/Button'
-import { DataTable, Facts, FilterSelect, Metrics, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
+import { DataTable, Facts, FilterSelect, Metrics, PageHeader, Pagination, Panel, SearchField, type Column } from './ui/Data'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
 import { Combobox, SelectField, TextField, useForm, type Option } from './ui/Form'
-import { AssetTag, CalendarDate, DateTime, StatusBadge, statusLabel, UserText } from './ui/Format'
+import { AssetTag, CalendarDate, DateTime, Downtime, Money, StatusBadge, statusLabel, UserText } from './ui/Format'
 import { text, trimText } from './ui/validate'
 
 export type EquipmentStatus = 'Operational' | 'UnderMaintenance' | 'OutOfService'
@@ -103,6 +103,46 @@ function EquipmentList() {
   </>
 }
 
+// The last three values are empty for technicians, who read summaries only (BR-12).
+interface CompletedWork {
+  source: string
+  completedAt: string
+  maintenanceDescription: string
+  downtimeSeconds: number
+  workOrderId: number | null
+  technicianName: string | null
+  totalCost: number | null
+}
+
+function MaintenanceHistory({ equipmentId }: { equipmentId: number }) {
+  const role = useAuth().user?.role
+  const [number, setNumber] = useState(1)
+  const page = usePage<CompletedWork>('equipment/' + equipmentId + '/history', { page: number, pageSize: 10 }, setNumber)
+  // Technicians receive no work order number, so the place in the list identifies a row.
+  const rows = (page.items ?? []).map((item, index) => ({ ...item, key: page.first + index }))
+  const detailed: Column<CompletedWork>[] = role === 'Technician' ? [] : [
+    { header: 'Technician', cell: row => <UserText>{row.technicianName}</UserText> },
+    { header: 'Total cost', width: '9rem', cell: row => <Money>{row.totalCost ?? 0}</Money> },
+  ]
+  return <ListPanel label="Maintenance history">
+    <header className="list-head"><h2>Maintenance history</h2></header>
+    <ListBody label="maintenance history" page={page} empty={<EmptyState title="No completed maintenance yet">
+      Completed work orders for this equipment appear here.
+    </EmptyState>}>
+      <DataTable caption="Maintenance history" rows={rows} busy={page.busy} rowKey={row => row.key} columns={[
+        { header: 'Completed', width: '11rem', cell: row => <DateTime value={row.completedAt} /> },
+        { header: 'Work done', kind: 'title', cell: row => role === 'Supervisor' && row.workOrderId
+          ? <a className="row-title" href={'#work-orders/' + row.workOrderId}><UserText>{row.maintenanceDescription}</UserText></a>
+          : <UserText>{row.maintenanceDescription}</UserText> },
+        { header: 'Type', width: '7.5rem', cell: row => row.source },
+        { header: 'Downtime', width: '8.5rem', cell: row => <Downtime seconds={row.downtimeSeconds} /> },
+        ...detailed,
+      ]} />
+      <Pagination label="Maintenance history" page={number} pageSize={10} total={page.total} disabled={page.busy} onPage={setNumber} />
+    </ListBody>
+  </ListPanel>
+}
+
 function EquipmentDetails({ item, back }: { item: Item; back: { href: string; label: string } }) {
   const role = useAuth().user?.role
   const admin = role === 'Administrator'
@@ -132,6 +172,7 @@ function EquipmentDetails({ item, back }: { item: Item; back: { href: string; la
         ]} />
       </Panel>
     </div>
+    <MaintenanceHistory equipmentId={item.equipmentId} />
   </>
 }
 

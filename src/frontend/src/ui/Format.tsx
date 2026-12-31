@@ -40,6 +40,11 @@ export function duration(seconds: number) {
   return parts.filter(([value]) => value).map(([value, unit]) => formatNumber(value) + ' ' + unit).join(' ')
 }
 
+// Zero means that the equipment was never stopped.
+export function Downtime({ seconds }: { seconds: number }) {
+  return seconds ? <span className="figures">{duration(seconds)}</span> : <Empty>None</Empty>
+}
+
 export function Empty({ children = 'Not provided' }: { children?: string }) {
   return <span className="empty-value">{children}</span>
 }

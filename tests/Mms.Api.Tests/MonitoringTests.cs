@@ -542,7 +542,7 @@ public sealed class MonitoringTests : MmsApiTest
             Task<string> Text(string sql) => db.Database.SqlQueryRaw<string>(sql).SingleAsync();
             await db.Database.MigrateAsync("AddSparePartsCosts");
             var before = await Text(rows);
-            Assert.EndsWith("AddMonitoring", Assert.Single(await db.Database.GetPendingMigrationsAsync()));
+            Assert.Equal(new[] { "20261231110240_AddMonitoring", "20261231140202_AddScheduledTask" }, await db.Database.GetPendingMigrationsAsync());
             await db.Database.MigrateAsync();
             Assert.Equal(before, await Text(rows));
             Assert.Equal("ok", await Text("SELECT integrity_check AS Value FROM pragma_integrity_check"));
@@ -562,7 +562,8 @@ public sealed class MonitoringTests : MmsApiTest
         {
             var error = await Assert.ThrowsAsync<SqliteException>(() => db.Database.MigrateAsync("AddSparePartsCosts"));
             Assert.Contains("CK_SensorDataWouldBeLost", error.Message);
-            Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+            // The later step had nothing to lose and was undone first.
+            Assert.EndsWith("AddScheduledTask", Assert.Single(await db.Database.GetPendingMigrationsAsync()));
         });
         Assert.Equal((1, 1, 1), await Totals());
     }

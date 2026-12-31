@@ -231,7 +231,7 @@ function ScheduleForm({ item, back }: { item?: Schedule; back: Back }) {
           {!saved && <EquipmentPicker field={form.field('equipment')} picked={picked} setPicked={setPicked}
             accept={text => form.accept('equipment', text)} hint="Choose the machine that needs regular maintenance." />}
           <TextField {...form.field('task')} label="Maintenance task" rows={4} limit={2000}
-            hint={saved?.lastWorkOrderId ? 'Work orders already created from this schedule show the new text too.' : 'Say what the technician must do each time.'} />
+            hint={saved?.lastWorkOrderId ? 'Work orders already created from this schedule keep their saved task.' : 'Say what the technician must do each time.'} />
           <TextField {...form.field('intervalDays')} label="Days between maintenance" inputMode="numeric" hint="For example 7 for weekly or 30 for monthly." />
           <TextField {...form.field('nextDueDate')} label="Next due date" type="date" hint="A past date shows the schedule as overdue." />
           {saved && <SelectField {...form.field('state')} label="Schedule status" options={[['Active', 'Active'], ['Inactive', 'Inactive']]}

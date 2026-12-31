@@ -242,9 +242,9 @@ The [student brief](../prompts/v0.6.0-preventive-maintenance.md) defines this sc
 | Due work · FR-12 | Overdue and upcoming schedules, most urgent first, with search, filters and totals |
 | Preventive orders · FR-08, BR-04, BR-07 | One order per due date, which moves the schedule to its next date. Execution is the same as for corrective orders |
 
-### v0.6.0 defaults awaiting approval
+### v0.6.0 approved defaults
 
-The approved design does not settle these points. The code uses the default below.
+The approved design did not settle these points. The student approved them on 31 December 2026. D20 replaces the first default for the task text.
 
 | Point | Default |
 |---|---|
@@ -253,7 +253,7 @@ The approved design does not settle these points. The code uses the default belo
 | Next date | Due date plus interval, as BR-07 says. A schedule that is several intervals late therefore stays overdue until each due date has an order or a supervisor edits the date |
 | Limits | Interval from 1 to 3650 days. Due date from 2000 to 2100. A past due date is allowed |
 | Used due date | A schedule cannot return to a due date that already has an order |
-| Task text | Existing orders show the current text of their schedule, because the approved schema has no copy on the order |
+| Task text · D20 | A preventive order saves the task of its schedule when it is created and never changes it. This follows D18. An older order keeps its text only when the original is [proved](data_model.md#v090-scheduled-task-migration). Otherwise it shows the current text with the label "Current schedule task. The original was not recorded." The first default showed the current text for every order |
 | Activity log | No schedule events, because the approved event list has none |
 
 ## v0.7.0 implementation
@@ -266,9 +266,33 @@ The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment
 | Part usage · FR-14, BR-08 | Assigned technician can select quantities only for their own InProgress order. Completion rejects duplicate or insufficient quantities. |
 | Cost · FR-15, BR-09 | Usage stores price at completion; stock deduction, usage, maintenance record and completion share one transaction. Supervisor work order details calculate parts and total costs. |
 
+## v0.8.0 implementation
+
+The [task prompt](../prompts/v0.8.0-history-reporting.md) defines this increment. [Traceability](traceability_matrix.md#v080-implementation) holds the mapping. It is merged into `dev` by PR #12 at `371d273`. Student review and manual acceptance are pending.
+
+| Task | Implemented |
+|---|---|
+| History · FR-16, BR-12, UX-020 | Completed and reviewed work of both sources in the equipment details, in pages. Technicians read a summary |
+| Dashboard · FR-18, D09, UX-023 | Totals by status, requests waiting longest, next schedules, recent work and the newest sensor alerts. First page for administrators and supervisors |
+| Reports · FR-17, D05, D08, L7 | First response, review cycles, and downtime and cost for each source |
+
+### v0.8.0 approved defaults
+
+The approved design did not settle these points. The student approved all five on 31 December 2026, and the code uses them. One earlier point is closed: FR-18 requires sensor alerts on the dashboard, and the [integration](testing.md#v080-and-v090-integration) with v0.9.0 added them.
+
+| Point | Default |
+|---|---|
+| History for technicians | Type, completion time, maintenance details and downtime. No cost, because D15 hides prices from them |
+| Links for administrators | None to requests, work orders or schedules, which they cannot open |
+| Report period | All recorded work, without a date filter |
+| Average duration | The mean of all answered requests or decided cycles, with the longest beside it |
+| Short lists | Five entries each |
+
+**BR-12 wording.** BR-12 and UC04 did not say what a summary contains, so the full maintenance details in the history seemed to conflict with them. On 31 December 2026 the student approved wording that names the fields, and a hint beside the maintenance details. Access is unchanged.
+
 ## v0.9.0 implementation
 
-The [student brief](../prompts/v0.9.0-simulated-iot-monitoring.md) defines this scope. [Traceability](traceability_matrix.md#v090-implementation) holds the mapping. On `feature/iot-monitoring`, in review and not merged.
+The [student brief](../prompts/v0.9.0-simulated-iot-monitoring.md) defines this scope. [Traceability](traceability_matrix.md#v090-implementation) holds the mapping. On `feature/iot-monitoring`, integrated with v0.8.0, in review and not merged into `dev`.
 
 | Task | Implemented |
 |---|---|

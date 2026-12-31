@@ -148,6 +148,16 @@ Activation and self-service password change above are now implemented. [Batch 4]
 
 **Remaining limits.** Schedule changes are not in the Activity log. The task is free text and can hold personal data.
 
+## v0.8.0 controls
+
+- **Access.** Every signed-in user reads the maintenance history. Only administrators and supervisors read the dashboard and reports, and technicians receive 403. The controller and the service both check the role and the session.
+- **Exposure.** Technicians see the type of work, completion time, maintenance details and downtime. The server sends them no work order number, technician name or cost. No reporting route returns the text of a request.
+- **Administrators.** They see request, work order and schedule numbers with their equipment, and the task text of due schedules, on the dashboard. The lists and records behind them still return 403, so the page shows no links to them.
+- **Sensor alerts.** The dashboard shows the newest alerts. Its readers are the same roles that may read the monitoring page (BR-12).
+- **Integrity.** All three routes only read. They add no way to change a completed order.
+
+**Remaining limits.** Maintenance details are free text that every signed-in user can read, as BR-12 allows. A hint beside the field asks technicians for technical details only, without personal or confidential information. MMS cannot check this.
+
 ## v0.9.0 controls
 
 - **Access.** Only administrators and supervisors read sensors, readings and alerts. The controller and the service both check the role. Technicians receive 403, and their pages request no sensor data.

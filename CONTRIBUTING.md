@@ -4,7 +4,7 @@
 
 1. Read [AGENTS.md](AGENTS.md), its [course rules](AGENTS.md#course-rules) and the scope in the [increment plan](docs/incremental_development_plan.md).
 2. Complete the [first-time setup](README.md#first-time-setup).
-3. Create a short-lived `feature/<scope>` branch from the latest `dev`. The current release is `v0.5.0` at `b09499d`.
+3. Create a short-lived `feature/<scope>` branch from the latest `dev`. The current release is `v0.7.1` at `8f90ace`.
 4. Check the relevant requirements, use cases and diagrams against `v0.4.0-design` at `66baca2` and the [approved decisions](docs/enhancement_checklist.md). Get student approval for changes to the requirements, security, architecture or logical schema.
 5. Run the baseline before changing executable code. Use separate test databases and synthetic data. Keep local settings, keys, credentials, data, logs, dependencies and build output outside Git.
 
@@ -107,7 +107,7 @@ Write the activity event in the same transaction as the change it records. Add n
 | POST /api/work-orders/{id}/reassign | Supervisor | Send expectedVersion, technicianId, reason and `confirmed: true` |
 | POST /api/work-orders/{id}/review | Supervisor | Send expectedVersion |
 
-Each order has a `source`, Corrective or Preventive, and a `description` from its request or schedule. The details add `requestId`, or `scheduleId` and `scheduledDueDate`.
+Each order has a `source`, Corrective or Preventive, and a `description`: the text of its request, or the task saved from its schedule. `originalTaskMissing` is true for an older preventive order whose original task is unknown. Its `description` is then the current text of the schedule. The details add `requestId`, or `scheduleId` and `scheduledDueDate`.
 
 The [security controls](docs/security.md#v050-controls) list the 409 problem types. In development, the running API also serves its [OpenAPI document](https://localhost:7180/openapi/v1.json).
 
@@ -125,6 +125,16 @@ Supervisors only.
 | POST /api/schedules/{id}/work-order | Send expectedVersion, expectedDueDate, technicianId and priority. Return the workOrderId and advance the due date |
 
 The [security controls](docs/security.md#v060-controls) list the 409 problem types.
+
+## Reporting API
+
+| Route | Access | Behavior |
+|---|---|---|
+| GET /api/equipment/{id}/history | Signed in | List completed work of the equipment in pages, newest first. `workOrderId`, `technicianName` and `totalCost` are null for technicians |
+| GET /api/dashboard | Administrator, Supervisor | Totals by status for equipment, requests, work orders and schedules, with up to five waiting requests, due schedules, completed orders and sensor alerts |
+| GET /api/reports | Administrator, Supervisor | First response and review-cycle durations in seconds, downtime and cost totals for each source, and the five pieces of equipment with the most downtime |
+
+These routes only read. A duration is null when nothing was measured. Downtime is zero when there was no shutdown.
 
 ## Review and release
 

@@ -204,3 +204,12 @@ The student approved three small changes on 31 December 2026. Evidence is in [te
 | Monitoring, [components.css](../src/frontend/src/ui/components.css) | In the Sensors panel, the status almost touched the value. | Both share one row with the standard spacing and wrap when the space is narrow. |
 
 An independent review of these changes and of the [equipment test correction](testing.md#v090-failures-and-corrections) found no product defect. It found three Low issues. The Refresh test did not notice a failed refresh, so two assertions changed places. The statement on query time was too broad, and one testing note was out of date. All three are corrected.
+
+### v0.9.0 scheduled task
+
+The student approved D20 on 31 December 2026. Evidence is in [testing](testing.md#scheduled-task-and-summary-wording).
+
+| Module | Problem | Change |
+|---|---|---|
+| [WorkOrder](../src/backend/Domain/WorkOrder.cs), [WorkOrderService](../src/backend/Services/WorkOrderService.cs) | Editing a schedule changed the task shown on its completed orders, against the intent of D18. | The order saves the task when it is created. Older orders keep it only when it is proved. |
+| [Schedules](../src/frontend/src/Schedules.tsx) | Medium, found by the independent review. The edit form said that existing orders show the new text, which was no longer true. | It says that they keep their saved task. |

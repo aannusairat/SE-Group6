@@ -36,6 +36,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AdministrationService>();
 builder.Services.AddScoped<MaintenanceService>();
 builder.Services.AddScoped<WorkOrderService>();
+builder.Services.AddScoped<ReportingService>();
 builder.Services.AddScoped<MonitoringService>();
 builder.Services.AddScoped<SensorWorker>();
 builder.Services.AddScoped<SensorSetup>();

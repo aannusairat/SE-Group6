@@ -50,7 +50,7 @@ The sign-in panel has three parts: the wordmark at the top, the product name wit
 | [Dialog](../src/frontend/src/ui/Dialog.tsx) | `Dialog` as modal, side sheet or navigation drawer, and `ConfirmDialog` |
 | [Feedback](../src/frontend/src/ui/Feedback.tsx) | `Notice`, `EmptyState`, `LoadError`, `Skeleton`, `useToast` |
 | [Form](../src/frontend/src/ui/Form.tsx) | `useForm`, `TextField`, `SelectField`, `PasswordField`, `Combobox` |
-| [Format](../src/frontend/src/ui/Format.tsx) | `DateTime`, `CalendarDate`, `duration`, `UserText`, `AssetTag`, `RecordId`, `StatusBadge`, `Priority` |
+| [Format](../src/frontend/src/ui/Format.tsx) | `DateTime`, `CalendarDate`, `duration`, `Downtime`, `UserText`, `AssetTag`, `RecordId`, `StatusBadge`, `Priority` |
 | [Icon](../src/frontend/src/ui/Icon.tsx) | One line icon set and the `Wordmark` |
 | [validate](../src/frontend/src/ui/validate.ts) | Field rules that mirror the server. The server decides. |
 
@@ -69,6 +69,8 @@ The sign-in panel has three parts: the wordmark at the top, the product name wit
 **Forms.** Errors appear beside the field when the user leaves it or submits. The first error gets the focus. Drafts stay after a refused or lost save. The work completion form also returns its entries when the same user signs in after an expired session. Leaving a changed form asks first, including Back, sign-out and closing the tab.
 
 **Amounts.** `Money` shows costs as `12.500 JOD`. Labels of cost fields name the currency.
+
+**Dashboard and reports.** `Metrics` cells filter a list, link to one with `href`, or show plain figures. Use a link only if the role can open the target. `Downtime` shows None for zero. A duration that was never measured says so instead of showing zero.
 
 **Saving.** A message confirms the result. If nothing changed, it says "No changes to save". If someone else saved first, the user compares both versions and chooses.
 

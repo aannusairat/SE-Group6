@@ -743,6 +743,11 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("scheduled_due_date");
 
+                    b.Property<string>("ScheduledTask")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("scheduled_task");
+
                     b.Property<DateTime?>("StartedAt")
                         .HasColumnType("TEXT")
                         .HasColumnName("started_at");
@@ -783,6 +788,8 @@ namespace Mms.Api.Data.Migrations
                             t.HasCheckConstraint("CK_ORDER_Description", "length(trim(maintenance_description)) BETWEEN 1 AND 2000");
 
                             t.HasCheckConstraint("CK_ORDER_Priority", "priority IN ('Low', 'Medium', 'High')");
+
+                            t.HasCheckConstraint("CK_ORDER_ScheduledTask", "scheduled_task IS NULL OR (schedule_id IS NOT NULL AND length(trim(scheduled_task)) BETWEEN 1 AND 2000)");
 
                             t.HasCheckConstraint("CK_ORDER_Source", "(request_id IS NOT NULL AND schedule_id IS NULL AND scheduled_due_date IS NULL) OR (request_id IS NULL AND schedule_id IS NOT NULL AND scheduled_due_date IS NOT NULL)");
 

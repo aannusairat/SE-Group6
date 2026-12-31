@@ -4,13 +4,13 @@ The [ERD](../uml/ERD/erd_diagram.drawio) is derived from the [domain class diagr
 
 ## Normalization
 - Each field stores one value (1NF). Used spare parts use a junction table with the composite key (work_order_id, spare_part_id); quantity and the historical unit price depend on that usage (2NF).
-- Non-key attributes describe their own entity (3NF). Equipment, facility, user and part details are referenced rather than duplicated. Work order equipment is derived from its sole request or schedule source. The source equipment is fixed after creation; to move a preventive schedule to different equipment, deactivate it and create a new schedule.
+- Non-key attributes describe their own entity (3NF). Equipment, facility, user and part details are referenced rather than duplicated. Two values are saved as they were at that moment, because their source can change later: the unit price of a used part and the scheduled task of a preventive order. Work order equipment is derived from its sole request or schedule source. The source equipment is fixed after creation; to move a preventive schedule to different equipment, deactivate it and create a new schedule.
 - Total cost, response time, downtime and equipment maintenance history are derived, not stored redundantly. A maintenance record is created on completion, with work_order_id as its primary and foreign key and both downtime timestamps null for zero downtime.
 
 ## Main constraints
 - After initialization the account service enforces at least one active Administrator across USERS rows in a single write transaction. BR-02 requires no additional columns or tables.
 - Unique user email, equipment asset tag, corrective request per order, preventive (schedule_id, scheduled_due_date), used-part pair, sensor (sensor_id, recorded_at), alert per reading and maintenance record per work order. Apply source uniqueness only to non-null source keys (filtered/partial unique indexes if needed).
-- Exactly one work order source; scheduled_due_date is present only for preventive orders. Create the order and advance the schedule in a single transaction.
+- Exactly one work order source; scheduled_due_date is present only for preventive orders, and scheduled_task is allowed only for them. Create the order and advance the schedule in a single transaction.
 - Use positive part quantities and interval days, nonnegative stock and costs, and valid paired downtime timestamps. Completion, usage records, stock changes and maintenance record creation are atomic.
 - Enforce role/ownership checks and lifecycle transitions in the application service layer. Keep historical unit price at usage even if inventory price later changes.
 - The sensor worker stores readings and linked alerts atomically; retries reuse the sample timestamp to prevent duplicates. Threshold exceeded generates an alert. No severity classification or external IoT dependency is required by the revised requirements.
@@ -92,7 +92,7 @@ The ERD and CD01 describe the finished system. Each release creates only the tab
 | v0.5.0 | PREVENTIVE_SCHEDULE, WORK_ORDER, MAINTENANCE_RECORD. Completes ACTIVITY_LOG | Implemented |
 | v0.6.0 | None. Adds schedule functions to the existing table | Implemented, in review |
 | v0.7.0 | SPARE_PART, WORK_ORDER_SPARE_PART | Implemented, in review. [Upgrade checked](testing.md#v070-browser-regression) |
-| v0.9.0 | SENSOR, SENSOR_READING, ALERT | Implemented, in review. [Upgrade checked](testing.md#v090-simulated-iot-monitoring-and-alerts) |
+| v0.9.0 | SENSOR, SENSOR_READING, ALERT. Adds `scheduled_task` to WORK_ORDER | Implemented, in review. [Sensor upgrade](testing.md#v090-simulated-iot-monitoring-and-alerts) and [task upgrade](testing.md#scheduled-task-and-summary-wording) checked |
 
 **ACTIVITY_LOG in B4.** Omit `work_order_id`, `previous_assignee_id`, `new_assignee_id` and the WorkOrderReassigned event. Only `work_order_id` depends on WORK_ORDER. The assignee columns reference USERS and wait because only reassignment uses them. Require exactly one of the four available targets, matching the event family.
 
@@ -114,6 +114,15 @@ The ERD and CD01 describe the finished system. Each release creates only the tab
 - **SENSOR_READING:** a value with three decimals and a UTC time. The unique index on `(sensor_id, recorded_at)` stops a retry from storing a sample twice.
 - **ALERT:** one per reading. The message keeps the value and threshold of that moment.
 - Every foreign key is restricted. A downgrade refuses to run while sensors exist.
+
+### v0.9.0 scheduled task migration
+
+[AddScheduledTask](../src/backend/Data/Migrations/20261231140202_AddScheduledTask.cs) adds the nullable `scheduled_task` to WORK_ORDER (D20). It runs in one transaction and does not rebuild the table. A check allows a task only on preventive orders, with 1 to 2,000 characters.
+
+- **Proof for older orders.** A schedule starts at version 1. Each order and each real edit adds exactly 1, and nothing else writes a schedule. If `version - 1` equals the number of its orders, it was never edited, so its current task is the original and is copied. Any edit, even of the interval or status, leaves NULL, because the original cannot be known.
+- **New orders** always have a task. The domain sets it and EF refuses a later change. The database accepts NULL, because older orders may need it.
+- **Downgrade.** It stops with `CK_ScheduledTasksWouldBeLost` while any task is saved. Restore a backup in that case.
+- **Limit.** Someone who edited the database file directly could have changed a task without its version.
 
 ## Batch 4 physical migration
 

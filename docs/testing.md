@@ -809,6 +809,55 @@ No assertion, timeout or skip was relaxed.
 
 Limits: Chrome only. The upgraded copy held no preventive schedules. A user who opens the completion address by hand while the start is still being saved can see the outdated status until the page is opened again. The server state stays correct. Student review and manual testing remain pending.
 
+## v0.8.0 maintenance history, reports and dashboard
+
+The [prompt](../prompts/v0.8.0-history-reporting.md) defines the scope. The checks on real SQLite were open at handover and passed later in the [integration](#v080-and-v090-integration). The agent's environment could not download the NuGet packages, so EF Core, SQLite and xUnit did not run there.
+
+| Test type | Coverage added |
+|---|---|
+| Integration | 11 cases in [ReportingTests](../tests/Mms.Api.Tests/ReportingTests.cs): history of both sources, privacy, every route by role, response times across reopening, totals for each source, refused intervals, price at use, dashboard |
+| System | 6 tests in [reporting.spec](../tests/browser/specs/reporting.spec.ts) at five widths, and the new pages in the navigation, accessibility and keyboard tests |
+
+### v0.8.0 checks before handover
+
+The agent compiled the backend and ran the API with a temporary in-memory replacement for EF Core, kept outside the repository. This checks the calculations, access rules, routes and pages. It does not check the SQL that EF Core generates, the database constraints or the migrations.
+
+| Check, 31 December 2026, Linux | Result |
+|---|---|
+| Frontend build and `npm run check` in `tests/browser` | Passed |
+| ReportingTests on the replacement | 11 passed |
+| Full browser suite on the replacement | 517 passed, 4 skipped, 16 failed. All 16 are the first cause below |
+| Equipment, reporting, navigation, accessibility and keyboard specs after the correction | 289 passed, 1 failed. See the second cause below |
+
+| Failure | Cause and correction |
+|---|---|
+| Four equipment tests at up to five widths | They expected administrators to start on Equipment. The first page is now Dashboard (UX-023). The tests open Equipment first. |
+| `technician work-orders shows every tab stop`, once | One link was not yet in view when it was checked. It passed in the full run and in five repeats. No cause was confirmed and nothing was changed. |
+| First run of ReportingTests | The tests moved the clock past the 30-minute session. The waits are shorter now. |
+
+### v0.8.0 checks open at handover
+
+All five ran during the [integration](#v080-and-v090-integration).
+
+- [x] `dotnet build MMS.slnx`
+- [x] `dotnet test MMS.slnx` on SQLite
+- [x] `dotnet ef migrations has-pending-model-changes`
+- [x] Full browser suite with `start.ps1 -Test`
+- [x] NFR-04 workload, repeated as the increment plan requires
+
+### v0.8.0 student manual testing
+
+Pending.
+
+- [ ] MT-49 Sign in as an administrator and as a supervisor. Both start on Dashboard. A technician starts on My work orders and has no Dashboard or Reports in the menu.
+- [ ] MT-50 As a supervisor, select Pending under Maintenance requests. The list opens with that filter.
+- [ ] MT-51 As an administrator, open the dashboard. Requests, work orders and schedules have no links.
+- [ ] MT-52 Complete a corrective order with a shutdown of two hours and a cost. The equipment shows it under Maintenance history with the same downtime and cost.
+- [ ] MT-53 Open the same equipment as another technician. The work is listed without the technician name and cost.
+- [ ] MT-54 Complete a preventive order without a shutdown. In Reports, only the preventive row changes and its downtime does not increase.
+- [ ] MT-55 Reject a request, reopen it and approve it. In Reports, the first response count rises by one and the review cycles by two.
+- [ ] MT-56 Repeat MT-50 and MT-52 at 390 px width.
+
 ## v0.9.0 simulated IoT monitoring and alerts
 
 Run on 31 December 2026 on Windows with Chrome. Every database was isolated. Before the change, `dotnet test MMS.slnx` passed 188 of 188.
@@ -895,13 +944,101 @@ For a sensor that is still reporting, the time does not grow with the number of 
 
 Pending. Start with the [review script](../tests/README.md#review-the-interface).
 
-- [ ] MT-49 As a supervisor, open Sensor monitoring and select Alerts. Open one. It names the equipment, reading, threshold and time.
-- [ ] MT-50 Wait 15 seconds and select Refresh. The total grows.
-- [ ] MT-51 Open equipment EQP-000001. The Sensors panel shows both sensors, and View readings lists only that machine.
-- [ ] MT-52 As an administrator, repeat MT-49.
-- [ ] MT-53 As a technician, check that the menu has no Sensor monitoring and the equipment page has no Sensors panel.
-- [ ] MT-54 Follow the README to set up sensors on a development database. Run the command twice. The second run adds nothing.
-- [ ] MT-55 Repeat MT-49 and MT-51 at 390 px width.
+- [ ] MT-57 As a supervisor, open Sensor monitoring and select Alerts. Open one. It names the equipment, reading, threshold and time.
+- [ ] MT-58 Wait 15 seconds and select Refresh. The total grows.
+- [ ] MT-59 Open equipment EQP-000001. The Sensors panel shows both sensors, and View readings lists only that machine.
+- [ ] MT-60 As an administrator, repeat MT-57.
+- [ ] MT-61 As a technician, check that the menu has no Sensor monitoring and the equipment page has no Sensors panel.
+- [ ] MT-62 Follow the README to set up sensors on a development database. Run the command twice. The second run adds nothing.
+- [ ] MT-63 Repeat MT-57 and MT-59 at 390 px width.
+
+## v0.8.0 and v0.9.0 integration
+
+Run on 31 December 2026 on Windows with Chrome, on `feature/iot-monitoring` at `b813413` with `371d273` merged and not committed. Every database was isolated. The active development database was not opened.
+
+| Check | Result |
+|---|---|
+| Backend and frontend builds, `npm run check` in `tests/browser` | Passed, no warnings |
+| `dotnet test MMS.slnx` on SQLite | 239 passed, zero failed: 227 from v0.9.0, 11 from v0.8.0 and 1 new. Five cases were [added later](#integration-findings-and-corrections) |
+| `dotnet ef migrations has-pending-model-changes` | No changes. v0.8.0 has no migration |
+| Full browser suite at five widths, on a new database | 592 passed, zero failed, 4 skipped as before, in 12.3 minutes. Final run, after the corrections below |
+| Upgrade of populated copies from v0.4.0 (activity log), v0.5.0 and v0.7.0 | Applied. No row of an existing table changed, integrity and foreign key checks clean |
+| Reports, dashboard and history of the three upgraded copies | All 60 figures equal a separate calculation made directly from the database: response times, downtime, parts and other costs, totals and history rows |
+| `dotnet publish src/backend -c Release` | Passed. `sensors.json` is identical to the source. The published program served the upgraded copies and the NFR-04 run |
+
+**NFR-04 passed.** The published integrated build, with the same [workload](#v090-simulated-iot-monitoring-and-alerts) as v0.9.0: 50 equipment records, 200 requests, five users at once, 345,816 stored readings and readings added every second. No other test ran at the same time.
+
+| GET | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 61.8 ms | 75.7 ms | 165.5 ms |
+| /api/requests | 100 | 100% | 70.0 ms | 178.0 ms | 252.2 ms |
+| **NFR-04 combined** | 200 | 100% | 65.5 ms | 165.5 ms | 252.2 ms |
+| /api/dashboard | 100 | 100% | 57.3 ms | 78.0 ms | 391.2 ms |
+| /api/reports | 100 | 100% | 49.3 ms | 92.4 ms | 252.9 ms |
+| /api/equipment/1/history | 100 | 100% | 49.1 ms | 91.8 ms | 136.4 ms |
+| /api/monitoring, slowest of its three variants | 100 | 100% | 321.2 ms | 352.8 ms | 375.0 ms |
+
+These times are higher than the 18.3 ms (combined p95) recorded for v0.9.0, because the computer was slower this time. Two alternating runs of the merged build and the unmerged v0.9.0 commit gave a combined p95 of 85.0 and 85.4 ms after the merge, and 88.0 and 97.1 ms before it. The monitoring calls showed no consistent difference either. This database held no completed work, so the times of reports and history show the fixed cost only. The independent review measured 10,000 completed orders without the proxy: about 250 ms for reports and 22 ms for the history.
+
+### Integration findings and corrections
+
+- FR-18, UC14 and SD07 require sensor alerts on the dashboard. v0.8.0 left them out until v0.9.0 created them. The dashboard now shows the five newest, with a link to the alert list. One API test and one browser test cover this.
+- Both increments used MT-49 to MT-55. v0.8.0 keeps its numbers, because it was merged first. The v0.9.0 tests are now MT-57 to MT-63.
+- The first full browser run had 590 passed, **2 failed** and 4 skipped. A link on the dashboard and one on the schedule list were not in view when the keyboard test checked them. Chrome scrolls smoothly to a focused link, which took 73 to 79 ms in six measurements, but the test checked once after 70 ms. The test now waits until the link is in view, for at most one second. The keyboard tests then passed with three repeats (171 passed), and a link kept out of view on purpose still failed. The unexplained failure in the [v0.8.0 record](#v080-checks-before-handover) has the same symptom.
+- An independent review found no defect in the product code. One sentence in [security](security.md) was incomplete and is corrected: administrators also see the task text of due schedules. The new alert test did not notice alerts ordered by time instead of reading. It now does, and it fails with that change.
+- The review found gaps in the v0.8.0 tests. The code was correct. At the student's request, three tests with five cases now close them. After this change only ReportingTests was run again (17 passed, zero failed), because no product code changed. The full suite was not repeated. Each fault below, added on purpose in a copy, failed only its own test:
+  - `TheServiceChecksTheRoleItself`: the role check inside ReportingService was removed.
+  - `CompletedWorkIsOrderedByCompletionTime`: the history was ordered by number, and recent work on the dashboard oldest first.
+  - `TheDashboardFollowsTheLocalDayOfTheFacility`: the dashboard used the UTC day.
+
+### Integration student manual testing
+
+Pending.
+
+- [ ] MT-64 As an administrator and as a supervisor, open Dashboard. Latest sensor alerts shows up to five alerts. View alerts opens the monitoring list with only alerts.
+- [ ] MT-65 As a supervisor, open equipment EQP-000001. Sensors and Maintenance history are both on the page. As a technician, only Maintenance history is.
+- [ ] MT-66 As a supervisor, create a work order from a schedule, then change the task of the schedule. The order, its search and the page of the technician keep the first task. The next order has the new one.
+- [ ] MT-67 As a technician, open Complete work. The hint under Maintenance details asks for technical details only, without personal or confidential information.
+
+### Scheduled task and summary wording
+
+Run on 31 December 2026 on Windows with Chrome, after the integration checks above, with isolated databases. The active development database was not opened. The rules are in [D20](enhancement_checklist.md#v060-approved-defaults) and the [data model](data_model.md#v090-scheduled-task-migration).
+
+| Check | Result |
+|---|---|
+| Backend and frontend builds, `npm run check` | Passed, no warnings |
+| Full backend suite on SQLite, run in two halves | 251 passed, zero failed. 7 are new, in [ScheduledTaskTests](../tests/Mms.Api.Tests/ScheduledTaskTests.cs) |
+| `dotnet ef migrations has-pending-model-changes` | No changes |
+| Full browser suite at five widths, on a new database | 602 passed, zero failed, 4 skipped as before, in 7.1 minutes. Final code |
+| Upgrade of four populated copies: v0.4.0 (activity log), v0.5.0, v0.7.0 and the integration | Applied. No earlier value changed, integrity and foreign key checks clean. All 80 report, dashboard and history figures equal the separate calculation |
+| Saved tasks in the two copies with preventive orders | 11 of 16 proved and saved, 5 left empty in each, as a separate check of every order expected |
+| `dotnet publish src/backend -c Release` | Passed. `sensors.json` is identical to the source |
+
+**The version proof.** Only three operations write a schedule. Creation starts at version 1, a real edit adds 1, and creating an order adds 1 in the same transaction as the order. An unchanged save, a refused write and a failed save add nothing. No code deletes a schedule or an order. The first committed version of the schedule code already counted in this way, and v0.5.0 could not write schedules. One test runs every path.
+
+**NFR-04 passed.** Five users at once, 50 equipment records, 200 requests and 5,000 completed preventive orders, half of them without a saved task. The build before this change and the new build ran in turn, twice each, 100 samples per call. All finished within 3 s.
+
+| GET | p95 before | p95 after |
+|---|---:|---:|
+| **NFR-04 combined** | 22.5 and 27.5 ms | 23.4 and 23.3 ms |
+| /api/work-orders | 17.8 and 27.9 ms | 21.2 and 22.8 ms |
+| /api/work-orders, with a search | 18.9 and 22.2 ms | 19.4 and 17.0 ms |
+| /api/work-orders/77 | 16.8 and 22.2 ms | 18.6 and 20.6 ms |
+| /api/dashboard | 22.3 and 22.1 ms | 26.2 and 20.7 ms |
+| /api/reports | 31.5 and 31.3 ms | 31.5 and 44.0 ms |
+
+The code of the reports did not change. The other calls show no consistent difference.
+
+**Independent review.** It found one Medium defect. The edit form of a schedule still said that existing orders show the new text. The sentence is [corrected](refactoring_log.md#v090-scheduled-task), and a browser test checks it. The reviewer found no way to break the proof, no defect in the migration, the label or the access rules, and all 15 faults added on purpose were caught.
+
+**First run of the new browser tests.** The label test failed at all five widths, because the list was already loaded before the simulated answer was in place. The test now reloads the page. The product was correct.
+
+**Limits.**
+
+- A later correction of a schedule does not reach its open orders. MMS cannot cancel an order.
+- An older order whose original task is unknown shows the current text, with a label. A search can find it by that text.
+- The browser test of the label changes the answer of the server. An API test covers a real order without a saved task.
+- MMS cannot detect personal information in the maintenance details.
 
 ## Developer setup check
 

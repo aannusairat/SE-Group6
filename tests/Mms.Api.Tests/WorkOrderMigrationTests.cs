@@ -80,7 +80,8 @@ public sealed class WorkOrderMigrationTests : MmsApiTest
         await Assert.ThrowsAsync<SqliteException>(() => db.Database.MigrateAsync());
         Assert.Equal(before, await Text(db, Log));
         Assert.Equal(0, await Count(db, "SELECT count(*) AS Value FROM sqlite_master WHERE name IN ('WORK_ORDER', 'PREVENTIVE_SCHEDULE', 'MAINTENANCE_RECORD', 'ACTIVITY_NEW')"));
-        Assert.Equal(new[] { "20261230143015_AddWorkOrders", "20261231000000_AddSparePartsCosts", "20261231110240_AddMonitoring" },
+        Assert.Equal(new[] { "20261230143015_AddWorkOrders", "20261231000000_AddSparePartsCosts", "20261231110240_AddMonitoring",
+            "20261231140202_AddScheduledTask" },
             await db.Database.GetPendingMigrationsAsync());
         await db.Database.ExecuteSqlRawAsync("DROP INDEX IX_ACTIVITY_LOG_work_order_id_activity_id");
         await db.Database.MigrateAsync();
@@ -99,6 +100,7 @@ public sealed class WorkOrderMigrationTests : MmsApiTest
         Assert.Contains("CK_WorkOrdersWouldBeLost", error.Message);
         Assert.Equal(before, await Text(db, Log));
         Assert.Equal(1, await Count(db, "SELECT count(*) AS Value FROM WORK_ORDER") + await Count(db, "SELECT count(*) AS Value FROM PREVENTIVE_SCHEDULE"));
-        Assert.Equal(new[] { "20261231000000_AddSparePartsCosts", "20261231110240_AddMonitoring" }, await db.Database.GetPendingMigrationsAsync());
+        Assert.Equal(new[] { "20261231000000_AddSparePartsCosts", "20261231110240_AddMonitoring",
+            "20261231140202_AddScheduledTask" }, await db.Database.GetPendingMigrationsAsync());
     });
 }

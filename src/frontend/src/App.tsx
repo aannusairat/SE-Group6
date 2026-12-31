@@ -3,10 +3,12 @@ import { Account } from './Account'
 import { Activity } from './Activity'
 import { errorMessage, type User } from './api'
 import { AuthProvider, useAuth } from './Auth'
+import { Dashboard } from './Dashboard'
 import { Equipment } from './Equipment'
 import { Facility } from './Facility'
 import { Entry, Login } from './Login'
 import { Monitoring } from './Monitoring'
+import { Reports } from './Reports'
 import { Requests } from './Requests'
 import { RouterProvider, useRouter } from './router'
 import { destinationFor, landing, Shell } from './Shell'
@@ -19,7 +21,7 @@ import { Users } from './Users'
 import { WorkOrders } from './WorkOrders'
 
 const pages: Partial<Record<string, () => ReactNode>> = {
-  'work-orders': WorkOrders, schedules: Schedules, 'spare-parts': SpareParts, monitoring: Monitoring, equipment: Equipment, requests: Requests, users: Users, activity: Activity, facility: Facility, account: Account,
+  dashboard: Dashboard, reports: Reports, 'work-orders': WorkOrders, schedules: Schedules, 'spare-parts': SpareParts, monitoring: Monitoring, equipment: Equipment, requests: Requests, users: Users, activity: Activity, facility: Facility, account: Account,
 }
 
 function Workspace({ user }: { user: User }) {

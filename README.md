@@ -288,7 +288,7 @@ The MMS will be developed through design checkpoints and functional increments, 
 | v0.7.0 | Merge `bfd5177` into `dev` | Spare parts and maintenance costs |
 | v0.7.1 | PR #11, `8f90ace` | [Spare parts regression fix](docs/testing.md#v070-browser-regression) |
 
-v0.7.1 is the latest tagged checkpoint. v0.9.0, [simulated IoT monitoring](docs/testing.md#v090-simulated-iot-monitoring-and-alerts), is in review on `feature/iot-monitoring` and is not released. Student review and formal manual acceptance of v0.6.0 and v0.7.0 are [pending](docs/testing.md#v060-student-manual-testing). The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
+v0.7.1 is the latest tagged checkpoint. v0.8.0, with [maintenance history, reports and the dashboard](docs/testing.md#v080-maintenance-history-reports-and-dashboard), is merged into `dev` by PR #12 at `371d273` and is not tagged. v0.9.0, [simulated IoT monitoring](docs/testing.md#v090-simulated-iot-monitoring-and-alerts), is in review on `feature/iot-monitoring` together with the [integration of both](docs/testing.md#v080-and-v090-integration). Student review and formal manual acceptance of v0.6.0 to v0.9.0 are [pending](docs/testing.md#v060-student-manual-testing). The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
 
 ---
 
