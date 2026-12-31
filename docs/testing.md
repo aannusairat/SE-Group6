@@ -809,6 +809,100 @@ No assertion, timeout or skip was relaxed.
 
 Limits: Chrome only. The upgraded copy held no preventive schedules. A user who opens the completion address by hand while the start is still being saved can see the outdated status until the page is opened again. The server state stays correct. Student review and manual testing remain pending.
 
+## v0.9.0 simulated IoT monitoring and alerts
+
+Run on 31 December 2026 on Windows with Chrome. Every database was isolated. Before the change, `dotnet test MMS.slnx` passed 188 of 188.
+
+| Check | Result |
+|---|---|
+| `dotnet test MMS.slnx` | 227 passed, zero failed: 188 existing and 39 new. Rerun after the final refinements |
+| `dotnet ef migrations has-pending-model-changes` | No changes |
+| Frontend build and `npm run check` in `tests/browser` | Passed |
+| Monitoring, navigation and search browser tests at five widths, before the review | 98 passed |
+| Full browser suite on a new database, after the review corrections | 534 passed, zero failed, 4 skipped in 4.1 minutes. The skipped runs are the facility test, which checks every width in one run. This run came before the final refinements |
+| Full browser suite on a new database, after the [final refinements](refactoring_log.md#v090-final-refinements) | 537 passed, **2 failed**, 4 skipped as before, in 10.1 minutes. Both failures are one equipment test with a [timing weakness](#v090-failures-and-corrections), at 360 and 768 px. Rerun unchanged, all equipment tests passed three times at every width (108 passed). The full suite was not repeated. It is deferred to the integration with v0.8.0 |
+| Equipment and monitoring browser tests, after the test correction | 143 passed, zero failed. Each test ran twice at each of the five widths |
+| Monitoring browser tests, after the last test correction | 73 passed, zero failed. Each test ran twice at each of the five widths |
+| Trial merge with v0.8.0 (`371d273`) in a separate folder | Backend, frontend and browser test code build without warnings after the code conflicts are resolved. No tests ran on the merged code |
+| `--setup-sensors` as a command | First run added 8 sensors. The second added none and found 8. A missing file and a missing database exit with code 1 |
+| Migration of a populated v0.7.0 database copy | Applied. All rows of the ten existing tables unchanged, integrity and foreign key checks clean |
+| `dotnet publish src/backend -c Release` | Passed. The output holds `sensors.json`, identical to the source. The published program added 8 sensors from its own folder, then found all 8 when started from another folder |
+| Encoding | All changed files are valid UTF-8. The database stores `°C` as `C2B0 43`, the API sends UTF-8, and the monitoring page (390 and 1280 px) and the equipment page show it correctly, also beside Arabic names |
+| Sample thresholds against the review database | Each asset tag is the machine that the [sample list](../config/README.md#sample-thresholds) names |
+| CD02 and ERD exports | Text, geometry and connections match the sources. Both were inspected |
+| Main queries on 1,000,000 readings, run directly in SQLite | List and alert pages under 1 ms, totals 21 ms, filtered counts up to 217 ms |
+
+| Type | New tests | Covers |
+|---|---|---|
+| Unit | 7 cases in [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs) | Threshold below, equal and above, invalid sensors and readings, range of generated values |
+| Component | 3 cases in MonitoringTests | Role check inside the service, without the controller |
+| Integration | 29 cases in MonitoringTests | Setup, worker, scheduler, database rules, API access, upgrade and downgrade |
+| System | 7 in [monitoring.spec](../tests/browser/specs/monitoring.spec.ts) at five widths, with new cases in the navigation, search, accessibility and keyboard tests | Both roles, equipment page, technician limits, new readings from the running simulation, the time of the last load, failures |
+
+### v0.9.0 NFR-04
+
+**Passed.** The published build, reached through the HTTPS proxy, with exactly 50 equipment records and 200 requests. Four supervisors and one technician used five separate Chrome sessions. Each user made 20 calls per endpoint, and all five calls overlapped in every batch. Times include JSON parsing.
+
+The database also held 345,600 readings, about 30 days, and the worker added readings every second instead of every minute. For the monitoring calls, which are not part of NFR-04, an administrator replaced the technician.
+
+| GET, 50 records per page | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 12.6 ms | 17.1 ms | 48.6 ms |
+| /api/requests | 100 | 100% | 11.8 ms | 18.3 ms | 70.4 ms |
+| **NFR-04 combined** | 200 | 100% | 11.9 ms | 18.3 ms | 70.4 ms |
+| /api/monitoring | 100 | 100% | 45.8 ms | 60.9 ms | 74.5 ms |
+| /api/monitoring, alerts only | 100 | 100% | 66.5 ms | 73.1 ms | 85.0 ms |
+| /api/monitoring, with a search | 100 | 100% | 80.6 ms | 88.2 ms | 93.0 ms |
+| /api/monitoring/summary | 100 | 100% | 32.9 ms | 39.0 ms | 42.0 ms |
+| /api/monitoring/equipment/1 | 100 | 100% | 10.0 ms | 11.9 ms | 40.5 ms |
+
+### v0.9.0 latest reading performance
+
+Measured again after the [final refinements](refactoring_log.md#v090-final-refinements), with the published build, five users at once and 100 samples per row. The computer was under other load, so the unchanged equipment list serves as the comparison. It took 12.6 ms (p50) in the NFR-04 run above.
+
+| GET | Readings stored | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|
+| /api/equipment, for comparison | 345,600 | 58.8 ms | 102.3 ms | 238.4 ms |
+| /api/monitoring/equipment/1 | 345,600 | 66.5 ms | 126.5 ms | 270.1 ms |
+| /api/equipment, for comparison | 1,000,000 | 63.6 ms | 77.5 ms | 137.9 ms |
+| /api/monitoring/equipment/1 | 1,000,000 | 56.5 ms | 64.9 ms | 72.1 ms |
+| /api/monitoring/equipment/10, a sensor without readings | 1,000,000 | 372.4 ms | 468.8 ms | 514.6 ms |
+
+For a sensor that is still reporting, the time does not grow with the number of readings. NFR-04 itself was not repeated, because its two lists did not change.
+
+### v0.9.0 failures and corrections
+
+- A test for the review finding on shutdown failed first. Stopping MMS while the worker waited for a locked database ended the scheduler with an error. [Fixed](refactoring_log.md#v090-simulated-iot-monitoring).
+- A test showed that a downgrade would have deleted the sensor data. The migration now refuses.
+- Two tests of the pending migration list expected v0.7.0 as the last migration. They now include `AddMonitoring`.
+- **Final independent review.** A second reviewer worked on a copy, injected faults and changed the code on purpose to see whether tests fail. No High or Medium finding. Reading and alert stayed together in every fault before, during and after the commit. The downgrade refused with sensors and worked without them.
+- The review showed that the test of simultaneous setup runs usually passed without the lock it should prove, and that no test checked that a setup error names its entry. Two new tests cover this. Both fail when that code is removed. The first version of the second test failed because of wrong sample data in the test.
+- The test for a clock that moves back failed before the correction and passes after it. The first correction gave the right reading but read the whole history of the sensor: 94.5 ms (p50) with 345,600 readings and 218.6 ms with 1,000,000. The final query stops at the newest one.
+- **Test weakness, corrected.** `status totals filter the list` in [equipment.spec](../tests/browser/specs/equipment.spec.ts) read the total once, right after the click. If the totals were still loading, it read an empty text as 0 and then waited for the list to show 0. A delayed answer reproduced this, and the page then showed the correct 7. The computer was under other load during the run. The test is older than v0.9.0. It now waits until the total is a number. All original assertions remain, without added delays, retries, skips or longer timeouts.
+
+### v0.9.0 limits
+
+- One browser and one computer. The simulation was not left running for days.
+- The review script adds a day of sample readings directly to its database, because no API accepts readings. The worker, alert and setup rules are proven by the API tests and by one browser test of the running simulation.
+- A new sensor without any reading makes its equipment page slower until the next cycle, because the search for its latest reading finds nothing. With 1,000,000 readings and five users at once, the p95 was 469 ms. The student accepted this. A sensor that stopped reporting long ago would cost the same, but no page or command can deactivate one.
+- A threshold of only a few thousandths may never cause a simulated alert, because values are rounded to three decimals. The sample list has none.
+- Start the published program from its own folder. From another folder it does not read `appsettings.json`. The monitoring defaults still apply.
+- An older limit, also from the review: with no sensors, a downgrade below v0.7.0 deletes spare parts and their usage without a warning.
+- Monitoring times grow with the number of readings, because the counts read them all and nothing is deleted. The largest tested amount is 1,000,000 readings, about 87 days.
+- The published build ran on the development computer with its development certificate. No server deployment was tested, and the frontend came from the Vite development server.
+
+### v0.9.0 student manual testing
+
+Pending. Start with the [review script](../tests/README.md#review-the-interface).
+
+- [ ] MT-49 As a supervisor, open Sensor monitoring and select Alerts. Open one. It names the equipment, reading, threshold and time.
+- [ ] MT-50 Wait 15 seconds and select Refresh. The total grows.
+- [ ] MT-51 Open equipment EQP-000001. The Sensors panel shows both sensors, and View readings lists only that machine.
+- [ ] MT-52 As an administrator, repeat MT-49.
+- [ ] MT-53 As a technician, check that the menu has no Sensor monitoring and the equipment page has no Sensors panel.
+- [ ] MT-54 Follow the README to set up sensors on a development database. Run the command twice. The second run adds nothing.
+- [ ] MT-55 Repeat MT-49 and MT-51 at 390 px width.
+
 ## Developer setup check
 
 Run on 30 December 2026 on one Windows computer with the certificate folder set up as in the [README](../README.md#first-time-setup).

@@ -25,7 +25,7 @@ foreach ($port in 7180, 5173) {
 }
 
 $names = "Database__Path", "MMS_DEV_CERT", "NODE_EXTRA_CA_CERTS", "ASPNETCORE_ENVIRONMENT", "ASPNETCORE_URLS",
-    "Bootstrap__FullName", "Bootstrap__Email", "Bootstrap__Password", "MMS_QA_PASSWORD"
+    "Bootstrap__FullName", "Bootstrap__Email", "Bootstrap__Password", "MMS_QA_PASSWORD", "Monitoring__IntervalSeconds"
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name) }
 $servers = @()
@@ -47,6 +47,8 @@ try {
     $env:NODE_EXTRA_CA_CERTS = $Certificate
     $env:ASPNETCORE_ENVIRONMENT = "Development"
     $env:ASPNETCORE_URLS = "https://localhost:7180"
+    # New simulated readings appear while someone is looking.
+    $env:Monitoring__IntervalSeconds = "15"
 
     Invoke-Step dotnet @("build", "MMS.slnx", "-v", "q", "--nologo")
     Invoke-Step dotnet @("ef", "database", "update", "--project", "src/backend", "--no-build")
@@ -69,7 +71,11 @@ try {
         -ArgumentList "node_modules/vite/bin/vite.js" `
         -RedirectStandardOutput (Join-Path $Directory "web.log") -RedirectStandardError (Join-Path $Directory "web-error.log")
 
-    if ($new) { Invoke-Step node @((Join-Path $PSScriptRoot "seed.mjs")) }
+    if ($new) {
+        Invoke-Step node @((Join-Path $PSScriptRoot "seed.mjs"))
+        Invoke-Step dotnet @("run", "--project", "src/backend", "--no-build", "--no-launch-profile", "--", "--setup-sensors")
+        Invoke-Step node @((Join-Path $PSScriptRoot "readings.mjs"))
+    }
 
     if ($Test) {
         Set-Location (Join-Path $root "tests/browser")

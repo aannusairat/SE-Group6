@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './Auth'
 import { Equipment } from './Equipment'
 import { Facility } from './Facility'
 import { Entry, Login } from './Login'
+import { Monitoring } from './Monitoring'
 import { Requests } from './Requests'
 import { RouterProvider, useRouter } from './router'
 import { destinationFor, landing, Shell } from './Shell'
@@ -18,7 +19,7 @@ import { Users } from './Users'
 import { WorkOrders } from './WorkOrders'
 
 const pages: Partial<Record<string, () => ReactNode>> = {
-  'work-orders': WorkOrders, schedules: Schedules, 'spare-parts': SpareParts, equipment: Equipment, requests: Requests, users: Users, activity: Activity, facility: Facility, account: Account,
+  'work-orders': WorkOrders, schedules: Schedules, 'spare-parts': SpareParts, monitoring: Monitoring, equipment: Equipment, requests: Requests, users: Users, activity: Activity, facility: Facility, account: Account,
 }
 
 function Workspace({ user }: { user: User }) {

@@ -84,8 +84,8 @@ Use case IDs refer to the [use case descriptions](use_case_descriptions.md). SD 
 | FR-16 | UC04, UC18; SD04 / AD03 (history creation) | WorkOrder, MaintenanceRecord | v0.8.0 | Pending | Pending | Mapped |
 | FR-17 | UC09, UC14, UC18; SD02, SD04 / AD01, AD03 | MaintenanceRequest, MaintenanceRecord, WorkOrder | v0.8.0 | Pending | Pending | Mapped |
 | FR-18 | UC14 | ReportingService | v0.8.0 | Pending | Pending | Mapped |
-| FR-19 | UC19; SD05 / AD04 | Sensor, SensorReading, Alert, SensorWorker | v0.9.0 | Pending | Pending | Mapped |
-| FR-20 | UC15; SD05 | MonitoringService, SensorReading, Alert | v0.9.0 | Pending | Pending | Mapped |
+| FR-19 | UC19; SD05 / AD04 | Sensor, SensorReading, Alert, SensorWorker | v0.9.0 | [v0.9.0](#v090-implementation) | [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs) | In review |
+| FR-20 | UC15; SD05 | MonitoringService, SensorReading, Alert | v0.9.0 | [v0.9.0](#v090-implementation) | [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs), [monitoring.spec](../tests/browser/specs/monitoring.spec.ts) | In review |
 
 ## Non-functional requirements
 
@@ -96,7 +96,7 @@ Status reflects full acceptance at v1.0.0. "Partial" means that the implemented 
 | NFR-01 | Authentication tests | Partial |
 | NFR-02 | Positive/negative role and resource authorization tests | Partial |
 | NFR-03 | Password hashing code and database review | Partial |
-| NFR-04 | Defined local API workload and measured latency | [PASS, v0.4.0](testing.md#nfr-04-local-workload) |
+| NFR-04 | Defined local API workload and measured latency | [PASS, v0.4.0](testing.md#nfr-04-local-workload), repeated in [v0.9.0](testing.md#v090-nfr-04) |
 | NFR-05 | Transaction and concurrency integration tests | Partial |
 | NFR-06 | Responsive browser and role-navigation checks | Partial |
 | NFR-07 | Validation and feedback scenario tests | Partial |
@@ -243,7 +243,7 @@ The student approved the corrections and the design baseline. Manual acceptance 
 | D11 | FR-01/02, BR-02/15, UC05, UC20, CD02, SD01, SD06 | [AdministrationService](../src/backend/Services/AdministrationService.cs), [UsersController](../src/backend/Controllers/UsersController.cs), [Users](../src/frontend/src/Users.tsx) | [AccountSecurityTests](../tests/Mms.Api.Tests/AccountSecurityTests.cs), [browser check](testing.md#final-design-corrections) |
 | D12 | FR-21, BR-13, CD01, ERD, [stages](data_model.md#staged-schema-delivery) | [Batch 4](#batch-4-implementation) and [v0.5.0](#v050-implementation) | [Batch 4 upgrade](testing.md#batch-4-migration), [v0.5.0 upgrade](testing.md#v050-work-orders) |
 | D13 | FR-21, BR-13, UC21 | Implemented in Batch 4 | [ActivityLogTests](../tests/Mms.Api.Tests/ActivityLogTests.cs) |
-| D14 | FR-08/11/19, BR-04/11, UC10, UC12, UC19, ERD | Schedule table in [v0.5.0](#v050-implementation). Sensor setup planned for v0.9.0 | [WorkOrderMigrationTests](../tests/Mms.Api.Tests/WorkOrderMigrationTests.cs). Repeated setup run planned |
+| D14 | FR-08/11/19, BR-04/11, UC10, UC12, UC19, ERD | Schedule table in [v0.5.0](#v050-implementation). Sensor setup in [v0.9.0](#v090-implementation) | [WorkOrderMigrationTests](../tests/Mms.Api.Tests/WorkOrderMigrationTests.cs), [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs) |
 | M2 lookups | FR-08/14, BR-05/08/12, UC08, UC12, UC18, CD02 | Technician lookup in [v0.5.0](#v050-implementation). Parts lookup in [v0.7.0](#v070-implementation) | [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs) for technicians and parts |
 | L7 | FR-17, UC14, SD07 | Planned for v0.8.0 | Separate downtime and cost totals planned |
 
@@ -264,7 +264,7 @@ The [test record](testing.md#batch-4-activity-log-and-reopening) covers the loca
 | FR-16, BR-12, UX-020 equipment history | UC04, UC18, SD04 | Planned for v0.8.0 | Planned |
 | NFR-09, A09 final report and contributions | [Plan](incremental_development_plan.md) | Baseline reconciled in Batch 1. Report and contributions planned for v1.0.0 | Clean setup check planned |
 | BR-04 linked-order limit | UC12, SD02 | [v0.5.0](#v050-implementation) | [Mandatory gate](enhancement_checklist.md#mandatory-gates-for-v050) passed |
-| D15, D16 | FR-13/14/19, UC08, UC18, UC19 | D15 in [v0.7.0](#v070-implementation). D16 planned for v0.9.0 | Role tests in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs). Repeated-setup tests planned |
+| D15, D16 | FR-13/14/19, UC08, UC18, UC19 | D15 in [v0.7.0](#v070-implementation). D16 in [v0.9.0](#v090-implementation) | Role tests in [WorkOrderTests](../tests/Mms.Api.Tests/WorkOrderTests.cs). Repeated setup in [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs) |
 
 ## Batch 5 implementation
 
@@ -323,7 +323,7 @@ The [test record](testing.md#v060-preventive-maintenance) states which checks ar
 
 ## v0.7.0 implementation
 
-The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix on `fix/v0.7.0-regression` is not yet merged. With the fix, the automated tests pass; see [v0.7.0 testing](testing.md#v070-browser-regression). Student review is pending.
+The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix is merged by PR #11 at `8f90ace` and tagged `v0.7.1`. The automated tests pass; see [v0.7.0 testing](testing.md#v070-browser-regression). Student review is pending.
 
 | Requirement | Design | Implementation | Evidence |
 |---|---|---|---|
@@ -331,3 +331,17 @@ The implementation is merged into `dev` at `bfd5177` and tagged. The regression 
 | FR-14, BR-08, D05, D15 | UC18, SD04, AD03, ERD | [WorkOrderService](../src/backend/Services/WorkOrderService.cs), [WorkOrderSparePart](../src/backend/Domain/WorkOrderSparePart.cs), [completion form](../src/frontend/src/WorkOrders.tsx) | WorkOrderTests: technician resource access, positive unique quantities, insufficient stock rollback, deduction and competing completions. Passed |
 | FR-15, BR-09, D04 | UC18, SD04, AD03, ERD | WorkOrderService computes usage-time parts and total cost; [migration](../src/backend/Data/Migrations/20261231000000_AddSparePartsCosts.cs) stores historical prices | WorkOrderTests: price-at-use and cost totals; `spare-parts.spec`: technician privacy and supervisor cost view. Passed |
 | NFR-01/02/05/07 | D15, BR-08, BR-09, BR-15 | SparePartsController, AdministrationService, WorkOrderService, EF concurrency mapping | WorkOrderTests on SQLite, including role checks. Passed |
+
+## v0.9.0 implementation
+
+[Testing](testing.md#v090-simulated-iot-monitoring-and-alerts) holds the results. Student review is pending.
+
+| Requirement | Design | Implementation | Evidence |
+|---|---|---|---|
+| FR-19, BR-11 | UC19, SD05, AD04, CD01, ERD | [Sensor](../src/backend/Domain/Sensor.cs), [InternalScheduler](../src/backend/Services/InternalScheduler.cs), [SensorWorker](../src/backend/Services/SensorWorker.cs) | MonitoringTests: threshold boundaries, value range, linked alerts, no automatic request, scheduler lifecycle |
+| FR-20, BR-12 | UC15, SD05, CD02 | [MonitoringController](../src/backend/Controllers/MonitoringController.cs), [MonitoringService](../src/backend/Services/MonitoringService.cs), [Monitoring](../src/frontend/src/Monitoring.tsx) | MonitoringTests: linked equipment and reading, filters, paging. `monitoring.spec`: both roles and the equipment page |
+| D14, D16 | [Data model](data_model.md#v090-physical-migration) | [SensorSetup](../src/backend/Services/SensorSetup.cs), [sensors.json](../config/sensors.json) | MonitoringTests: repeated, concurrent, partial and invalid setup |
+| NFR-01, NFR-02 | [Security](security.md#v090-controls) | MonitoringController, MonitoringService | MonitoringTests: every route by role, with and without the controller, and no write routes |
+| NFR-04 | List bounds | Equipment, request and monitoring lists | [Measurement](testing.md#v090-nfr-04) |
+| NFR-05 | SD05, AD04, ERD | [AddMonitoring](../src/backend/Data/Migrations/20261231110240_AddMonitoring.cs), SensorWorker | MonitoringTests: rollback, retry, repeated sample, database rules, locked database, upgrade and refused downgrade |
+| NFR-06, NFR-07 | [Design system](design_system.md) | Monitoring, [Shell](../src/frontend/src/Shell.tsx) | `monitoring.spec`, navigation, search, accessibility and keyboard tests |

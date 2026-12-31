@@ -147,3 +147,12 @@ Activation and self-service password change above are now implemented. [Batch 4]
 - **Input.** Unknown fields are refused, including the equipment on an edit. The server sets the source, the due date of the order and the next due date.
 
 **Remaining limits.** Schedule changes are not in the Activity log. The task is free text and can hold personal data.
+
+## v0.9.0 controls
+
+- **Access.** Only administrators and supervisors read sensors, readings and alerts. The controller and the service both check the role. Technicians receive 403, and their pages request no sensor data.
+- **Writes.** No route creates or changes sensors, readings or alerts. The internal worker is the only writer of readings. Sensors come from the local setup command, which needs access to the server and the database file.
+- **Setup input.** Unknown, missing, duplicate or invalid entries stop the command before anything is saved. It prints the reason without a stack trace.
+- **Failures.** Worker errors go to the server log only. An API user never sees them.
+
+**Remaining limits.** Setup and simulation write no activity events, because the approved event list has none. MMS never deletes readings, so the database grows. See the [approved decisions](enhancement_checklist.md#v090-approved-decisions).

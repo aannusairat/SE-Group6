@@ -24,6 +24,8 @@ This folder stores the instructions given to the AI agents. The [AI development 
 | v0.4.0 | [Maintenance requests](v0.4.0-maintenance-requests.md) | [Request review](v0.4.0-maintenance-requests-review.md), [UI refinement](v0.4.0-maintenance-requests-ui-refinement.md) |
 | v0.5.0 | [Work orders](v0.5.0-work-orders.md) | None |
 | v0.6.0 | [Preventive maintenance](v0.6.0-preventive-maintenance.md) | None |
+| v0.7.0 | [Spare parts and costs](v0.7.0-spare-parts-costs.md) | Browser regression, in the same file |
+| v0.9.0 | [Simulated IoT monitoring](v0.9.0-simulated-iot-monitoring.md) | Closure, final refinements and their review, in the same file |
 
 ## Enhancement prompts after v0.4.0
 

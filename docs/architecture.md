@@ -77,7 +77,7 @@ The design assumes one backend deployment with an internal simulation task and a
 | Application | ASP.NET Core Web API on .NET 10, DI, OpenAPI, cookie authentication and Identity password hashing | Controllers handle HTTP and DTOs. Services coordinate business rules and domain classes. See [security](security.md). |
 | Data | EF Core 10, SQLite, local dotnet-ef | One backend-owned database. Apply migrations explicitly. Start with FACILITY and one sample row. |
 
-Use xUnit for automated tests. The first request path is browser → GET /api/health → health service → EF Core → SQLite. It checks database readiness without returning facility data. Future FR-19 uses an in-process BackgroundService for the internal scheduler and scoped sensor worker. No scheduler runs at this stage.
+Use xUnit for automated tests. The first request path is browser → GET /api/health → health service → EF Core → SQLite. It checks database readiness without returning facility data. Future FR-19 uses an in-process BackgroundService for the internal scheduler and scoped sensor worker. No scheduler ran at that stage. It arrived with [v0.9.0](#19-v090-implementation).
 
 ## 9. Historical baseline review
 
@@ -118,9 +118,9 @@ The student approved D11 to D14 on 30 December 2026. The [decision record](enhan
 
 | Topic | Implemented now | Final design |
 |---|---|---|
-| Tables | Eight, with the complete ACTIVITY_LOG | 13, added in [stages](data_model.md#staged-schema-delivery) |
+| Tables | All 13 since v0.9.0 | 13, added in [stages](data_model.md#staged-schema-delivery) |
 | Own password | Blocked in user management and changed under My account | Same. ActivityLog records both |
-| Services | Auth, Administration, Maintenance and WorkOrder | Adds Reporting, Monitoring, scheduler and sensor worker |
+| Services | Auth, Administration, Maintenance, WorkOrder, Monitoring, scheduler and sensor worker | Adds Reporting |
 
 AuthService and AdministrationService both use the transient session store. AdministrationService revokes a user's sessions after a password reset, role change or deactivation.
 
@@ -204,3 +204,22 @@ Schedules use the existing table, tiers and packages. [MaintenanceService](../sr
 ## 18. v0.7.0 implementation
 
 `SparePartsController` exposes the paged inventory boundary. `AdministrationService` checks D15 for each list request and owns inventory updates, while `WorkOrderService` completes the order with any submitted part quantities. `SparePart` validates inventory and stock changes; `WorkOrderSparePart` stores the usage-time price. `MmsDbContext` maps both staged tables. Completion writes part usage, stock changes, the maintenance record and the completed work order in one SQLite transaction. The browser shows administrators the inventory editor, supervisors read-only inventory and technicians only unpriced available quantities while an assigned order is InProgress.
+
+## 19. v0.9.0 implementation
+
+| Part | Role |
+|---|---|
+| [InternalScheduler](../src/backend/Services/InternalScheduler.cs) | Hosted service. Starts one cycle per interval. Cycles never overlap, and a failed cycle is logged without stopping the API or the next cycle. |
+| [SensorWorker](../src/backend/Services/SensorWorker.cs) | Loads the active sensors, generates one value each and saves the reading with any alert in one transaction. It tries a failed save once more with the same value and sample time, then logs it and continues with the next sensor. |
+| [SensorSetup](../src/backend/Services/SensorSetup.cs) | The `--setup-sensors` command (D14, D16). Reads [config/sensors.json](../config/sensors.json) and adds missing sensors in one transaction. |
+| [MonitoringService](../src/backend/Services/MonitoringService.cs) | Read-only lists for administrators and supervisors. |
+
+| Route | Result |
+|---|---|
+| `GET /api/monitoring` | Readings, newest first, each with its equipment, threshold and alert. Accepts the [paging bounds](#12-batch-2-implementation), `search` for equipment or sensor type, and `status` as `Exceeded` or `WithinThreshold` |
+| `GET /api/monitoring/summary` | Totals of readings, alerts and readings within the threshold |
+| `GET /api/monitoring/equipment/{id}` | Sensors of one equipment record with their latest reading |
+
+`Monitoring:IntervalSeconds` sets the interval. The default is 60, zero turns the simulation off, and a value above 86,400 stops the start. Generated values stay between 60% and 95% of the threshold, and about 3% exceed it by 2% to 20%. The equipment page loads its sensors separately, so a failure there leaves the rest of the record usable.
+
+In CD02, `getReadingsAndAlerts`, `countReadings` and `listEquipmentSensors` are the three routes, and `SensorSetup` is the setup command. The [export record](../uml/rendered/README.md) covers the updated CD02 and ERD.

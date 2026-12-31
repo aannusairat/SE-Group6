@@ -207,6 +207,7 @@ h1 .asset-tag { font-size: 1rem; vertical-align: .2em; letter-spacing: .02em; }
 .page-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); flex: 1 1 18rem; min-width: 0; }
 .page-header h1 { font-size: var(--size-page); line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; min-width: 0; }
 .page-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.updated { align-self: center; font-size: var(--size-caption); color: var(--text-muted); }
 .back-link { display: none; align-items: center; gap: .125rem; flex-basis: 100%; color: var(--text-muted); text-decoration: none; font-size: .875rem; min-height: 2rem; margin-left: -.25rem; }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-surface); padding: var(--s6); }
@@ -220,6 +221,7 @@ h1 .asset-tag { font-size: 1rem; vertical-align: .2em; letter-spacing: .02em; }
 .facts dd { margin: 0; color: var(--text-strong); overflow-wrap: anywhere; }
 .facts :is(time, .status) { white-space: normal; }
 .facts-wide { grid-column: 1 / -1; }
+.value-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
 .user-block + .facts { margin-top: var(--s5); }
 
 /* Metrics */

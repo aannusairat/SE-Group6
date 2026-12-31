@@ -128,7 +128,7 @@ The [design review](../prompts/v0.4.0-final-design-corrections.md) found six med
 | D11 | Administrators cannot reset their own password in Manage Users. They use My account and verify the current password. Resets for other users still revoke all their sessions. | Implemented |
 | D12 | B4 creates ActivityLog without `work_order_id`, `previous_assignee_id`, `new_assignee_id` and the reassignment event. v0.5.0 adds them and preserves existing records. | Implemented in B4 and v0.5.0 |
 | D13 | Command-line creation of the first Administrator writes no activity event. CreatedAt is the evidence. Later operations follow the audit rules. | Implemented in B4 |
-| D14 | v0.5.0 creates the PreventiveSchedule table. Its functions stay in v0.6.0. v0.9.0 adds a repeatable, duplicate-safe sensor setup command. | Table implemented in v0.5.0. v0.9.0 planned |
+| D14 | v0.5.0 creates the PreventiveSchedule table. Its functions stay in v0.6.0. v0.9.0 adds a repeatable, duplicate-safe sensor setup command. | Table implemented in v0.5.0. Command implemented in [v0.9.0](#v090-implementation) |
 
 | Finding | Correction |
 |---|---|
@@ -192,7 +192,7 @@ The student then requested the [final refinements](../prompts/v0.4.0-batch-5-ui-
 
 ## Approved decisions for later releases
 
-The student approved D15 and D16 on 30 December 2026. Neither is implemented.
+The student approved D15 and D16 on 30 December 2026. v0.7.0 implements D15 and v0.9.0 implements D16.
 
 | Decision | Rule | Delivery |
 |---|---|---|
@@ -258,10 +258,37 @@ The approved design does not settle these points. The code uses the default belo
 
 ## v0.7.0 implementation
 
-The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment. The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix on `fix/v0.7.0-regression` is not yet merged. The [test record](testing.md#v070-browser-regression) holds the build, integration and browser results. Student review and manual acceptance remain pending.
+The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment. The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix is merged by PR #11 at `8f90ace` and tagged `v0.7.1`. The [test record](testing.md#v070-browser-regression) holds the build, integration and browser results. Student review and manual acceptance remain pending.
 
 | Task | Implemented |
 |---|---|
 | Inventory · FR-13, D15 | Administrator list, create and update. Supervisors may read stock and prices. |
 | Part usage · FR-14, BR-08 | Assigned technician can select quantities only for their own InProgress order. Completion rejects duplicate or insufficient quantities. |
 | Cost · FR-15, BR-09 | Usage stores price at completion; stock deduction, usage, maintenance record and completion share one transaction. Supervisor work order details calculate parts and total costs. |
+
+## v0.9.0 implementation
+
+The [student brief](../prompts/v0.9.0-simulated-iot-monitoring.md) defines this scope. [Traceability](traceability_matrix.md#v090-implementation) holds the mapping. On `feature/iot-monitoring`, in review and not merged.
+
+| Task | Implemented |
+|---|---|
+| Sensor setup · D14, D16 | Repeatable command and a version-controlled list |
+| Simulation · FR-19, BR-11 | Internal scheduler and worker. A value above the threshold creates one linked alert. A value equal to it does not |
+| Monitoring · FR-20, BR-12 | Sensor monitoring page with alerts, filters, search and details, and a Sensors panel on the equipment page |
+
+### v0.9.0 approved decisions
+
+The student approved these choices on 31 December 2026 in the [closure brief](../prompts/v0.9.0-simulated-iot-monitoring.md#closure). They fill gaps in the approved documents.
+
+| Topic | Decision |
+|---|---|
+| Sensor list | Eight sensors of type Temperature, Vibration and Pressure on five equipment records, with sample thresholds. They are [simulation values, not safety limits](../config/README.md#sample-thresholds) |
+| Missing equipment | The command skips and names a tag that does not exist. A later run adds it |
+| Interval and values | One cycle per minute, with about 3% of readings above the threshold |
+| Growth | Readings are kept forever. Eight sensors add about 11,500 rows a day |
+| Alert handling | Alerts are read-only. They cannot be acknowledged or closed |
+| Out-of-service equipment | Its active sensors still produce readings |
+| Sensor management | None. `is_active` and thresholds exist in the database, but no page or command changes them for an existing sensor |
+| Refresh | The monitoring page updates when the user selects Refresh. It shows the time of the last successful load |
+| New sensors | A sensor without any reading makes its equipment page [slower](testing.md#v090-limits) until the next cycle |
+| Diagrams | CD02 now shows the totals, equipment sensors and setup operations. The ERD now shows one sensor of each type per equipment |

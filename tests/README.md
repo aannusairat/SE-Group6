@@ -20,6 +20,7 @@ The automated tests use xUnit. Integration tests send real HTTP requests to the 
 | [ListSupportTests](Mms.Api.Tests/ListSupportTests.cs) | List totals, search in any letter case, status counts and suggestions, with role limits | FR-02, FR-05, FR-06, UX-028 |
 | [WorkOrderTests](Mms.Api.Tests/WorkOrderTests.cs) | Work order creation, access, execution, reassignment, review, spare part stock and pricing, and competing changes | FR-08–FR-10, FR-13–FR-15, BR-04–BR-06, BR-08–BR-10 |
 | [ScheduleTests](Mms.Api.Tests/ScheduleTests.cs) | Preventive schedules, overdue rules, one order per due date, both work order sources and competing changes | FR-08, FR-11, FR-12, BR-04, BR-07 |
+| [MonitoringTests](Mms.Api.Tests/MonitoringTests.cs) | Sensor setup, simulated readings, thresholds, alerts, scheduler failures and shutdown, access, upgrade and downgrade | FR-19, FR-20, BR-11, BR-12, NFR-05 |
 | [WorkOrderMigrationTests](Mms.Api.Tests/WorkOrderMigrationTests.cs) | Extension of a populated activity log, rollback, downgrade | FR-21, NFR-05 |
 
 [MmsApiTest](Mms.Api.Tests/MmsApiTest.cs) is the shared setup for the API tests. It contains no test cases.
@@ -58,6 +59,7 @@ The script builds MMS, fills a new isolated database with synthetic records, ins
 | [work-orders](browser/specs/work-orders.spec.ts) | Creation, work, completion, review, reassignment, lost responses and conflicts |
 | [spare-parts](browser/specs/spare-parts.spec.ts) | Inventory access, technician stock use, role privacy and historical costs |
 | [schedules](browser/specs/schedules.spec.ts) | Schedules, preventive orders, deactivation, conflicts and lost responses |
+| [monitoring](browser/specs/monitoring.spec.ts) | Readings, alerts, equipment sensors, role limits and the running simulation |
 | [search](browser/specs/search.spec.ts) | Search in any letter case on every list |
 | [states](browser/specs/states.spec.ts), [recovery](browser/specs/recovery.spec.ts) | Loading, errors and defects found by the Batch 5 review |
 | [accessibility](browser/specs/accessibility.spec.ts), [keyboard](browser/specs/keyboard.spec.ts) | axe scans, tab order, zoom and reduced motion |
@@ -72,7 +74,7 @@ The script builds MMS, fills a new isolated database with synthetic records, ins
 
 The [Quick Start](../README.md#quick-start) covers starting MMS, signing in and stopping.
 
-Each start creates a folder such as `%LOCALAPPDATA%\MMS\QA\Batch5-20261230-182848`, named after the start time. It holds the database, the password file and the server logs. To open the same data again, pass its folder:
+Each start creates a folder such as `%LOCALAPPDATA%\MMS\QA\Batch5-20261230-182848`, named after the start time. It holds the database, the password file and the server logs. A new folder also gets the simulated sensors and a day of sample readings, and the simulation runs every 15 seconds. To open the same data again, pass its folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tests/visual-review/start.ps1 -Directory "$env:LOCALAPPDATA\MMS\QA\<folder>"

@@ -6,7 +6,10 @@ test('status totals filter the list', async ({ as }) => {
   await metric.click()
   await expect(mms.page).toHaveURL(/status=UnderMaintenance/)
   await expect(metric).toHaveAttribute('aria-pressed', 'true')
-  await expect.poll(() => mms.total()).toBe(Number(await metric.locator('.metric-value').innerText()))
+  // The value is blank until the totals load.
+  const value = metric.locator('.metric-value')
+  await expect(value).toHaveText(/^\d+$/)
+  await expect.poll(() => mms.total()).toBe(Number(await value.innerText()))
   const list = await mms.api('equipment?status=UnderMaintenance&pageSize=1')
   expect(await mms.total()).toBe(list.body.totalCount)
 })

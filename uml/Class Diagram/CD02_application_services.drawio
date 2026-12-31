@@ -218,7 +218,7 @@
         <mxCell id="class_InternalScheduler_separator" parent="class_InternalScheduler" vertex="1" value="" style="rounded=0;html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Arial;fontSize=15;fontColor=#24364A;fontStyle=0;strokeColor=none;fillColor=#52677B;strokeWidth=1.4;">
           <mxGeometry x="0" y="69" width="660" height="1" as="geometry" />
         </mxCell>
-        <mxCell id="class_InternalScheduler_op0" parent="class_InternalScheduler" vertex="1" value="+ triggerSimulationCycle() : void" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_InternalScheduler_op0" parent="class_InternalScheduler" vertex="1" value="- triggerSimulationCycle() : void" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="75" width="636" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_SensorWorker" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
@@ -237,7 +237,7 @@
           <mxGeometry x="12" y="105" width="586" height="30" as="geometry" />
         </mxCell>
         <mxCell id="class_MonitoringService" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
-          <mxGeometry x="1625" y="1210" width="580" height="110" as="geometry" />
+          <mxGeometry x="1625" y="1210" width="580" height="170" as="geometry" />
         </mxCell>
         <mxCell id="header_class_MonitoringService" parent="class_MonitoringService" vertex="1" value="«service»&lt;br&gt;MonitoringService" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
           <mxGeometry x="0" y="0" width="580" height="60" as="geometry" />
@@ -245,8 +245,26 @@
         <mxCell id="class_MonitoringService_separator" parent="class_MonitoringService" vertex="1" value="" style="rounded=0;html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Arial;fontSize=15;fontColor=#24364A;fontStyle=0;strokeColor=none;fillColor=#52677B;strokeWidth=1.4;">
           <mxGeometry x="0" y="69" width="580" height="1" as="geometry" />
         </mxCell>
-        <mxCell id="class_MonitoringService_op0" parent="class_MonitoringService" vertex="1" value="+ getReadingsAndAlerts(page) : MonitoringResult" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+        <mxCell id="class_MonitoringService_op0" parent="class_MonitoringService" vertex="1" value="+ getReadingsAndAlerts(page) : SensorReading[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
           <mxGeometry x="12" y="75" width="556" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="class_MonitoringService_op1" parent="class_MonitoringService" vertex="1" value="+ countReadings() : ReadingCounts" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="105" width="556" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="class_MonitoringService_op2" parent="class_MonitoringService" vertex="1" value="+ listEquipmentSensors(equipment) : Sensor[]" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="135" width="556" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="class_SensorSetup" parent="1" vertex="1" value="" style="html=1;fontFamily=Arial;fontColor=#24364A;fontSize=13;rounded=0;strokeColor=#46566B;fillColor=#FFFFFF;strokeWidth=1.3;">
+          <mxGeometry x="1645" y="1010" width="560" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="header_class_SensorSetup" parent="class_SensorSetup" vertex="1" value="«internal»&lt;br&gt;SensorSetup" style="html=1;fontFamily=Arial;fontColor=#24364A;rounded=0;strokeColor=#46566B;fillColor=#E8EFF6;fontStyle=1;align=center;verticalAlign=middle;fontSize=16;">
+          <mxGeometry x="0" y="0" width="560" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="class_SensorSetup_separator" parent="class_SensorSetup" vertex="1" value="" style="rounded=0;html=1;whiteSpace=wrap;verticalAlign=middle;align=center;fontFamily=Arial;fontSize=15;fontColor=#24364A;fontStyle=0;strokeColor=none;fillColor=#52677B;strokeWidth=1.4;">
+          <mxGeometry x="0" y="69" width="560" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="class_SensorSetup_op0" parent="class_SensorSetup" vertex="1" value="+ run(file) : SensorSetupResult" style="html=1;fontFamily=Arial;fontColor=#24364A;text;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=15;align=left;">
+          <mxGeometry x="12" y="75" width="536" height="30" as="geometry" />
         </mxCell>
         <mxCell id="uses" parent="1" edge="1" style="edgeStyle=none;rounded=0;strokeColor=#46566B;strokeWidth=1.35;startArrow=none;startFill=0;endArrow=open;endFill=0;html=1;jumpStyle=arc;jumpSize=7;dashed=1;dashPattern=6 4;exitX=1.000000;exitY=0.413043;exitPerimeter=0;entryX=0.000000;entryY=0.475000;entryPerimeter=0;labelBackgroundColor=#ffffff;fontSize=14;" value="uses" source="class_AuthService" target="class_Session">
           <mxGeometry relative="1" as="geometry">

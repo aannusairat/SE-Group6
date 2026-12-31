@@ -2,6 +2,7 @@ import { useCallback, useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
 import { Conflict, isStale, saveRecord, type Difference } from './Conflict'
+import { EquipmentSensors } from './Monitoring'
 import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
 import { useListState, useMounted, useRouter, useUnsaved } from './router'
 import { Button, LinkButton } from './ui/Button'
@@ -103,7 +104,8 @@ function EquipmentList() {
 }
 
 function EquipmentDetails({ item, back }: { item: Item; back: { href: string; label: string } }) {
-  const admin = useAuth().user?.role === 'Administrator'
+  const role = useAuth().user?.role
+  const admin = role === 'Administrator'
   return <>
     <PageHeader back={back} title={<UserText>{item.name}</UserText>}
       status={<><AssetTag>{item.assetTag}</AssetTag><StatusBadge status={item.status} /></>}
@@ -120,6 +122,7 @@ function EquipmentDetails({ item, back }: { item: Item; back: { href: string; la
           ]} />
         </Panel>
         <Panel title="Description"><UserText block>{item.description}</UserText></Panel>
+        {role !== 'Technician' && <EquipmentSensors key={item.equipmentId} equipmentId={item.equipmentId} assetTag={item.assetTag} />}
       </div>
       <Panel title="Record">
         <Facts items={[
