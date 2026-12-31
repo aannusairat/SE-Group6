@@ -277,3 +277,13 @@ Requested by the student after the manual acceptance on 31 December 2026. Eviden
 | UI-05 | [Format](../src/frontend/src/ui/Format.tsx) | Completed did not say that a review is still missing. | The badge of the saved status Completed adds "Awaiting review". Totals and the filter use that name, and the dashboard says "To review", which fits its board. No new status (BR-06). |
 
 Mark as reviewed, Reassign and Reopen stay on the details page. A review needs the work details, cost and downtime, and the others need a reason. After a conflict, a list now shows the reason at the top of the page, also for requests. The Equipment column of the work order list no longer breaks asset tags at about 1180 px.
+
+### Release-readiness corrections
+
+Found by the audit on 31 December 2026. No application file changed. Evidence is in [testing](testing.md#release-readiness-check).
+
+| Module | Problem | Change |
+|---|---|---|
+| [monitoring.spec](../tests/browser/specs/monitoring.spec.ts) | The refresh time test used the real clock. It failed when the totals loaded in a later second than the list. | The test sets the browser clock. All assertions stay. |
+| [CD01](../uml/Class%20Diagram/CD01_domain_model.drawio), [ERD](../uml/ERD/erd_diagram.drawio) | `quantity_in_stock`, `quantity_used` and `unit_price_at_usage` are `stock_quantity`, `quantity` and `unit_price` in the database. | The diagrams use the names of the database and code. The schema is unchanged. |
+| [CD02](../uml/Class%20Diagram/CD02_application_services.drawio) | The operation for schedule totals was missing. | Added `countSchedules`. |

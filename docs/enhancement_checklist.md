@@ -11,7 +11,7 @@ The rows define acceptance checks. The batch sections below record what is imple
 5. B5 Industrial Precision and all existing screens. Implemented. Student review and manual acceptance are pending.
 6. v0.5.0 corrective orders and assignee safeguards. Follow with v0.6.0 preventive occurrences, v0.7.0 atomic stock and historical pricing, v0.8.0 history and reports, v0.9.0 simulated readings and alerts, then v1.0.0 integration and optional animations.
 
-The student reported the [manual acceptance](testing.md#student-manual-acceptance) of the core workflows on 31 December 2026. The [mapping](testing.md#mapping-to-the-numbered-manual-tests) shows partial coverage of the numbered checks. The pending notes in this file refer to those.
+The student reported the [manual acceptance](testing.md#student-manual-acceptance) of the core workflows on 31 December 2026. The [mapping](testing.md#mapping-to-the-numbered-manual-tests) shows partial coverage of the numbered checks. PR #16 merged the interface polish at `f27aa9e`, tagged `v0.9.1`. The pending notes in this file refer to those.
 
 ## Functional scope
 
@@ -70,7 +70,7 @@ Apply NFR-06/07 throughout. Use React, TypeScript and Bootstrap. Map Deep Navy #
 | A06 Medium | B2 | D03, BR-15. Race stale editors and verify conflict without lost updates. |
 | A07 Medium | B2/B5 | UX-004/026. Cancel deactivation with unsaved fields and verify draft retention. |
 | A08 Low | B2 | FR-06, UX-015. Load equipment on form entry. History remains usable when equipment fetch fails. |
-| A09 Low | B1 and v1.0.0 | NFR-09. Reconcile PR #5 now. Complete contributions and final report before submission. |
+| A09 Low | B1 and v1.0.0 | NFR-09. Reconcile PR #5 now. Complete contributions before submission. A written final report is no longer required (student, 31 December 2026). |
 
 ## Approved engineering decisions
 

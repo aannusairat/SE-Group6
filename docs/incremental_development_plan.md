@@ -38,7 +38,7 @@ The design checkpoints preceded the working increments. Git records these merged
 - `v0.2.1-design` and `v0.3.0-design` at `465ca8b` cover documentation corrections and structure.
 - `v0.4.0-design` at `66baca2` is the complete requirements and design baseline for all working increments.
 
-The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhancement batches. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. Later design checkpoints are planned reviews of the baseline for each module. Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
+The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhancement batches. The `-design` suffix identifies design checkpoints, so the later design tags do not advance the working sequence. The foundation review belongs to the same increment. Student review and a merged pull request must precede a working tag. The design checkpoints v0.5.0-design to v0.9.0-design have no tag of their own. The v0.4.0-design baseline covers their design, and each release recorded its further decisions in the [checklist](enhancement_checklist.md). Shared requirements span increments. For example, v0.5.0 starts corrective orders, v0.6.0 adds preventive orders, and v0.7.0 adds transactional part usage and total cost.
 
 ## 3. Increment Overview
 
@@ -54,16 +54,17 @@ The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhanc
 | v0.4.0-design | Design | Complete MMS design | Revised requirements, UML, C4, ERD and traceability | FR-01–FR-20, NFR-01–NFR-09, BR-01–BR-12 |
 | v0.4.0 | Working | Maintenance request management | [MaintenanceService](../src/backend/Services/MaintenanceService.cs), [Requests](../src/frontend/src/Requests.tsx), [tests](testing.md#v040-maintenance-requests) | FR-06–FR-07, BR-03, BR-12 · UC16, UC09, SD02, AD01 |
 | v0.5.0-design | Design | Work order management | Work order lifecycle and assignment design | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
-| v0.5.0 | Working | Work order management | Corrective work order creation, assignment, progress, completion and review · [evidence](testing.md#v050-work-orders). Released, manual acceptance pending | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
+| v0.5.0 | Working | Work order management | Corrective work order creation, assignment, progress, completion and review · [evidence](testing.md#v050-work-orders). Released in PR #7 at `b09499d` | FR-08–FR-10, BR-04–BR-06, BR-09–BR-10 · SD02, SD04, AD03 |
 | v0.6.0-design | Design | Preventive maintenance | Maintenance scheduling and workflow design | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
-| v0.6.0 | Working | Preventive maintenance | Schedule creation, upcoming and overdue maintenance, and related work orders · [evidence](testing.md#v060-preventive-maintenance). In review | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
+| v0.6.0 | Working | Preventive maintenance | Schedule creation, upcoming and overdue maintenance, and related work orders · [evidence](testing.md#v060-preventive-maintenance). Released in PR #9 at `9a622cb` | FR-08, FR-11–FR-12, BR-04, BR-07 · SD03, AD02 |
 | v0.7.0-design | Design | Spare parts and maintenance costs | Spare parts and cost data design | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
-| v0.7.0 | Working | Spare parts and maintenance costs | Spare parts recording and maintenance cost tracking · [implementation and evidence](traceability_matrix.md#v070-implementation). Merged into `dev` at `bfd5177` and tagged. The regression fix is merged by PR #11 at `8f90ace` and tagged `v0.7.1`. Student review pending | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
+| v0.7.0 | Working | Spare parts and maintenance costs | Spare parts recording and maintenance cost tracking · [implementation and evidence](traceability_matrix.md#v070-implementation). Merged into `dev` at `bfd5177` and tagged. The regression fix is merged by PR #11 at `8f90ace` and tagged `v0.7.1` | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
 | v0.8.0-design | Design | Maintenance history, reports, and dashboard | Reporting and dashboard design | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
-| v0.8.0 | Working | Maintenance history, reports, and dashboard | Maintenance history, response time, downtime, reports, and dashboard functionality · [implementation and evidence](traceability_matrix.md#v080-implementation). Merged into `dev` by PR #12 at `371d273`. The test record followed in PR #13 at `0eab18e`, tagged `v0.8.0`. Student review pending | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
+| v0.8.0 | Working | Maintenance history, reports, and dashboard | Maintenance history, response time, downtime, reports, and dashboard functionality · [implementation and evidence](traceability_matrix.md#v080-implementation). Merged into `dev` by PR #12 at `371d273`. The test record followed in PR #13 at `0eab18e`, tagged `v0.8.0` | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
 | v0.9.0-design | Design | Simulated IoT monitoring and alerts | Sensor data flow, threshold, and alert design | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
-| v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests · [implementation and evidence](traceability_matrix.md#v090-implementation). Merged into `dev` by PR #14 at `1f37b4d`. The final quality review followed in PR #15 at `f0d078c`, tagged `v0.9.0`. Student review pending | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
-| v1.0.0 | Final Release | Complete integrated MMS | Integrated application, final tests, documentation, and demonstration. The [interface polish](testing.md#interface-polish-for-v100) is implemented and [approved by the student](testing.md#acceptance-of-the-usability-corrections). The student also reported the [manual acceptance](testing.md#student-manual-acceptance) of the core workflows. Code review and the open [numbered checks](testing.md#mapping-to-the-numbered-manual-tests) pending | All approved requirements and final design |
+| v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests · [implementation and evidence](traceability_matrix.md#v090-implementation). Merged into `dev` by PR #14 at `1f37b4d`. The final quality review followed in PR #15 at `f0d078c`, tagged `v0.9.0` | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
+| v0.9.1 | Working | Interface polish and usability | [Dashboard, charts, back navigation and quick actions](testing.md#interface-polish-for-v100), with the [student acceptance](testing.md#acceptance-of-the-usability-corrections). Released in PR #16 at `f27aa9e` | NFR-06–NFR-07, FR-17–FR-18 · UC13–UC15, UC17 |
+| v1.0.0 | Final Release | Complete integrated MMS | Integrated application, final tests, documentation, and demonstration. In preparation. The [release check](testing.md#release-readiness-check) holds the evidence. Student code review and the open [numbered checks](testing.md#mapping-to-the-numbered-manual-tests) pending | All approved requirements and final design |
 
 ## 4. Detailed Increment Descriptions
 
@@ -196,7 +197,7 @@ The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhanc
 - Administrators can create, update, and deactivate accounts. After initialization, competing changes must preserve at least one active Administrator under the student-approved BR-02 amendment.
 - Authentication tests pass.
 
-**Working evidence.** The candidate implements UC01, UC02 and UC05 against the approved baseline. The [migration](../src/backend/Data/Migrations/20261229142830_AddUsers.cs) adds USERS. [Tests](testing.md) cover session revocation, role restrictions, SQLite concurrency and responsive navigation. The [review](refactoring_log.md) records the fixes. Student review, pull request and merge are pending.
+**Working evidence.** The candidate implements UC01, UC02 and UC05 against the approved baseline. The [migration](../src/backend/Data/Migrations/20261229142830_AddUsers.cs) adds USERS. [Tests](testing.md) cover session revocation, role restrictions, SQLite concurrency and responsive navigation. The [review](refactoring_log.md) records the fixes. PR #3 merged it at `f391a2b`.
 
 **Design correction: v0.2.1-design**
 
@@ -266,7 +267,7 @@ Do the updated views clarify the use cases? Review the Draw.io sources and SVG e
 - Equipment maintenance status is displayed.
 - Equipment management tests pass.
 
-The [candidate](../prompts/v0.3.0-facility-equipment-management.md) implements UC03, UC06 and UC07. [Evidence](testing.md#v030-facility-and-equipment) covers upgrade, competing registrations and role navigation. Student manual testing and approval are pending.
+The [candidate](../prompts/v0.3.0-facility-equipment-management.md) implements UC03, UC06 and UC07. [Evidence](testing.md#v030-facility-and-equipment) covers upgrade, competing registrations and role navigation. PR #4 merged it at `ba3782e`. The student confirmed [four manual checks](testing.md#v030-student-manual-smoke-test).
 
 ### Increment 4 — Maintenance Request Management
 
@@ -591,7 +592,7 @@ Apply the same actual shutdown interval and zero-downtime rules to preventive or
 - Traceability matrix is complete.
 - AI development log and prompt records are complete.
 - Installation and execution instructions are reproducible.
-- Final report and README are prepared.
+- The README is final.
 - The final repository is tagged `v1.0.0`.
 
 ## 5. Cross-Cutting Requirements

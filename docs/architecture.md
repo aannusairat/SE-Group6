@@ -120,11 +120,11 @@ The student approved D11 to D14 on 30 December 2026. The [decision record](enhan
 |---|---|---|
 | Tables | All 13 since v0.9.0 | 13, added in [stages](data_model.md#staged-schema-delivery) |
 | Own password | Blocked in user management and changed under My account | Same. ActivityLog records both |
-| Services | Auth, Administration, Maintenance, WorkOrder, Monitoring, scheduler and sensor worker | Adds Reporting |
+| Services | All eight since v0.9.0 | Same |
 
 AuthService and AdministrationService both use the transient session store. AdministrationService revokes a user's sessions after a password reset, role change or deactivation.
 
-Two lookups have fixed contracts. The first is implemented.
+Two lookups have fixed contracts. Both are implemented.
 
 | Operation | Release | Access and result |
 |---|---|---|

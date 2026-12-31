@@ -11,7 +11,7 @@
 | **Group Number** | 6 |
 | **Case-Study Title** | Maintenance Management System (MMS) |
 | **Course** | Software Engineering |
-| **Instructor** | Dr.Samer ElKababji |
+| **Instructor** | Dr. Samer ElKababji |
 | **Team Size** | 4 Students |
 
 ### Team Members
@@ -33,11 +33,9 @@ The **Maintenance Management System (MMS)** is a database-driven web application
 
 The system supports preventive and corrective maintenance through maintenance requests, work orders, spare parts management, maintenance history, operational reports, and internally simulated IoT sensor alerts.
 
-### 2.2 Expected Final Outcome
+### 2.2 Functions
 
-A functional web application/dashboard that enables administrators, supervisors, and technicians to manage equipment and maintenance activities efficiently.
-
-The final system is expected to provide:
+MMS is a web application with a dashboard. Administrators, supervisors, and technicians use it to manage equipment and maintenance. It provides:
 
 - Equipment and user management.
 - Maintenance request submission and tracking.
@@ -54,7 +52,8 @@ The final system is expected to provide:
 | Programming Language | C# (.NET 10), TypeScript |
 | Database | SQLite, EF Core 10 |
 | Web Framework | ASP.NET Core Web API, React 19, Vite, Bootstrap 5 |
-| Security and tests | Cookie authentication, Identity password hashing, xUnit, OpenAPI |
+| Security | Cookie authentication, Identity password hashing |
+| Tests | xUnit, Playwright |
 | Version Control | Git and GitHub |
 | Diagram Modeling | Draw.io |
 | Implementation Workflow | Agentic AI |
@@ -77,11 +76,13 @@ The project uses architecture and UML diagrams to represent the system structure
 
 | Diagram | Description |
 |---|---|
-| **Use Case Diagram** | Represents the system functionalities available to each actor. |
-| **Sequence Diagrams** | Illustrate interactions between actors and system components in important scenarios. |
-| **Activity Diagram** | Represents the maintenance workflow, including activities and decisions. |
-| **Class Diagrams** | Describe the domain classes and application service operations. |
+| **Use Case Diagrams:** [overall](uml/Use%20Case%20Diagram/UCD01_overall.drawio), [planning](uml/Use%20Case%20Diagram/UCD02_maintenance_planning.drawio), [execution](uml/Use%20Case%20Diagram/UCD03_maintenance_execution.drawio) | Represent the functions available to each actor. |
+| **Sequence Diagrams:** [authentication](uml/Sequence%20Diagram/SD01_authentication.drawio), [corrective maintenance](uml/Sequence%20Diagram/SD02_corrective_maintenance.drawio), [preventive maintenance](uml/Sequence%20Diagram/SD03_preventive_maintenance.drawio), [work order execution](uml/Sequence%20Diagram/SD04_work_order_execution.drawio), [IoT monitoring](uml/Sequence%20Diagram/SD05_internal_iot_monitoring.drawio), [administration](uml/Sequence%20Diagram/SD06_administration.drawio), [reporting](uml/Sequence%20Diagram/SD07_reporting.drawio) | Illustrate interactions between actors and system components in important scenarios. |
+| **Activity Diagrams:** [corrective maintenance](uml/Activity%20Diagram/AD01_corrective_maintenance.drawio), [preventive maintenance](uml/Activity%20Diagram/AD02_preventive_maintenance.drawio), [work order execution](uml/Activity%20Diagram/AD03_work_order_execution.drawio), [IoT monitoring](uml/Activity%20Diagram/AD04_internal_iot_monitoring.drawio) | Represent the workflows with their activities and decisions. |
+| **Class Diagrams:** [domain model](uml/Class%20Diagram/CD01_domain_model.drawio), [application services](uml/Class%20Diagram/CD02_application_services.drawio) | Describe the domain classes and application service operations. |
 | **[ERD](uml/ERD/erd_diagram.drawio)** | Defines the normalized relational data model. |
+
+Every diagram also has an [SVG version](uml/rendered/README.md).
 
 ---
 
@@ -96,10 +97,10 @@ The repository is organized to separate application source code, documentation, 
 | `README.md` | Project overview and repository documentation. |
 | `docs/` | Project documentation and engineering records. |
 | `uml/` | Editable UML and architecture diagram source files. |
-| `uml/rendered/` | Exported diagrams in PNG, SVG, or PDF formats. |
+| `uml/rendered/` | SVG exports of every diagram. |
 | `src/` | Application source code. |
 | `tests/` | Unit, integration, and system tests. |
-| `data/` | Sample datasets and appropriate project data. |
+| `data/` | Description of the synthetic sample data. |
 | `prompts/` | Agentic AI implementation prompts and task records. |
 | `config/` | Application configuration files. |
 
@@ -120,7 +121,6 @@ The repository is organized to separate application source code, documentation, 
 | `refactoring_log.md` | Records defects, corrections, and refactoring. |
 | `design_system.md` | Describes the interface style, components, and page patterns. |
 | `testing.md` | Documents the testing approach and results. |
-| `report.md` | Contains the final project report source. |
 
 ---
 
@@ -264,7 +264,7 @@ See [contributing](CONTRIBUTING.md), [security](docs/security.md) and [testing](
 
 ## 5. Incremental Development
 
-The MMS will be developed through design checkpoints and functional increments, following **Semantic Versioning (MAJOR.MINOR.PATCH)**.
+MMS was developed in design checkpoints and functional increments, following **Semantic Versioning (MAJOR.MINOR.PATCH)**.
 
 ### 5.1 Design history
 
@@ -289,11 +289,25 @@ The MMS will be developed through design checkpoints and functional increments, 
 | v0.7.1 | PR #11, `8f90ace` | [Spare parts regression fix](docs/testing.md#v070-browser-regression) |
 | v0.8.0 | PR #12, `371d273` and PR #13, `0eab18e` | [Maintenance history, reports and dashboard](docs/testing.md#v080-maintenance-history-reports-and-dashboard) |
 | v0.9.0 | PR #14, `1f37b4d` and PR #15, `f0d078c` | [Simulated IoT monitoring](docs/testing.md#v090-simulated-iot-monitoring-and-alerts), the [integration with v0.8.0](docs/testing.md#v080-and-v090-integration) and the [final quality review](docs/testing.md#final-quality-review) |
+| v0.9.1 | PR #16, `f27aa9e` | [Interface polish and usability corrections](docs/testing.md#interface-polish-for-v100) |
 
-v0.9.0 is the latest tagged checkpoint, at `f0d078c`. The student reported the [manual acceptance](docs/testing.md#student-manual-acceptance) of the core workflows on 31 December 2026. Code review of v0.6.0 to v0.9.0 and the open [numbered manual checks](docs/testing.md#mapping-to-the-numbered-manual-tests) are pending. The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
+v0.9.1 is the latest release, at `f27aa9e`. v1.0.0 is in preparation. The [release check](docs/testing.md#release-readiness-check) records its evidence and the student reviews and manual checks that are still open.
 
 ---
 
 ## 6. Contributions
 
-The Git history, pull requests and [AI development log](docs/ai_development_log.md) record contributions and reviews. Run `git shortlog -sn HEAD` for commit counts by Git author.
+| Student | Git author | Main contributions |
+|---|---|---|
+| Abdullah Nusairat | Abdullah Nusairat | Repository, first README, project description, requirements and increment plan. First container and sequence diagrams. Spare parts and costs (v0.7.0) |
+| Mahmoud Alboom | MQaruoti | First component and use case diagrams. Guides for prompts and tests. History, reports and dashboard (v0.8.0, PR #12 and #13) |
+| Abdallah Abujamous | Abdallah Abujamous, AbdallahAbujamous | Revised requirements and design (PR #1). v0.1.0 to v0.5.0 (PR #2 to #8), v0.7.1 (PR #11), v0.9.0 and v0.9.1 (PR #14 to #16). Manual acceptance |
+| Zaid Shihab | zaidshihab | First context and activity diagrams. Preventive maintenance (v0.6.0, PR #9) |
+
+The team still has to confirm who used this Git author:
+
+| Git author | Main contributions |
+|---|---|
+| ASUS | Early documentation structure and the prompts folder, November 2026 |
+
+Both tables follow the commits and pull requests. AI agents wrote the code from the students' briefs, as the [AI development log](docs/ai_development_log.md) records. Run `git shortlog -sn HEAD` for commit counts.

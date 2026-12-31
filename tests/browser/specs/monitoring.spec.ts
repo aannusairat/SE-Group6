@@ -74,13 +74,16 @@ test('the internal simulation adds readings that Refresh shows', async ({ as }) 
 test('Refresh shows the time of the last successful load only', async ({ as }) => {
   const mms = await as('supervisor')
   const { page } = mms
+  // The test sets the browser clock, so a slow load cannot move a time into the next second.
+  const start = Date.now()
+  await page.clock.setFixedTime(start)
   await mms.open('monitoring', 'Sensor monitoring')
   const updated = page.locator('.page-header [role=status]')
   await expect(updated).toHaveText(/^Updated \d\d:\d\d:\d\d$/)
   const first = await updated.innerText()
 
   // A filter reloads the list but not the totals, so the time stays.
-  await page.waitForTimeout(1100)
+  await page.clock.setFixedTime(start + 5000)
   await page.getByRole('button', { name: /^Alerts/ }).click()
   await expect(page.locator('.data-table .tone-good')).toHaveCount(0)
   await expect(updated).toHaveText(first)

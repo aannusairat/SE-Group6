@@ -27,7 +27,7 @@ This folder stores the instructions given to the AI agents. The [AI development 
 | v0.7.0 | [Spare parts and costs](v0.7.0-spare-parts-costs.md) | Browser regression, in the same file |
 | v0.8.0 | [History, reports and dashboard](v0.8.0-history-reporting.md) | None |
 | v0.9.0 | [Simulated IoT monitoring](v0.9.0-simulated-iot-monitoring.md) | Closure, final refinements and their review, integration, scheduled task and final quality review, in the same file |
-| v1.0.0 | [Final release](v1.0.0-final-release.md) | Interface polish, student visual corrections and usability corrections, in the same file |
+| v1.0.0 | [Final release](v1.0.0-final-release.md) | Interface polish, student visual corrections, usability corrections and release-readiness audit, in the same file |
 
 ## Enhancement prompts after v0.4.0
 

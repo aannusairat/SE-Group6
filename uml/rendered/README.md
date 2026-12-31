@@ -1,6 +1,6 @@
 # Rendered diagrams
 
-Draw.io Desktop 33.0.9 exported all 20 SVGs with editable diagrams inside. Each embedded model matches its source in text, geometry and connections. PNG previews of the changed diagrams were inspected. The student approved the Batch 1 design and the final design corrections. Student review of the later CD02 and SD02 updates, including the v0.5.0 change to CD02 and the v0.9.0 changes to CD01, CD02, SD03 and the ERD, is pending. At the v0.5.0 closure the CD02 source, export and code agreed. At the v0.9.0 closure the monitoring classes in CD02 and the sensor tables in the ERD agreed with the code. The [AI log](../../docs/ai_development_log.md) records the changes.
+Draw.io Desktop 33.0.9 exported all 20 SVGs with editable diagrams inside. Each embedded model matches its source in text, geometry and connections. PNG previews of the changed diagrams were inspected. The student approved the Batch 1 design and the final design corrections. Student review of the later CD02 and SD02 updates, including the v0.5.0 change to CD02 the v0.9.0 changes to CD01, CD02, SD03 and the ERD, and the release check corrections to CD01, CD02 and the ERD, is pending. At the v0.5.0 closure the CD02 source, export and code agreed. At the v0.9.0 closure the monitoring classes in CD02 and the sensor tables in the ERD agreed with the code. The [release check](../../docs/testing.md#release-readiness-check) compared all sources with their exports, and CD01, CD02 and the ERD with the code. The [AI log](../../docs/ai_development_log.md) records the changes.
 
 ## Native export checklist
 
@@ -42,4 +42,4 @@ $drawio = 'C:\Program Files\draw.io\draw.io.exe'
 & $drawio --disable-update -x -f svg -e -u --theme light -b 12 -o ".\AD01_corrective_maintenance.svg" 'uml\Activity Diagram\AD01_corrective_maintenance.drawio'
 ```
 
-The ERD shows the complete final design. The [data model](../../docs/data_model.md#staged-schema-delivery) lists the tables that exist today.
+The ERD shows the final schema. The [data model](../../docs/data_model.md#staged-schema-delivery) lists the release that added each table.

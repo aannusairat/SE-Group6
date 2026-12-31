@@ -258,7 +258,7 @@ Browser verification covered Chrome. The previous NFR-04 list measurements remai
 
 ## Planned checks for later releases
 
-The D07 tests and the corrective part of D08 now exist. See [v0.5.0](#v050-work-orders). The rest of D08 follows with its releases. The [checklist](enhancement_checklist.md#approved-engineering-decisions) holds their rules.
+The D07 tests and the corrective part of D08 now exist. See [v0.5.0](#v050-work-orders). The rest of D08 followed in v0.6.0 and v0.8.0. The [checklist](enhancement_checklist.md#approved-engineering-decisions) holds their rules.
 
 - **D07, v0.5.0.** Race reassignment against completion, deactivation, role changes and another supervisor. Assert one valid outcome, no stranded order, preserved work and exactly one event per committed handoff. Test cancellation, empty reasons, inactive targets and both terminal states. The former assignee is denied immediately.
 - **D08, v0.5.0 to v0.8.0.** Test both order sources with no shutdown, equal endpoints, a positive interval, missing endpoints and reversed timestamps. Use an order duration that differs from the downtime. Check separate report totals.
@@ -1104,7 +1104,7 @@ Pending.
 
 ## Interface polish for v1.0.0
 
-Run on 31 December 2026 on Windows with Chrome, on `dev` at `f0d078c`, tagged `v0.9.0`, with the [interface polish](refactoring_log.md#interface-polish-for-v100) not committed. All checks ran in a copy with identical source and test files. Every database was new and isolated. The active development database was not opened.
+Run on 31 December 2026 on Windows with Chrome, on `dev` at `f0d078c`, tagged `v0.9.0`, with the [interface polish](refactoring_log.md#interface-polish-for-v100) not yet committed. PR #16 later merged it at `f27aa9e`, tagged `v0.9.1`. All checks ran in a copy with identical source and test files. Every database was new and isolated. The active development database was not opened.
 
 | Check | Result |
 |---|---|
@@ -1157,7 +1157,7 @@ Both tests are system tests. [monitoring.spec](../tests/browser/specs/monitoring
 
 #### Student visual corrections failure
 
-`Refresh shows the time of the last successful load only` failed once at 1920 px. The page showed a time one second later than expected after a filter. It shows the older load time of the list and the totals. If the totals arrive in a later second than the list, a filter moves the time to that of the totals. With delayed totals, the same failure appears on the unchanged page of `v0.9.0`. So it is an older timing weakness of the test, not an effect of the corrections. The test is unchanged and can fail again.
+`Refresh shows the time of the last successful load only` failed once at 1920 px. The page showed a time one second later than expected after a filter. It shows the older load time of the list and the totals. If the totals arrive in a later second than the list, a filter moves the time to that of the totals. With delayed totals, the same failure appears on the unchanged page of `v0.9.0`. So it is an older timing weakness of the test, not an effect of the corrections. The [release check](#release-readiness-check) corrected it.
 
 Before that, the second half did not start, because the test copy lacked files of Vite. The copy was repaired.
 
@@ -1174,7 +1174,7 @@ After the [manual acceptance](#student-manual-acceptance) the student requested 
 | Frontend build and `npm run check` in `tests/browser` | Passed. CSS 13.27 kB and JavaScript 107.67 kB, compressed |
 | Visual check | Work orders, schedules and the dashboard between 360 and 1920 px, also at 1160 and 1200 px. Examples of detail and form pages |
 
-The failure is `Refresh shows the time of the last successful load only`, at 390 px. It is the [known timing weakness](#student-visual-corrections-failure): the page showed one second more than expected. The test is unchanged and can fail again.
+The failure is `Refresh shows the time of the last successful load only`, at 390 px. It is the [known timing weakness](#student-visual-corrections-failure): the page showed one second more than expected. The [release check](#release-readiness-check) corrected it.
 
 All 11 new tests are system tests. No existing test changed.
 
@@ -1189,7 +1189,7 @@ Two faults in the new tests and two layout faults were found and corrected befor
 ### Interface polish limits
 
 - One browser and one computer. No screen reader, Firefox, Safari or real touch device was used.
-- The corrections after the review, including UI-01 to UI-05, were tested but not reviewed independently.
+- The corrections after the review, including UI-01 to UI-05, were tested, and reviewed independently only in the [release check](#release-readiness-check).
 - A link back opens the list or record above the page, not always the page visited before. Back in the browser does that.
 - The maintenance history of equipment and the recently completed work on the dashboard do not show whether a work order was reviewed. The API does not return it there.
 - Every visit of the dashboard now also reads `/api/reports`, which calculates its totals from all completed orders and decisions. This is fast for one facility, but its time grows with the history.
@@ -1299,6 +1299,57 @@ Abdallah Abujamous checked UI-03, UI-04 and UI-05 on 31 December 2026 in Chrome 
 | MT-81 | UI-05 awaiting review and reviewed | Passed |
 
 The student reported no further issue and approved the final interface changes. MT-77 stays open, because the desktop, tablet and phone views were not reported.
+
+## Release readiness check
+
+Run on 31 December 2026 on one Windows computer with Chrome. The code is v0.9.1 at `f27aa9e` from fresh clones, with one corrected browser test. Every database was new and isolated. The active development database was not opened.
+
+| Check | Result |
+|---|---|
+| [First-time setup](../README.md#first-time-setup) without the certificate steps | Passed in a fresh clone. The existing certificate was used |
+| `dotnet build MMS.slnx -warnaserror`, frontend build and `npm run check` in `tests/browser` | Passed, no warnings |
+| Full backend suite on SQLite, in two parallel halves | 256 passed, zero failed |
+| Full browser suite at five widths, in two parallel halves | 713 passed, zero failed, 16 skipped by design: four tests cover every width themselves and run once. The sign-in steps ran in both halves |
+| [Quick Start](../README.md#quick-start) on the default ports | Page and health check returned 200. All three roles signed in. Users refused the supervisor and technician, and the dashboard refused the technician, each with 403 |
+| EF model against the last migration | No pending change |
+| Known vulnerabilities, NuGet and both npm lockfiles | None reported |
+| Diagrams | All 20 exports match their sources in text. Three were [corrected](refactoring_log.md#release-readiness-corrections) and exported again. All 13 tables and their columns match the ERD |
+| Matrix | Every FR, NFR, BR and main use case has an entry |
+| Repository | No credential, database, key, log or build output in the tracked files. No such file name in the Git history |
+| Trial merge of `main` and `dev` in a separate clone | One conflict, `README.md`. With the version of `dev`, the result equals `dev` |
+
+**NFR-04 passed**, with the workload of the [final quality review](#final-quality-review) and no other test at the same time. All 40 batches of five calls overlapped.
+
+| GET, 50 records per page | Samples | Within 3 s | p50 | p95 | Maximum |
+|---|---:|---:|---:|---:|---:|
+| /api/equipment | 100 | 100% | 17.2 ms | 24.8 ms | 26.3 ms |
+| /api/requests | 100 | 100% | 17.4 ms | 22.2 ms | 22.9 ms |
+| **NFR-04 combined** | 200 | 100% | 17.3 ms | 22.5 ms | 26.3 ms |
+
+**Intermittent refresh time test.** The fault was in the test, not in MMS. The test now sets the browser clock and keeps every assertion.
+
+| Version of the test, four runs at each of five widths | Result |
+|---|---|
+| Before, with totals delayed by 1.2 seconds | **20 of 20 failed** |
+| Corrected, with the same delay | 20 of 20 passed |
+| Corrected, without a delay | 20 of 20 passed |
+| Corrected, on a page changed on purpose to show the newer time, one run at each width | **5 of 5 failed** as expected |
+
+### Open points for v1.0.0
+
+The independent AI review of the interface changes from v0.9.0 to v0.9.1 only read the code. It found no weakened test and nothing that blocks the release. The findings do not affect saved data. They are not corrected, because this check changes no application behavior.
+
+| Severity | Finding |
+|---|---|
+| Medium | If the connection fails during an action in a list, the message and Retry refresh appear at the top of the page. A user who scrolled down may not see them |
+| Low | After an action in a list, the list can take the focus while the user already types in the search field |
+| Low | The edit address of a missing equipment, spare part or user offers a link back to its details, which are also missing |
+| Low | Just above 860 px, the title column of the technician's work order list is narrow. Calculated from the CSS, not checked in the browser |
+
+- Student code review is not recorded for v0.6.0 to v0.9.1.
+- The team has not confirmed who used the [Git author](../README.md#6-contributions) `ASUS`.
+- 77 of the 81 [numbered manual tests](#mapping-to-the-numbered-manual-tests) are open. 25 of them are partly covered.
+- Not tested: Firefox, Safari, screen readers, real touch devices and a clean computer.
 
 ## Developer setup check
 
