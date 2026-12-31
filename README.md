@@ -169,8 +169,8 @@ Use this for development checks and manual testing. It fills a new isolated data
 
    | Role | Email | Starts on |
    |---|---|---|
-   | Administrator | admin@mms.example | Equipment |
-   | Supervisor | supervisor@mms.example | Maintenance requests |
+   | Administrator | admin@mms.example | Dashboard |
+   | Supervisor | supervisor@mms.example | Dashboard |
    | Technician | technician@mms.example | My work orders |
 
 5. Press Ctrl+C in the first terminal to stop MMS.
