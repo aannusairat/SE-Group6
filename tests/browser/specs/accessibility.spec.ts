@@ -5,6 +5,7 @@ type Page = { route: string; open?: (mms: Mms) => Promise<unknown> }
 
 const pages: Record<Role, Page[]> = {
   admin: [
+    { route: 'dashboard' }, { route: 'reports' },
     { route: 'equipment' }, { route: 'equipment/1' }, { route: 'equipment/1/edit' }, { route: 'equipment?search=zzz' },
     { route: 'equipment/new', open: async ({ page, suggestions }) => {
       await page.getByRole('button', { name: 'Register equipment' }).click()
@@ -23,6 +24,7 @@ const pages: Record<Role, Page[]> = {
     { route: 'account/password' }, { route: 'work-orders' }, { route: 'nothing' }, { route: 'equipment/99999' },
   ],
   supervisor: [
+    { route: 'dashboard' }, { route: 'reports' },
     { route: 'requests' }, { route: 'requests/new' }, { route: 'equipment' },
     { route: 'requests/5', open: ({ page }) => page.getByRole('button', { name: /^(Reject|Reopen)/ }).first().click() },
     { route: 'requests/23', open: ({ page }) => page.getByRole('button', { name: 'Create work order' }).click() },

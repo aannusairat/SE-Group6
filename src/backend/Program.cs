@@ -34,6 +34,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AdministrationService>();
 builder.Services.AddScoped<MaintenanceService>();
 builder.Services.AddScoped<WorkOrderService>();
+builder.Services.AddScoped<ReportingService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddDbContext<MmsDbContext>((services, options) =>
 {

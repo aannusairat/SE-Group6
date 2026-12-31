@@ -258,10 +258,33 @@ The approved design does not settle these points. The code uses the default belo
 
 ## v0.7.0 implementation
 
-The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment. The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix on `fix/v0.7.0-regression` is not yet merged. The [test record](testing.md#v070-browser-regression) holds the build, integration and browser results. Student review and manual acceptance remain pending.
+The [task prompt](../prompts/v0.7.0-spare-parts-costs.md) defines this increment. The implementation is merged into `dev` at `bfd5177` and tagged. The regression fix is merged by PR #11 at `8f90ace` and tagged `v0.7.1`. The [test record](testing.md#v070-browser-regression) holds the build, integration and browser results. Student review and manual acceptance remain pending.
 
 | Task | Implemented |
 |---|---|
 | Inventory · FR-13, D15 | Administrator list, create and update. Supervisors may read stock and prices. |
 | Part usage · FR-14, BR-08 | Assigned technician can select quantities only for their own InProgress order. Completion rejects duplicate or insufficient quantities. |
 | Cost · FR-15, BR-09 | Usage stores price at completion; stock deduction, usage, maintenance record and completion share one transaction. Supervisor work order details calculate parts and total costs. |
+
+## v0.8.0 implementation
+
+The [task prompt](../prompts/v0.8.0-history-reporting.md) defines this increment. [Traceability](traceability_matrix.md#v080-implementation) holds the mapping. It is on `feature/history-reporting`. Student review and manual acceptance are pending.
+
+| Task | Implemented |
+|---|---|
+| History · FR-16, BR-12, UX-020 | Completed and reviewed work of both sources in the equipment details, in pages. Technicians read a summary |
+| Dashboard · FR-18, D09, UX-023 | Totals by status, requests waiting longest, next schedules and recent work. First page for administrators and supervisors |
+| Reports · FR-17, D05, D08, L7 | First response, review cycles, and downtime and cost for each source |
+
+### v0.8.0 defaults awaiting approval
+
+The approved design does not settle these points. The code uses the default below.
+
+| Point | Default |
+|---|---|
+| Sensor alerts | Not on the dashboard until v0.9.0 creates them. UX-023 allows no placeholders |
+| History for technicians | Type, completion time, maintenance details and downtime. No cost, because D15 hides prices from them |
+| Links for administrators | None to requests, work orders or schedules, which they cannot open |
+| Report period | All recorded work, without a date filter |
+| Average duration | The mean of all answered requests or decided cycles, with the longest beside it |
+| Short lists | Five entries each |

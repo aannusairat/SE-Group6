@@ -2,6 +2,7 @@ import { expect, test, unique } from '../mms'
 
 test('status totals filter the list', async ({ as }) => {
   const mms = await as('admin')
+  await mms.open('equipment', 'Equipment')
   const metric = mms.page.locator('.metric', { hasText: 'Under maintenance' })
   await metric.click()
   await expect(mms.page).toHaveURL(/status=UnderMaintenance/)
@@ -13,6 +14,7 @@ test('status totals filter the list', async ({ as }) => {
 
 test('page, page size and position are kept', async ({ as }) => {
   const mms = await as('admin')
+  await mms.open('equipment', 'Equipment')
   const { page, rows, rowTitles } = mms
   await expect(rows).toHaveCount(10)
   await page.getByLabel('Rows per page').selectOption('25')
@@ -37,6 +39,7 @@ test('page, page size and position are kept', async ({ as }) => {
 
 test('search replaces its own history entry and can be cleared', async ({ as }) => {
   const mms = await as('admin')
+  await mms.open('equipment', 'Equipment')
   const { page, rows, rowTitles } = mms
   await rowTitles.first().click()
   await mms.backToList()
@@ -55,6 +58,7 @@ test('search replaces its own history entry and can be cleared', async ({ as }) 
 
 test('an administrator registers equipment', async ({ as }) => {
   const mms = await as('admin')
+  await mms.open('equipment', 'Equipment')
   const { page } = mms
   const name = `QA ${unique()} مضخة`
   await page.getByRole('link', { name: 'Register equipment' }).first().click()

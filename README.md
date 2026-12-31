@@ -276,8 +276,9 @@ The MMS will be developed through design checkpoints and functional increments, 
 | v0.5.0 | PR #7, `b09499d` | Corrective work orders |
 | v0.6.0 | PR #9, `9a622cb` | Preventive maintenance schedules and work orders |
 | v0.7.0 | Merge `bfd5177` into `dev` | Spare parts and maintenance costs |
+| v0.7.1 | PR #11, `8f90ace` | Spare parts regression fix |
 
-v0.7.0 is the latest tagged checkpoint. A [regression fix](docs/testing.md#v070-browser-regression) for it is on `fix/v0.7.0-regression` and is not yet merged. Student review and formal manual acceptance of v0.6.0 and v0.7.0 are [pending](docs/testing.md#v060-student-manual-testing). The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
+v0.7.1 is the latest tagged checkpoint. It contains the [regression fix](docs/testing.md#v070-browser-regression) for v0.7.0. v0.8.0, with maintenance history, reports and the dashboard, is [in review](docs/testing.md#v080-maintenance-history-reports-and-dashboard) on `feature/history-reporting`. Student review and formal manual acceptance of v0.6.0 and v0.7.0 are [pending](docs/testing.md#v060-student-manual-testing). The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
 
 ---
 
