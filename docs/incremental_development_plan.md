@@ -60,9 +60,9 @@ The merged v0.4.0 release (PR #5, `0bb1382`) is the base for the approved enhanc
 | v0.7.0-design | Design | Spare parts and maintenance costs | Spare parts and cost data design | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
 | v0.7.0 | Working | Spare parts and maintenance costs | Spare parts recording and maintenance cost tracking · [implementation and evidence](traceability_matrix.md#v070-implementation). Merged into `dev` at `bfd5177` and tagged. The regression fix is merged by PR #11 at `8f90ace` and tagged `v0.7.1`. Student review pending | FR-13–FR-15, BR-08–BR-09 · UC08, UC18, ERD |
 | v0.8.0-design | Design | Maintenance history, reports, and dashboard | Reporting and dashboard design | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
-| v0.8.0 | Working | Maintenance history, reports, and dashboard | Maintenance history, response time, downtime, reports, and dashboard functionality · [implementation and evidence](traceability_matrix.md#v080-implementation). In review on `feature/history-reporting` | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
+| v0.8.0 | Working | Maintenance history, reports, and dashboard | Maintenance history, response time, downtime, reports, and dashboard functionality · [implementation and evidence](traceability_matrix.md#v080-implementation). Merged into `dev` by PR #12 at `371d273`. The test record followed in PR #13 at `0eab18e`, tagged `v0.8.0`. Student review pending | FR-16–FR-18, BR-10, BR-12 · UC04, UC14 |
 | v0.9.0-design | Design | Simulated IoT monitoring and alerts | Sensor data flow, threshold, and alert design | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
-| v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
+| v0.9.0 | Working | Simulated IoT monitoring and alerts | Simulated readings, threshold checks, alerts, and tests · [implementation and evidence](traceability_matrix.md#v090-implementation). In review on `feature/iot-monitoring` | FR-19–FR-20, BR-11–BR-12 · SD05, AD04 |
 | v1.0.0 | Final Release | Complete integrated MMS | Integrated application, final tests, documentation, and demonstration | All approved requirements and final design |
 
 ## 4. Detailed Increment Descriptions

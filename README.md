@@ -224,6 +224,16 @@ try {
 
 Success prints `Administrator created.` and exits with code 0. Invalid values or existing users exit with code 1.
 
+#### Set up the simulated sensors
+
+Run this after the equipment exists. It adds the sensors listed in [config/sensors.json](config/sensors.json) and prints how many it added. First check that the asset tags match your equipment. The thresholds are [simulation values, not safety limits](config/README.md#sample-thresholds).
+
+```powershell
+dotnet run --project src/backend --no-build --no-launch-profile -- --setup-sensors
+```
+
+You can run it again at any time. It keeps existing sensors and readings and skips tags without equipment. After changing the file, build MMS first. The running API then stores one reading per sensor every minute. To change that, set `$env:Monitoring__IntervalSeconds` before starting the API. Zero turns the simulation off.
+
 #### Start the HTTPS application
 
 Start the API in one terminal:
@@ -276,9 +286,10 @@ The MMS will be developed through design checkpoints and functional increments, 
 | v0.5.0 | PR #7, `b09499d` | Corrective work orders |
 | v0.6.0 | PR #9, `9a622cb` | Preventive maintenance schedules and work orders |
 | v0.7.0 | Merge `bfd5177` into `dev` | Spare parts and maintenance costs |
-| v0.7.1 | PR #11, `8f90ace` | Spare parts regression fix |
+| v0.7.1 | PR #11, `8f90ace` | [Spare parts regression fix](docs/testing.md#v070-browser-regression) |
+| v0.8.0 | PR #12, `371d273` and PR #13, `0eab18e` | [Maintenance history, reports and dashboard](docs/testing.md#v080-maintenance-history-reports-and-dashboard) |
 
-v0.7.1 is the latest tagged checkpoint. It contains the [regression fix](docs/testing.md#v070-browser-regression) for v0.7.0. v0.8.0, with maintenance history, reports and the dashboard, is [in review](docs/testing.md#v080-maintenance-history-reports-and-dashboard) on `feature/history-reporting`. Student review and formal manual acceptance of v0.6.0 and v0.7.0 are [pending](docs/testing.md#v060-student-manual-testing). The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
+v0.8.0 is the latest tagged checkpoint, at `0eab18e`. v0.9.0, [simulated IoT monitoring](docs/testing.md#v090-simulated-iot-monitoring-and-alerts), is in review on `feature/iot-monitoring` together with the [integration of both](docs/testing.md#v080-and-v090-integration). Student review and formal manual acceptance of v0.6.0 to v0.9.0 are [pending](docs/testing.md#v060-student-manual-testing). The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
 
 ---
 

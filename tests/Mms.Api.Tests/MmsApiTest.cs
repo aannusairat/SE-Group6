@@ -30,6 +30,8 @@ public abstract class MmsApiTest : IAsyncLifetime
     {
         host = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.UseSetting("Database:Path", Path.Combine(directory.FullName, "test.db"))
+                // Tests run cycles themselves.
+                .UseSetting("Monitoring:IntervalSeconds", "0")
                 .ConfigureLogging(logging => logging.ClearProviders().AddConsole())
                 .ConfigureServices(services =>
                 {

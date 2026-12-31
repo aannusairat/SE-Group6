@@ -34,9 +34,9 @@ The [overall diagram](../uml/Use%20Case%20Diagram/UCD01_overall.drawio) covers t
 - **Primary actor:** Any authenticated MMS role
 - **Requirements:** FR-16
 - **Precondition:** Authenticated.
-- **Main success scenario:** Select equipment; show completed work summaries.
+- **Main success scenario:** Select equipment; show completed work summaries with the fields BR-12 allows for the role.
 - **Alternative flow:** No completed work: empty history.
-- **Postcondition:** History displayed; technician does not see other technicians' private request or work details.
+- **Postcondition:** History displayed. A technician sees only the BR-12 summary fields and cannot open another technician's request or work order from it.
 
 ## UC05 — Manage User Accounts
 

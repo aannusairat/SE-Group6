@@ -64,7 +64,8 @@ public sealed class ReportingService(MmsDbContext db, AuthService auth, Administ
             await CountSchedulesAsync(cancellationToken),
             await LongestWaitingAsync(cancellationToken),
             await NextDueAsync(cancellationToken),
-            await RecentWorkAsync(cancellationToken));
+            await RecentWorkAsync(cancellationToken),
+            await RecentAlertsAsync(cancellationToken));
     }
 
     public async Task<OperationalReport?> GetOperationalReportAsync(ClaimsPrincipal actor, CancellationToken cancellationToken)
@@ -215,6 +216,16 @@ public sealed class ReportingService(MmsDbContext db, AuthService auth, Administ
          select new RecentWork(order.WorkOrderId, equipment.AssetTag, equipment.Name,
              order.RequestId != null ? nameof(WorkOrderSource.Corrective) : nameof(WorkOrderSource.Preventive),
              order.CompletedAt!.Value))
+        .Take(Shown).ToListAsync(cancellationToken);
+
+    // Newest first, in the same order as the monitoring list (FR-18, BR-12).
+    private Task<List<RecentAlert>> RecentAlertsAsync(CancellationToken cancellationToken) =>
+        (from alert in db.Alerts.AsNoTracking()
+         join reading in db.SensorReadings on alert.ReadingId equals reading.ReadingId
+         join sensor in db.Sensors on reading.SensorId equals sensor.SensorId
+         join equipment in db.Equipment on sensor.EquipmentId equals equipment.EquipmentId
+         orderby alert.ReadingId descending
+         select new RecentAlert(alert.AlertId, equipment.AssetTag, equipment.Name, alert.Message, alert.GeneratedAt))
         .Take(Shown).ToListAsync(cancellationToken);
 
     // The same local calendar day as the schedule list.

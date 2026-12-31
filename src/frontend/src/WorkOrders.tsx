@@ -15,6 +15,7 @@ import { cost, text, trimText } from './ui/validate'
 
 const statuses = ['Assigned', 'InProgress', 'Completed', 'Reviewed'] as const
 const priorities = ['High', 'Medium', 'Low'] as const
+const currentTask = 'Current schedule task. The original was not recorded.'
 
 interface OrderSummary {
   workOrderId: number
@@ -22,8 +23,10 @@ interface OrderSummary {
   assetTag: string
   equipmentName: string
   source: 'Corrective' | 'Preventive'
-  // The reported problem, or the task of the schedule.
+  // The reported problem, or the scheduled task saved with the order.
   description: string
+  // An older order without a saved task. The description is then the current text of its schedule.
+  originalTaskMissing: boolean
   technicianName: string
   priority: typeof priorities[number]
   status: typeof statuses[number]
@@ -177,6 +180,7 @@ function OrderList({ technician }: { technician: boolean }) {
           { header: 'Work order', kind: 'title', width: '32%', cell: item => <>
             <a className="row-title" href={'#work-orders/' + item.workOrderId} aria-label={'Work order ' + item.workOrderId}><RecordId>{item.workOrderId}</RecordId></a>
             {' '}<span className="row-source">{item.source}</span>
+            {item.originalTaskMissing && <span className="row-note">{currentTask}</span>}
             <span className="row-note clamp" dir="auto">{item.description}</span>
           </> },
           { header: 'Equipment', cell: item => <span><AssetTag>{item.assetTag}</AssetTag><span className="row-note"><UserText>{item.equipmentName}</UserText></span></span> },
@@ -273,7 +277,10 @@ function OrderDetails({ item, technician, back, updated }: { item: Order; techni
     {feedback}
     <div className="columns">
       <div>
-        <Panel title={item.source === 'Preventive' ? 'Scheduled task' : 'Problem'}><UserText block>{item.description}</UserText></Panel>
+        <Panel title={item.source === 'Preventive' ? 'Scheduled task' : 'Problem'}>
+          {item.originalTaskMissing && <p className="field-hint">{currentTask}</p>}
+          <UserText block>{item.description}</UserText>
+        </Panel>
         {item.completedAt && <Panel title="Completed work">
           <UserText block>{item.maintenanceDescription}</UserText>
           <Facts items={[
@@ -409,7 +416,8 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
     {feedback}
     <form className="form panel" noValidate onSubmit={submit}>
       <div className="fields">
-        <TextField {...form.field('details')} label="Maintenance details" rows={6} limit={2000} hint="Say what you found, what you did and what you replaced." />
+        <TextField {...form.field('details')} label="Maintenance details" rows={6} limit={2000} hint={<>Say what you found, what you did and what you replaced.<br />
+          Record technical maintenance details only. Do not include personal or confidential information.</>} />
         <TextField {...form.field('cost')} label={'Additional repair cost (' + currency + ')'} inputMode="decimal" hint="Costs other than spare parts, such as a contractor. Enter 0 if there were none." />
         <section className="field field-wide" aria-labelledby="parts-heading">
           <h2 id="parts-heading">Spare parts used</h2>

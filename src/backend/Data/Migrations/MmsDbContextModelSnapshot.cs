@@ -114,6 +114,38 @@ namespace Mms.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Mms.Api.Domain.Alert", b =>
+                {
+                    b.Property<int>("AlertId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("alert_id");
+
+                    b.Property<DateTime>("GeneratedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("generated_at");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("message");
+
+                    b.Property<int>("ReadingId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("reading_id");
+
+                    b.HasKey("AlertId");
+
+                    b.HasIndex("ReadingId")
+                        .IsUnique();
+
+                    b.ToTable("ALERT", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ALERT_Message", "length(trim(message)) BETWEEN 1 AND 500");
+                        });
+                });
+
             modelBuilder.Entity("Mms.Api.Domain.Equipment", b =>
                 {
                     b.Property<int>("EquipmentId")
@@ -290,84 +322,6 @@ namespace Mms.Api.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Mms.Api.Domain.SparePart", b =>
-                {
-                    b.Property<int>("SparePartId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasColumnName("spare_part_id");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(2000)
-                        .HasColumnType("TEXT")
-                        .HasColumnName("description");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("TEXT")
-                        .HasColumnName("name");
-
-                    b.Property<int>("StockQuantity")
-                        .HasColumnType("INTEGER")
-                        .HasColumnName("stock_quantity");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasPrecision(12, 3)
-                        .HasColumnType("TEXT")
-                        .HasColumnName("unit_price");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasDefaultValue(1)
-                        .HasColumnName("version");
-
-                    b.HasKey("SparePartId");
-
-                    b.HasIndex("Name", "SparePartId");
-
-                    b.ToTable("SPARE_PART", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_PART_Description", "length(description) <= 2000");
-                            t.HasCheckConstraint("CK_PART_Name", "length(trim(name)) BETWEEN 1 AND 150");
-                            t.HasCheckConstraint("CK_PART_Price", "CAST(unit_price AS REAL) BETWEEN 0 AND 999999999.999");
-                            t.HasCheckConstraint("CK_PART_Stock", "stock_quantity >= 0");
-                            t.HasCheckConstraint("CK_PART_Version", "version > 0");
-                        });
-                });
-
-            modelBuilder.Entity("Mms.Api.Domain.WorkOrderSparePart", b =>
-                {
-                    b.Property<int>("WorkOrderId")
-                        .HasColumnType("INTEGER")
-                        .HasColumnName("work_order_id");
-
-                    b.Property<int>("SparePartId")
-                        .HasColumnType("INTEGER")
-                        .HasColumnName("spare_part_id");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("INTEGER")
-                        .HasColumnName("quantity");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasPrecision(12, 3)
-                        .HasColumnType("TEXT")
-                        .HasColumnName("unit_price");
-
-                    b.HasKey("WorkOrderId", "SparePartId");
-
-                    b.HasIndex("SparePartId");
-
-                    b.ToTable("WORK_ORDER_SPARE_PART", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_ORDER_PART_Price", "CAST(unit_price AS REAL) BETWEEN 0 AND 999999999.999");
-                            t.HasCheckConstraint("CK_ORDER_PART_Quantity", "quantity > 0");
-                        });
-                });
-
             modelBuilder.Entity("Mms.Api.Domain.MaintenanceRecord", b =>
                 {
                     b.Property<int>("WorkOrderId")
@@ -510,6 +464,139 @@ namespace Mms.Api.Data.Migrations
                             t.HasCheckConstraint("CK_SCHEDULE_Task", "length(trim(task)) BETWEEN 1 AND 2000");
 
                             t.HasCheckConstraint("CK_SCHEDULE_Version", "version > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.Sensor", b =>
+                {
+                    b.Property<int>("SensorId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sensor_id");
+
+                    b.Property<int>("EquipmentId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("equipment_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("SensorType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("sensor_type")
+                        .UseCollation("NOCASE");
+
+                    b.Property<decimal>("ThresholdValue")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("threshold_value");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("unit");
+
+                    b.HasKey("SensorId");
+
+                    b.HasIndex("EquipmentId", "SensorType")
+                        .IsUnique();
+
+                    b.ToTable("SENSOR", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SENSOR_Active", "is_active IN (0, 1)");
+
+                            t.HasCheckConstraint("CK_SENSOR_Threshold", "CAST(threshold_value AS REAL) > 0 AND CAST(threshold_value AS REAL) <= 1000000");
+
+                            t.HasCheckConstraint("CK_SENSOR_Type", "length(trim(sensor_type)) BETWEEN 1 AND 50");
+
+                            t.HasCheckConstraint("CK_SENSOR_Unit", "length(trim(unit)) BETWEEN 1 AND 20");
+                        });
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.SensorReading", b =>
+                {
+                    b.Property<int>("ReadingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("reading_id");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<int>("SensorId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("sensor_id");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("value");
+
+                    b.HasKey("ReadingId");
+
+                    b.HasIndex("SensorId", "RecordedAt")
+                        .IsUnique();
+
+                    b.ToTable("SENSOR_READING", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_READING_Value", "CAST(value AS REAL) BETWEEN -999999999.999 AND 999999999.999");
+                        });
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.SparePart", b =>
+                {
+                    b.Property<int>("SparePartId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("spare_part_id");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name");
+
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("stock_quantity");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("unit_price");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1)
+                        .HasColumnName("version");
+
+                    b.HasKey("SparePartId");
+
+                    b.HasIndex("Name", "SparePartId");
+
+                    b.ToTable("SPARE_PART", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PART_Description", "length(description) <= 2000");
+
+                            t.HasCheckConstraint("CK_PART_Name", "length(trim(name)) BETWEEN 1 AND 150");
+
+                            t.HasCheckConstraint("CK_PART_Price", "CAST(unit_price AS REAL) BETWEEN 0 AND 999999999.999");
+
+                            t.HasCheckConstraint("CK_PART_Stock", "stock_quantity >= 0");
+
+                            t.HasCheckConstraint("CK_PART_Version", "version > 0");
                         });
                 });
 
@@ -656,6 +743,11 @@ namespace Mms.Api.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("scheduled_due_date");
 
+                    b.Property<string>("ScheduledTask")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("scheduled_task");
+
                     b.Property<DateTime?>("StartedAt")
                         .HasColumnType("TEXT")
                         .HasColumnName("started_at");
@@ -697,6 +789,8 @@ namespace Mms.Api.Data.Migrations
 
                             t.HasCheckConstraint("CK_ORDER_Priority", "priority IN ('Low', 'Medium', 'High')");
 
+                            t.HasCheckConstraint("CK_ORDER_ScheduledTask", "scheduled_task IS NULL OR (schedule_id IS NOT NULL AND length(trim(scheduled_task)) BETWEEN 1 AND 2000)");
+
                             t.HasCheckConstraint("CK_ORDER_Source", "(request_id IS NOT NULL AND schedule_id IS NULL AND scheduled_due_date IS NULL) OR (request_id IS NULL AND schedule_id IS NOT NULL AND scheduled_due_date IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_ORDER_State", "(status = 'Assigned' AND started_at IS NULL AND completed_at IS NULL AND maintenance_description IS NULL AND reviewed_at IS NULL AND reviewed_by IS NULL) OR (status = 'InProgress' AND started_at IS NOT NULL AND completed_at IS NULL AND maintenance_description IS NULL AND reviewed_at IS NULL AND reviewed_by IS NULL) OR (status = 'Completed' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND maintenance_description IS NOT NULL AND reviewed_at IS NULL AND reviewed_by IS NULL) OR (status = 'Reviewed' AND started_at IS NOT NULL AND completed_at IS NOT NULL AND maintenance_description IS NOT NULL AND reviewed_at IS NOT NULL AND reviewed_by IS NOT NULL)");
@@ -704,6 +798,37 @@ namespace Mms.Api.Data.Migrations
                             t.HasCheckConstraint("CK_ORDER_Times", "started_at >= created_at AND completed_at >= started_at AND reviewed_at >= completed_at");
 
                             t.HasCheckConstraint("CK_ORDER_Version", "version > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.WorkOrderSparePart", b =>
+                {
+                    b.Property<int>("WorkOrderId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("work_order_id");
+
+                    b.Property<int>("SparePartId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("spare_part_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("WorkOrderId", "SparePartId");
+
+                    b.HasIndex("SparePartId");
+
+                    b.ToTable("WORK_ORDER_SPARE_PART", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ORDER_PART_Price", "CAST(unit_price AS REAL) BETWEEN 0 AND 999999999.999");
+
+                            t.HasCheckConstraint("CK_ORDER_PART_Quantity", "quantity > 0");
                         });
                 });
 
@@ -751,26 +876,20 @@ namespace Mms.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("Mms.Api.Domain.Alert", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.SensorReading", null)
+                        .WithOne("Alert")
+                        .HasForeignKey("Mms.Api.Domain.Alert", "ReadingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Mms.Api.Domain.Equipment", b =>
                 {
                     b.HasOne("Mms.Api.Domain.Facility", null)
                         .WithMany()
                         .HasForeignKey("FacilityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Mms.Api.Domain.WorkOrderSparePart", b =>
-                {
-                    b.HasOne("Mms.Api.Domain.SparePart", null)
-                        .WithMany()
-                        .HasForeignKey("SparePartId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Mms.Api.Domain.WorkOrder", null)
-                        .WithMany()
-                        .HasForeignKey("WorkOrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -808,6 +927,24 @@ namespace Mms.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Mms.Api.Domain.Sensor", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.SensorReading", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.Sensor", null)
+                        .WithMany()
+                        .HasForeignKey("SensorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Mms.Api.Domain.WorkOrder", b =>
                 {
                     b.HasOne("Mms.Api.Domain.User", null)
@@ -836,6 +973,26 @@ namespace Mms.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("ScheduleId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.WorkOrderSparePart", b =>
+                {
+                    b.HasOne("Mms.Api.Domain.SparePart", null)
+                        .WithMany()
+                        .HasForeignKey("SparePartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Mms.Api.Domain.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Mms.Api.Domain.SensorReading", b =>
+                {
+                    b.Navigation("Alert");
                 });
 #pragma warning restore 612, 618
         }

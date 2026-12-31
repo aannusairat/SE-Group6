@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Mms.Api.Data;
 using Mms.Api.Domain;
 using Mms.Api.Dtos;
@@ -35,6 +37,13 @@ builder.Services.AddScoped<AdministrationService>();
 builder.Services.AddScoped<MaintenanceService>();
 builder.Services.AddScoped<WorkOrderService>();
 builder.Services.AddScoped<ReportingService>();
+builder.Services.AddScoped<MonitoringService>();
+builder.Services.AddScoped<SensorWorker>();
+builder.Services.AddScoped<SensorSetup>();
+builder.Services.AddSingleton(Random.Shared);
+builder.Services.AddOptions<MonitoringOptions>().BindConfiguration(MonitoringOptions.Section)
+    .ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddHostedService<InternalScheduler>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddDbContext<MmsDbContext>((services, options) =>
 {
@@ -130,6 +139,25 @@ if (args is ["--bootstrap-admin"])
         && await administration.BootstrapAsync(initial.Changes(), CancellationToken.None);
     Console.WriteLine(created ? "Administrator created." : "Check bootstrap settings and ensure USERS is empty.");
     Environment.ExitCode = created ? 0 : 1;
+    return;
+}
+if (args is ["--setup-sensors"])
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    try
+    {
+        var file = scope.ServiceProvider.GetRequiredService<IOptions<MonitoringOptions>>().Value.SensorFile;
+        var result = await scope.ServiceProvider.GetRequiredService<SensorSetup>().RunAsync(file, CancellationToken.None);
+        Console.WriteLine($"Sensors registered: {result.Registered}. Already registered: {result.Skipped}.");
+        if (result.MissingTags.Count > 0)
+            Console.WriteLine("No equipment has these tags, so their sensors were skipped: " + string.Join(", ", result.MissingTags));
+    }
+    catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or ArgumentException
+        or OptionsValidationException or InvalidOperationException or SqliteException or DbUpdateException)
+    {
+        Console.WriteLine("No sensors were registered. " + error.Message);
+        Environment.ExitCode = 1;
+    }
     return;
 }
 

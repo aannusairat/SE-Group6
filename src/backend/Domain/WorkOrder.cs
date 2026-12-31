@@ -15,6 +15,9 @@ public sealed class WorkOrder
     public int? RequestId { get; private set; }
     public int? ScheduleId { get; private set; }
     public DateOnly? ScheduledDueDate { get; private set; }
+    // The task text of the schedule when the order was created. Null for corrective orders and for older
+    // preventive orders whose original text cannot be proved.
+    public string? ScheduledTask { get; private set; }
     public int CreatedBy { get; private set; }
     public int AssignedTo { get; private set; }
     public int? ReviewedBy { get; private set; }
@@ -67,6 +70,7 @@ public sealed class WorkOrder
         {
             ScheduleId = schedule.ScheduleId,
             ScheduledDueDate = schedule.NextDueDate,
+            ScheduledTask = schedule.Task,
             CreatedBy = supervisor.UserId,
             AssignedTo = technician.UserId,
             Priority = priority,

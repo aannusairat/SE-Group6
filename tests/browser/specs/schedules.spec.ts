@@ -1,5 +1,7 @@
 import { expect, test, unique } from '../mms'
 
+const missingTask = 'Current schedule task. The original was not recorded.'
+
 test('a supervisor plans work and a technician receives it', async ({ as }) => {
   const mms = await as('supervisor')
   const technician = await as('technician')
@@ -113,6 +115,49 @@ test('a lost answer to preventive order creation is checked first', async ({ as 
   await mms.confirm('Create work order')
   await expect(page.getByText(/Its latest work order is #\d+/)).toBeVisible()
   await expect(page.getByText('01 Jul 2027')).toBeVisible()
+})
+
+test('an order keeps its task when the schedule is edited', async ({ as }) => {
+  const mms = await as('supervisor')
+  const technician = await as('technician')
+  const task = 'QA original ' + unique() + ' تشحيم'
+  const id = await mms.addSchedule(task, '2027-05-01')
+  const technicianId = (await technician.api('auth/me')).body.userId
+  const { workOrderId } = (await mms.api(`schedules/${id}/work-order`, 'POST',
+    { expectedVersion: 1, expectedDueDate: '2027-05-01', technicianId, priority: 'Low' })).body
+  await mms.open(`schedules/${id}/edit`, 'Edit schedule')
+  await expect(mms.page.getByLabel('Maintenance task')).toHaveAccessibleDescription(/Work orders already created from this schedule keep their saved task\./)
+  await mms.page.getByLabel('Maintenance task').fill('QA replaced')
+  await mms.button('Save changes').click()
+  await expect(mms.page.getByText(`Schedule #${id} updated.`)).toBeVisible()
+  for (const user of [mms, technician]) {
+    await user.open('work-orders?search=' + encodeURIComponent(task))
+    await expect(user.rows).toHaveCount(1)
+    await expect(user.rows).toContainText(task)
+    await user.open('work-orders/' + workOrderId, 'Work order #' + workOrderId)
+    await expect(user.page.getByText(task)).toBeVisible()
+    await expect(user.page.getByText(missingTask)).toHaveCount(0)
+  }
+})
+
+// MMS always saves the task, so the answer of an order from before the upgrade is simulated.
+test('an order without its original task says so', async ({ as }) => {
+  const mms = await as('technician')
+  await mms.page.route(/\/api\/work-orders(\/\d+)?(\?.*)?$/, async route => {
+    const response = await route.fetch()
+    const body = await response.json()
+    for (const item of body.items ?? [body]) item.originalTaskMissing = item.source === 'Preventive'
+    await route.fulfill({ response, json: body })
+  })
+  await mms.page.reload() // The list is the first page of a technician, so it was already loaded.
+  await mms.heading('My work orders')
+  const preventive = mms.rows.filter({ hasText: 'Preventive' })
+  await expect(preventive.first()).toContainText(missingTask)
+  await expect(mms.rows.filter({ hasText: 'Corrective' }).first()).not.toContainText(missingTask)
+  await mms.noOverflow()
+  await preventive.first().locator('.row-title').click()
+  await expect(mms.page.getByRole('heading', { name: 'Scheduled task' })).toBeVisible()
+  await expect(mms.page.getByText(missingTask)).toBeVisible()
 })
 
 test('schedule totals filter the list', async ({ as }) => {

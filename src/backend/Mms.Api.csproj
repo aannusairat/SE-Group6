@@ -10,4 +10,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\config\sensors.json" Link="sensors.json" CopyToOutputDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="Mms.Api.Tests" />
+  </ItemGroup>
 </Project>

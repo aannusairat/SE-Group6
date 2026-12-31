@@ -269,7 +269,7 @@
             <mxPoint x="1428.0" y="1367.0" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="message19" parent="msg19" vertex="1" value="Insert Assigned order and advance due date&lt;br&gt;by the interval in one transaction" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
+        <mxCell id="message19" parent="msg19" vertex="1" value="Insert Assigned order with the task text and advance&lt;br&gt;the due date by the interval in one transaction" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;fontColor=#24364A;labelBackgroundColor=#ffffff;fontSize=14;" connectable="0">
           <mxGeometry x="0.0" y="0" relative="1" as="geometry">
             <mxPoint x="0.0" y="-25.0" as="offset" />
           </mxGeometry>

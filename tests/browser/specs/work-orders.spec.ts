@@ -43,6 +43,8 @@ test('a request becomes a completed and reviewed work order', async ({ as }) => 
 
   await technician.page.getByRole('link', { name: 'Complete work' }).click()
   await technician.heading('Complete work order #' + id)
+  await expect(technician.page.getByLabel('Maintenance details')).toHaveAccessibleDescription(
+    /Record technical maintenance details only\. Do not include personal or confidential information\./)
   await technician.page.getByLabel('Maintenance details').fill('Replaced the seal. تم الاستبدال')
   await technician.page.getByLabel('Additional repair cost').fill('12.5')
   await technician.page.getByLabel('Was the equipment shut down?').selectOption('yes')

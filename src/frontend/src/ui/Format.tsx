@@ -6,6 +6,9 @@ const number = new Intl.NumberFormat('en')
 
 export const formatNumber = (value: number) => number.format(value)
 
+const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+export const formatTime = (value: number) => time.format(value)
+
 // MMS uses one currency, the Jordanian dinar, which has three decimals.
 export const currency = 'JOD'
 const amount = new Intl.NumberFormat('en', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
@@ -73,6 +76,8 @@ const statuses = {
   Reviewed: ['Reviewed', 'quiet', 'lock'],
   Overdue: ['Overdue', 'danger', 'alert'],
   Upcoming: ['Upcoming', 'good', 'calendar'],
+  Exceeded: ['Alert', 'danger', 'alert'],
+  WithinThreshold: ['Within threshold', 'good', 'check'],
   Active: ['Active', 'good', 'check'],
   Inactive: ['Inactive', 'quiet', 'minus'],
 } as const satisfies Record<string, readonly [string, Tone, IconName]>

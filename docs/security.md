@@ -152,7 +152,17 @@ Activation and self-service password change above are now implemented. [Batch 4]
 
 - **Access.** Every signed-in user reads the maintenance history. Only administrators and supervisors read the dashboard and reports, and technicians receive 403. The controller and the service both check the role and the session.
 - **Exposure.** Technicians see the type of work, completion time, maintenance details and downtime. The server sends them no work order number, technician name or cost. No reporting route returns the text of a request.
-- **Administrators.** They see request, work order and schedule numbers with their equipment on the dashboard. The lists and records behind them still return 403, so the page shows no links to them.
+- **Administrators.** They see request, work order and schedule numbers with their equipment, and the task text of due schedules, on the dashboard. The lists and records behind them still return 403, so the page shows no links to them.
+- **Sensor alerts.** The dashboard shows the newest alerts. Its readers are the same roles that may read the monitoring page (BR-12).
 - **Integrity.** All three routes only read. They add no way to change a completed order.
 
-**Remaining limits.** Maintenance details are free text that every signed-in user can now read, so technicians must not write personal data there.
+**Remaining limits.** Maintenance details are free text that every signed-in user can read, as BR-12 allows. A hint beside the field asks technicians for technical details only, without personal or confidential information. MMS cannot check this.
+
+## v0.9.0 controls
+
+- **Access.** Only administrators and supervisors read sensors, readings and alerts. The controller and the service both check the role. Technicians receive 403, and their pages request no sensor data.
+- **Writes.** No route creates or changes sensors, readings or alerts. The internal worker is the only writer of readings. Sensors come from the local setup command, which needs access to the server and the database file.
+- **Setup input.** Unknown, missing, duplicate or invalid entries stop the command before anything is saved. It prints the reason without a stack trace.
+- **Failures.** Worker errors go to the server log only. An API user never sees them.
+
+**Remaining limits.** Setup and simulation write no activity events, because the approved event list has none. MMS never deletes readings, so the database grows. See the [approved decisions](enhancement_checklist.md#v090-approved-decisions).

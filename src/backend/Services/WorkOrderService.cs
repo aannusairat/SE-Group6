@@ -35,7 +35,7 @@ public sealed class WorkOrderService(MmsDbContext db, AuthService auth, TimeProv
                    from schedule in db.Schedules.Where(s => s.ScheduleId == order.ScheduleId).DefaultIfEmpty()
                    join equipment in db.Equipment on (int?)request!.EquipmentId ?? schedule!.EquipmentId equals equipment.EquipmentId
                    join technician in db.Users on order.AssignedTo equals technician.UserId
-                   select new { order, Description = request!.Description ?? schedule!.Task, equipment, technician.FullName };
+                   select new { order, Description = request!.Description ?? order.ScheduledTask ?? schedule!.Task, equipment, technician.FullName };
         if (SearchPattern.Contains(page.Search) is { } pattern)
             rows = rows.Where(x => EF.Functions.Like(x.Description, pattern, SearchPattern.Escape)
                 || EF.Functions.Like(x.equipment.AssetTag, pattern, SearchPattern.Escape)
@@ -45,7 +45,7 @@ public sealed class WorkOrderService(MmsDbContext db, AuthService auth, TimeProv
         var summaries = rows.OrderByDescending(x => x.order.WorkOrderId)
             .Select(x => new WorkOrderSummary(x.order.WorkOrderId,
                 x.order.RequestId != null ? nameof(WorkOrderSource.Corrective) : nameof(WorkOrderSource.Preventive), x.equipment.AssetTag, x.equipment.Name, x.Description,
-                x.FullName, x.order.Priority.ToString(), x.order.Status.ToString(), x.order.CreatedAt, x.order.Version));
+                x.order.ScheduleId != null && x.order.ScheduledTask == null, x.FullName, x.order.Priority.ToString(), x.order.Status.ToString(), x.order.CreatedAt, x.order.Version));
         return await page.ReadAsync(summaries, cancellationToken);
     }
 
@@ -81,7 +81,8 @@ public sealed class WorkOrderService(MmsDbContext db, AuthService auth, TimeProv
                           order.RequestId != null ? nameof(WorkOrderSource.Corrective) : nameof(WorkOrderSource.Preventive),
                           order.RequestId, order.ScheduleId, order.ScheduledDueDate, equipment.EquipmentId,
                           equipment.AssetTag, equipment.Name, equipment.Location, equipment.Status.ToString(),
-                          request!.Description ?? schedule!.Task, order.AssignedTo, technician.FullName, creator.FullName,
+                          request!.Description ?? order.ScheduledTask ?? schedule!.Task,
+                          order.ScheduleId != null && order.ScheduledTask == null, order.AssignedTo, technician.FullName, creator.FullName,
                           order.Priority.ToString(), order.Status.ToString(), order.CreatedAt, order.StartedAt,
                           order.CompletedAt, order.ReviewedAt, reviewer!.FullName, order.MaintenanceDescription,
                           order.CompletedAt == null ? null : (decimal?)order.OtherCost,

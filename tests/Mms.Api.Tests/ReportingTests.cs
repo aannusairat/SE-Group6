@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Mms.Api.Data;
+using Mms.Api.Domain;
 using Mms.Api.Dtos;
 using Mms.Api.Services;
 using Xunit;
@@ -180,6 +182,53 @@ public sealed class ReportingTests : MmsApiTest
         Assert.Null(await reporting.GetMaintenanceHistoryAsync(forged, 1, new PageQuery(), default));
     }
 
+    [Theory]
+    [InlineData("Technician", false)]
+    [InlineData("Supervisor", true)]
+    [InlineData("Administrator", true)]
+    public async Task TheServiceChecksTheRoleItself(string role, bool allowed)
+    {
+        await Login(admin);
+        await AddStaff(role);
+        await using var scope = host.Services.CreateAsyncScope();
+        var actor = await scope.ServiceProvider.GetRequiredService<AuthService>()
+            .LoginAsync(StaffEmail, password, new ClaimsPrincipal(), default);
+        Assert.NotNull(actor);
+        var reporting = scope.ServiceProvider.GetRequiredService<ReportingService>();
+        Assert.Equal(allowed, await reporting.GetDashboardAsync(actor, default) is not null);
+        Assert.Equal(allowed, await reporting.GetOperationalReportAsync(actor, default) is not null);
+    }
+
+    [Fact]
+    public async Task CompletedWorkIsOrderedByCompletionTime()
+    {
+        await Seed();
+        int[] orders = [await CorrectiveOrder(), await CorrectiveOrder(), await CorrectiveOrder()];
+        // No order of the numbers matches this one, in either direction.
+        foreach (var index in new[] { 1, 0, 2 })
+            await Finish(orders[index]);
+
+        int[] newestFirst = [orders[2], orders[0], orders[1]];
+        Assert.Equal(newestFirst, (await History(supervisor)).Items.Select(w => w.WorkOrderId!.Value));
+        Assert.Equal(newestFirst, (await Dashboard(supervisor)).RecentWork.Select(w => w.WorkOrderId));
+    }
+
+    [Fact]
+    public async Task TheDashboardFollowsTheLocalDayOfTheFacility()
+    {
+        // 22:30 UTC is 01:30 on the next day in Amman.
+        clock.Zone = TimeZoneInfo.CreateCustomTimeZone("Test", TimeSpan.FromHours(3), "Test", "Test");
+        clock.Now = new DateTimeOffset(2027, 3, 10, 22, 30, 0, TimeSpan.Zero);
+        await Seed();
+        await AddSchedule(1, "Due yesterday", -1);
+        await AddSchedule(1, "Due today", 0);
+
+        var dashboard = await Dashboard(supervisor);
+        Assert.Equal(new ScheduleCounts(2, 1, 1, 0), dashboard.Schedules);
+        Assert.Equal(new[] { (new DateOnly(2027, 3, 10), "Overdue"), (new DateOnly(2027, 3, 11), "Upcoming") },
+            dashboard.DueSchedules.Select(s => (s.NextDueDate, s.Status)));
+    }
+
     [Fact]
     public async Task ReportsStartEmpty()
     {
@@ -310,6 +359,40 @@ public sealed class ReportingTests : MmsApiTest
         Assert.Equal(new RecentWork(order, "EQP-000001", "Pump", "Corrective", clock.Now.UtcDateTime), Assert.Single(dashboard.RecentWork));
         // Request text needs its own access rule, so the dashboard leaves it out.
         Assert.DoesNotContain("Private fault text", await admin.GetStringAsync("/api/dashboard"));
+    }
+
+    [Fact]
+    public async Task TheDashboardShowsTheNewestSensorAlerts()
+    {
+        await Seed();
+        Assert.Empty((await Dashboard(admin)).RecentAlerts);
+        var start = clock.Now.UtcDateTime;
+        await using (var scope = host.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MmsDbContext>();
+            var pump = Sensor.Register(1, "Temperature", "°C", 80);
+            var boiler = Sensor.Register(2, "Pressure", "bar", 10);
+            db.Sensors.AddRange(pump, boiler);
+            await db.SaveChangesAsync();
+            for (var minute = 0; minute < 6; minute++)
+            {
+                db.SensorReadings.Add(pump.RecordReading(81 + minute, start.AddMinutes(minute)));
+                await db.SaveChangesAsync();
+            }
+            // The clock moved back before the newest alert. The last reading is on the threshold, so it has no alert.
+            db.SensorReadings.Add(boiler.RecordReading(11, start.AddMinutes(-1)));
+            await db.SaveChangesAsync();
+            db.SensorReadings.Add(boiler.RecordReading(10, start.AddMinutes(7)));
+            await db.SaveChangesAsync();
+        }
+
+        foreach (var client in new[] { admin, supervisor })
+        {
+            var alerts = (await Dashboard(client)).RecentAlerts;
+            Assert.Equal([7, 6, 5, 4, 3], alerts.Select(a => a.AlertId));
+            Assert.Equal(new RecentAlert(7, "EQP-000002", "Boiler", "Pressure 11 bar exceeded the threshold of 10 bar.", start.AddMinutes(-1)), alerts[0]);
+            Assert.Equal(new RecentAlert(6, "EQP-000001", "Pump", "Temperature 86 °C exceeded the threshold of 80 °C.", start.AddMinutes(5)), alerts[1]);
+        }
     }
 
     [Fact]

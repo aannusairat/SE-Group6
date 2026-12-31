@@ -66,6 +66,22 @@ test('an administrator reads the totals without links to closed lists', async ({
   await expect(page.locator('.brief a')).toHaveCount(0)
 })
 
+test('the dashboard shows the newest sensor alerts and opens them', async ({ as }) => {
+  for (const role of ['admin', 'supervisor'] as const) {
+    const mms = await as(role)
+    const { page } = mms
+    await mms.open('dashboard', 'Dashboard')
+    const panel = page.locator('.panel', { has: page.getByRole('heading', { name: 'Latest sensor alerts' }) })
+    await expect(panel.locator('.brief li')).toHaveCount(5)
+    await expect(panel.locator('.brief li').first()).toContainText(/exceeded the threshold of/)
+    await panel.getByRole('link', { name: 'View alerts' }).click()
+    await mms.heading('Sensor monitoring')
+    await expect(page).toHaveURL(/monitoring\?status=Exceeded/)
+    await mms.listReady()
+    await expect(mms.rows).toHaveCount(10)
+  }
+})
+
 test('the report keeps corrective and preventive figures apart', async ({ as }) => {
   const supervisor = await as('supervisor')
   const technician = await as('technician')

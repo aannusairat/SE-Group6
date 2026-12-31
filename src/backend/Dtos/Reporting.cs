@@ -7,7 +7,7 @@ public sealed record MaintenanceSummary(string Source, DateTime CompletedAt, str
 
 public sealed record DashboardSummary(EquipmentCounts Equipment, RequestCounts Requests, WorkOrderCounts WorkOrders,
     ScheduleCounts Schedules, List<PendingRequest> PendingRequests, List<DueSchedule> DueSchedules,
-    List<RecentWork> RecentWork);
+    List<RecentWork> RecentWork, List<RecentAlert> RecentAlerts);
 
 // WaitingSince is the submission, or the reopening of the current cycle.
 public sealed record PendingRequest(int RequestId, string AssetTag, string EquipmentName, DateTime WaitingSince);
@@ -16,6 +16,9 @@ public sealed record DueSchedule(int ScheduleId, string AssetTag, string Equipme
     string Status);
 
 public sealed record RecentWork(int WorkOrderId, string AssetTag, string EquipmentName, string Source, DateTime CompletedAt);
+
+// The message keeps the value and threshold of that moment.
+public sealed record RecentAlert(int AlertId, string AssetTag, string EquipmentName, string Message, DateTime GeneratedAt);
 
 public sealed record OperationalReport(DurationSummary FirstResponse, DurationSummary ReviewCycles, int UnansweredRequests,
     SourceTotals Corrective, SourceTotals Preventive, List<EquipmentDowntime> MostDowntime);

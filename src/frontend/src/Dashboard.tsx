@@ -14,6 +14,7 @@ interface Summary {
   pendingRequests: { requestId: number; assetTag: string; equipmentName: string; waitingSince: string }[]
   dueSchedules: { scheduleId: number; assetTag: string; equipmentName: string; task: string; nextDueDate: string; status: 'Overdue' | 'Upcoming' }[]
   recentWork: { workOrderId: number; assetTag: string; equipmentName: string; source: string; completedAt: string }[]
+  recentAlerts: { alertId: number; assetTag: string; equipmentName: string; message: string; generatedAt: string }[]
 }
 
 // The section is set only for a list that the role can open.
@@ -24,8 +25,8 @@ function Overview({ title, total, section, items }: { title: string; total: numb
   </section>
 }
 
-function Brief({ title, empty, children }: { title: string; empty: string; children: ReactNode[] }) {
-  return <Panel title={title}>
+function Brief({ title, empty, actions, children }: { title: string; empty: string; actions?: ReactNode; children: ReactNode[] }) {
+  return <Panel title={title} actions={actions}>
     {children.length ? <ul className="brief">{children}</ul> : <p className="brief-empty">{empty}</p>}
   </Panel>
 }
@@ -90,6 +91,11 @@ export function Dashboard() {
               title={<UserText>{item.equipmentName}</UserText>} tag={item.assetTag}
               detail={<>{item.source} <RecordId>{item.workOrderId}</RecordId></>}
               side={<><span className="brief-label">Completed</span><DateTime value={item.completedAt} /></>} />)}
+          </Brief>
+          <Brief title="Latest sensor alerts" empty="No sensor alert yet." actions={<a href="#monitoring?status=Exceeded">View alerts</a>}>
+            {data.recentAlerts.map(item => <BriefRow key={item.alertId}
+              title={<UserText>{item.equipmentName}</UserText>} tag={item.assetTag} detail={<UserText>{item.message}</UserText>}
+              side={<><span className="brief-label">Alert created</span><DateTime value={item.generatedAt} /></>} />)}
           </Brief>
         </div>
       </>}

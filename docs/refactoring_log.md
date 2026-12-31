@@ -172,3 +172,44 @@ Closure:
 |---|---|---|
 | [Work orders](../src/frontend/src/WorkOrders.tsx) | The supervisor could not see the unit price recorded at usage (BR-08, D15), although the API returned it. | Each used part shows its unit price before the line total. Technicians still receive no prices from the server. |
 | [spare-parts.spec](../tests/browser/specs/spare-parts.spec.ts) | It did not wait for the start and left a required answer empty. | It waits for the saved start and answers the question. Causes and results are in [testing](testing.md#v070-browser-regression). |
+
+## v0.9.0 simulated IoT monitoring
+
+An independent review found one Medium and four Low issues. All are corrected, with these optional suggestions.
+
+| Module | Problem | Change |
+|---|---|---|
+| [MonitoringTests](../tests/Mms.Api.Tests/MonitoringTests.cs) | Medium. The test of the role check in the service used an actor without a session, so it passed without that check. | It signs in each role and compares the refused technician with both allowed roles. |
+| [InternalScheduler](../src/backend/Services/InternalScheduler.cs) | Low. A database error during shutdown ended the scheduler with an error. A new test reproduced it. | The error is logged and the scheduler stops normally. |
+| [MonitoringService](../src/backend/Services/MonitoringService.cs) | Low. The latest reading of a sensor was found by sorting its whole history. | It uses the index on sensor and time. |
+| MonitoringTests | Low. No test proved that a retry stores the same sample once. | A save that fails once now proves it. |
+| MonitoringTests | Low. A comment said demoted instead of deactivated. | Corrected. |
+| Suggestions: [AddMonitoring](../src/backend/Data/Migrations/20261231110240_AddMonitoring.cs), [SensorSetup](../src/backend/Services/SensorSetup.cs), [Equipment](../src/frontend/src/Equipment.tsx) | A downgrade dropped sensor data, setup errors did not name the entry, and the sensors of a previous machine could show briefly. | The downgrade refuses, the message names the entry, and each machine loads its own panel. |
+
+The [final review](testing.md#v090-failures-and-corrections) confirmed these corrections. It found two Low issues, and neither changed product code.
+
+| Module | Problem | Change |
+|---|---|---|
+| MonitoringTests | Low. Without the setup lock, the test of simultaneous runs passed in 7 of 8 repeats. No test checked the name in a setup error. | Two new tests, `ASetupRunChecksExistingSensorsOnlyAfterTheOtherWriterEnds` and `ASetupErrorNamesTheEntry`. Both fail without the behaviour they check. |
+| MonitoringService | Low. After the clock moves back, the equipment page and the list can disagree on the latest reading. | First kept as a known limit, then fixed in the [final refinements](#v090-final-refinements). |
+
+### v0.9.0 final refinements
+
+The student approved three small changes on 31 December 2026. Evidence is in [testing](testing.md#v090-latest-reading-performance).
+
+| Module | Problem | Change |
+|---|---|---|
+| [MonitoringService](../src/backend/Services/MonitoringService.cs) | After the server clock moved back, the equipment page could show an old reading and hide a current alert. | It shows the reading with the highest ID, as the list does. The query walks back from the newest reading, so for a sensor that is still reporting its time does not depend on the history. |
+| [Monitoring](../src/frontend/src/Monitoring.tsx) | Refresh gave no sign of success when nothing was new. | The page shows the time of the last successful load, also for screen readers. It is the older time of the list and the totals. It disappears when either fails. |
+| Monitoring, [components.css](../src/frontend/src/ui/components.css) | In the Sensors panel, the status almost touched the value. | Both share one row with the standard spacing and wrap when the space is narrow. |
+
+An independent review of these changes and of the [equipment test correction](testing.md#v090-failures-and-corrections) found no product defect. It found three Low issues. The Refresh test did not notice a failed refresh, so two assertions changed places. The statement on query time was too broad, and one testing note was out of date. All three are corrected.
+
+### v0.9.0 scheduled task
+
+The student approved D20 on 31 December 2026. Evidence is in [testing](testing.md#scheduled-task-and-summary-wording).
+
+| Module | Problem | Change |
+|---|---|---|
+| [WorkOrder](../src/backend/Domain/WorkOrder.cs), [WorkOrderService](../src/backend/Services/WorkOrderService.cs) | Editing a schedule changed the task shown on its completed orders, against the intent of D18. | The order saves the task when it is created. Older orders keep it only when it is proved. |
+| [Schedules](../src/frontend/src/Schedules.tsx) | Medium, found by the independent review. The edit form said that existing orders show the new text, which was no longer true. | It says that they keep their saved task. |

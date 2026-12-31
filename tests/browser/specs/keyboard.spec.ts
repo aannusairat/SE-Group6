@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { expect, sessionFile, test, type Role } from '../mms'
 
 const routes: Record<Role, string[]> = {
-  admin: ['dashboard', 'reports', 'equipment', 'equipment/1', 'equipment/1/edit', 'users', 'users/2', 'activity', 'facility', 'facility/edit',
+  admin: ['dashboard', 'reports', 'equipment', 'equipment/1', 'equipment/1/edit', 'users', 'users/2', 'activity', 'monitoring', 'facility', 'facility/edit',
     'account', 'account/password'],
   supervisor: ['dashboard', 'requests', 'requests/5', 'work-orders', 'work-orders/6', 'schedules', 'schedules/1', 'schedules/1/edit'],
   technician: ['work-orders', 'work-orders/3', 'work-orders/3/complete', 'requests', 'requests/new', 'requests/34'],
@@ -20,19 +20,24 @@ for (const { role, route } of all) {
     for (let step = 0; step < 150; step++) {
       await page.keyboard.press('Tab')
       const stop = await page.evaluate(async () => {
-        await new Promise(resolve => setTimeout(resolve, 70)) // Scrolling and the focus color settle.
+        await new Promise(resolve => setTimeout(resolve, 70)) // The focus color settles.
         const element = document.activeElement as HTMLElement
         if (element === document.body) return null
         element.dataset.stop ??= crypto.randomUUID()
-        const box = element.getBoundingClientRect()
         const style = getComputedStyle(element)
         const bar = document.querySelector('.topbar')!.getBoundingClientRect().bottom
         const top = element.closest('.topbar, .sidebar, .skip-link') ? 0 : bar
+        const visible = () => {
+          const box = element.getBoundingClientRect()
+          return box.width > 0 && box.bottom > top && box.top < innerHeight
+        }
+        // The browser scrolls smoothly to a distant stop. A stop that stays out of view still fails.
+        for (const end = performance.now() + 1000; !visible() && performance.now() < end;) await new Promise(requestAnimationFrame)
         return {
           id: element.dataset.stop,
           name: (element.innerText || element.getAttribute('aria-label') || element.id).trim(),
           marked: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0 || style.boxShadow !== 'none',
-          visible: box.width > 0 && box.bottom > top && box.top < innerHeight,
+          visible: visible(),
         }
       })
       if (!stop || seen.has(stop.id)) break

@@ -22,6 +22,9 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
     public DbSet<SparePart> SpareParts => Set<SparePart>();
     public DbSet<WorkOrderSparePart> WorkOrderSpareParts => Set<WorkOrderSparePart>();
+    public DbSet<Sensor> Sensors => Set<Sensor>();
+    public DbSet<SensorReading> SensorReadings => Set<SensorReading>();
+    public DbSet<Alert> Alerts => Set<Alert>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -130,6 +133,9 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
             table.HasCheckConstraint("CK_ORDER_Source",
                 "(request_id IS NOT NULL AND schedule_id IS NULL AND scheduled_due_date IS NULL)"
                 + " OR (request_id IS NULL AND schedule_id IS NOT NULL AND scheduled_due_date IS NOT NULL)");
+            // Older preventive orders may have no saved task, so its absence is allowed.
+            table.HasCheckConstraint("CK_ORDER_ScheduledTask",
+                "scheduled_task IS NULL OR (schedule_id IS NOT NULL AND length(trim(scheduled_task)) BETWEEN 1 AND 2000)");
             table.HasCheckConstraint("CK_ORDER_Priority", "priority IN ('Low', 'Medium', 'High')");
             // Each status needs the times of every step before it and none of the later ones (BR-06, BR-09).
             table.HasCheckConstraint("CK_ORDER_State",
@@ -154,6 +160,9 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         order.Property(o => o.RequestId).HasColumnName("request_id");
         order.Property(o => o.ScheduleId).HasColumnName("schedule_id");
         order.Property(o => o.ScheduledDueDate).HasColumnName("scheduled_due_date");
+        // EF rejects any later change, so the order keeps the task it was created with (D18).
+        order.Property(o => o.ScheduledTask).HasColumnName("scheduled_task").HasMaxLength(2000)
+            .Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
         order.Property(o => o.CreatedBy).HasColumnName("created_by");
         order.Property(o => o.AssignedTo).HasColumnName("assigned_to");
         order.Property(o => o.ReviewedBy).HasColumnName("reviewed_by");
@@ -222,6 +231,49 @@ public sealed class MmsDbContext(DbContextOptions<MmsDbContext> options) : DbCon
         usedPart.Property(p => p.UnitPrice).HasColumnName("unit_price").HasPrecision(12, 3);
         usedPart.HasOne<WorkOrder>().WithMany().HasForeignKey(p => p.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
         usedPart.HasOne<SparePart>().WithMany().HasForeignKey(p => p.SparePartId).OnDelete(DeleteBehavior.Restrict);
+
+        var sensor = modelBuilder.Entity<Sensor>();
+        sensor.ToTable("SENSOR", table =>
+        {
+            table.HasCheckConstraint("CK_SENSOR_Type", "length(trim(sensor_type)) BETWEEN 1 AND 50");
+            table.HasCheckConstraint("CK_SENSOR_Unit", "length(trim(unit)) BETWEEN 1 AND 20");
+            table.HasCheckConstraint("CK_SENSOR_Threshold", "CAST(threshold_value AS REAL) > 0 AND CAST(threshold_value AS REAL) <= 1000000");
+            table.HasCheckConstraint("CK_SENSOR_Active", "is_active IN (0, 1)");
+        });
+        sensor.HasKey(s => s.SensorId);
+        sensor.Property(s => s.SensorId).HasColumnName("sensor_id");
+        sensor.Property(s => s.EquipmentId).HasColumnName("equipment_id");
+        sensor.Property(s => s.SensorType).HasColumnName("sensor_type").HasMaxLength(Sensor.MaximumTypeLength).UseCollation("NOCASE");
+        sensor.Property(s => s.Unit).HasColumnName("unit").HasMaxLength(Sensor.MaximumUnitLength);
+        sensor.Property(s => s.ThresholdValue).HasColumnName("threshold_value").HasPrecision(12, 3);
+        sensor.Property(s => s.IsActive).HasColumnName("is_active");
+        sensor.HasOne<Equipment>().WithMany().HasForeignKey(s => s.EquipmentId).OnDelete(DeleteBehavior.Restrict);
+        // One sensor of each type per equipment (D16).
+        sensor.HasIndex(s => new { s.EquipmentId, s.SensorType }).IsUnique();
+
+        var reading = modelBuilder.Entity<SensorReading>();
+        reading.ToTable("SENSOR_READING", table =>
+            table.HasCheckConstraint("CK_READING_Value", "CAST(value AS REAL) BETWEEN -999999999.999 AND 999999999.999"));
+        reading.HasKey(r => r.ReadingId);
+        reading.Property(r => r.ReadingId).HasColumnName("reading_id");
+        reading.Property(r => r.SensorId).HasColumnName("sensor_id");
+        reading.Property(r => r.Value).HasColumnName("value").HasPrecision(12, 3);
+        reading.Property(r => r.RecordedAt).HasColumnName("recorded_at")
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        reading.HasOne<Sensor>().WithMany().HasForeignKey(r => r.SensorId).OnDelete(DeleteBehavior.Restrict);
+        // A retry with the same sample time cannot store a second reading.
+        reading.HasIndex(r => new { r.SensorId, r.RecordedAt }).IsUnique();
+
+        var alert = modelBuilder.Entity<Alert>();
+        alert.ToTable("ALERT", table =>
+            table.HasCheckConstraint("CK_ALERT_Message", "length(trim(message)) BETWEEN 1 AND 500"));
+        alert.HasKey(a => a.AlertId);
+        alert.Property(a => a.AlertId).HasColumnName("alert_id");
+        alert.Property(a => a.ReadingId).HasColumnName("reading_id");
+        alert.Property(a => a.Message).HasColumnName("message").HasMaxLength(Alert.MaximumMessageLength);
+        alert.Property(a => a.GeneratedAt).HasColumnName("generated_at")
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        reading.HasOne(r => r.Alert).WithOne().HasForeignKey<Alert>(a => a.ReadingId).OnDelete(DeleteBehavior.Restrict);
 
         var activity = modelBuilder.Entity<ActivityLog>();
         activity.ToTable("ACTIVITY_LOG", table =>
