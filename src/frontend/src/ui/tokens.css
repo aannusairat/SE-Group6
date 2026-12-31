@@ -65,6 +65,23 @@
   --nav-text: #c3d0da;
   --nav-faint: #91a5b4;
 
+  /* Instrument board: the dark panel of the dashboard and the sign-in page.
+     Lamps are the status marks for this surface. */
+  --board: var(--navy);
+  --board-face: #1f384a;
+  --board-raised: #2b485b;
+  --board-line: var(--nav-line);
+  --board-text: var(--nav-text);
+  --board-text-faint: var(--nav-faint);
+  --lamp-good: #38a076;
+  --lamp-caution: #d09a30;
+  --lamp-danger: #dc524a;
+  --lamp-quiet: #7f95a5;
+
+  /* Two kinds of work in one chart */
+  --series-1: var(--steel);
+  --series-2: #6c97ae;
+
   /* Status: ink and soft fill for badges, mark for bars and icons */
   --good: #1c6548;
   --good-soft: #e4f1ea;
@@ -88,8 +105,8 @@
   --size-body: .9375rem;
   --size-lead: 1.0625rem;
   --size-section: 1.125rem;
-  --size-page: 1.625rem;
-  --size-figure: 1.75rem;
+  --size-page: 1.75rem;
+  --size-figure: 1.875rem;
 
   /* Space: 4 px steps */
   --s1: .25rem;
@@ -102,11 +119,13 @@
   --s10: 2.5rem;
   --s12: 3rem;
 
-  /* Shape: plates are tight, controls softer, surfaces softest */
+  /* Shape: plates are tight, controls softer, surfaces softest. Surfaces stay flat. */
   --r-plate: 3px;
   --r-control: 6px;
   --r-surface: 10px;
   --shadow-float: 0 1px 2px rgb(23 43 58 / 8%), 0 12px 32px -8px rgb(23 43 58 / 24%);
+  --shadow-control: 0 1px 2px rgb(23 43 58 / 10%);
+  --bar: 3.5rem;
   --control: 2.375rem;
   --control-small: 2rem;
 
@@ -114,6 +133,7 @@
   --fast: 140ms;
   --base: 220ms;
   --slow: 420ms;
+  --sweep: 1100ms;
   --ease: cubic-bezier(.2, .7, .2, 1);
 
   /* Bootstrap reboot and utilities */
@@ -141,6 +161,7 @@
     --fast: 0ms;
     --base: 0ms;
     --slow: 0ms;
+    --sweep: 0ms;
   }
 
   *, ::before, ::after {

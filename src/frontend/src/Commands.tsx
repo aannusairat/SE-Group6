@@ -27,7 +27,7 @@ export interface Command<T> {
 }
 
 interface Attempt<T> { command: Command<T>; draft: Draft; error?: string }
-type Outcome = 'saved' | 'conflict' | 'unknown'
+export type Outcome = 'saved' | 'conflict' | 'unknown'
 interface Refresh<T> { attempt: Attempt<T>; outcome: Outcome }
 
 // The user can correct these. Every other conflict means that the record changed.
@@ -36,13 +36,16 @@ const correctable = ['urn:mms:server-clock', 'urn:mms:technician-unavailable']
 const stock = ['urn:mms:insufficient-stock', 'urn:mms:stale-part-version']
 
 // Runs one command at a time and always reads the saved record back before allowing another.
-export function useCommands<T extends { version: number }>({ record, changed, unsaved, resolved, missing, updated }: {
+// A list starts it with its row. The answer is always the full record.
+export function useCommands<T extends { version: number }, Saved extends T = T>({ record, changed, unsaved, resolved, missing, gone, updated }: {
   record: (item: T) => string
   changed: string
-  unsaved: (latest: T) => string
-  resolved: (latest: T) => string
+  unsaved: (latest: Saved) => string
+  resolved: (latest: Saved) => string
   missing?: string
-  updated: (latest: T, outcome: Outcome) => void
+  // Runs when the record is no longer available to this user.
+  gone?: () => void
+  updated: (latest: Saved, outcome: Outcome) => void
 }) {
   const { request } = useAuth()
   const toast = useToast()
@@ -55,6 +58,11 @@ export function useCommands<T extends { version: number }>({ record, changed, un
 
   // A reassigned record is gone for its former technician.
   const isMissing = (error: unknown) => !!missing && error instanceof ApiError && error.status === 404
+
+  function leave() {
+    setError(missing!)
+    gone?.()
+  }
 
   function start(command: Command<T>) {
     if (locked) return
@@ -79,7 +87,8 @@ export function useCommands<T extends { version: number }>({ record, changed, un
         if ([400, 409, 429].includes(error.status)) setAttempt({ command, draft, error: errorMessage(error) })
         else {
           setAttempt(undefined)
-          setError(isMissing(error) ? missing! : errorMessage(error))
+          if (isMissing(error)) leave()
+          else setError(errorMessage(error))
         }
         setBusy(false)
         return
@@ -98,7 +107,7 @@ export function useCommands<T extends { version: number }>({ record, changed, un
     setRefreshError('')
     const { attempt: { command, draft }, outcome } = next
     try {
-      const latest = await request<T>(record(command.item))
+      const latest = await request<Saved>(record(command.item))
       setPendingRefresh(undefined)
       if (outcome === 'unknown') {
         setError('')
@@ -111,7 +120,7 @@ export function useCommands<T extends { version: number }>({ record, changed, un
     } catch (error) {
       if (isMissing(error)) {
         setPendingRefresh(undefined)
-        setError(missing!)
+        leave()
       } else setRefreshError('Refresh failed. Check the saved record before continuing. ' + errorMessage(error))
     } finally {
       setBusy(false)

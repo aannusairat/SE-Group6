@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { errorMessage } from './api'
 import { useAuth, useKeepDraft, useKeptDraft } from './Auth'
-import { useCommands, type DialogProps } from './Commands'
+import { useCommands, type Command, type DialogProps, type Outcome } from './Commands'
 import type { EquipmentStatus } from './Equipment'
-import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord } from './Pages'
+import { ListBody, ListPanel, RecordPage, useCounts, usePage, useRecord, useRowAction } from './Pages'
 import { useListState, useMounted, useRouter, useUnsaved } from './router'
 import { Button, LinkButton } from './ui/Button'
-import { DataTable, Facts, FilterSelect, Metrics, focusHeading, PageHeader, Pagination, Panel, SearchField } from './ui/Data'
+import { DataTable, Facts, FilterSelect, Metrics, focusHeading, PageHeader, Pagination, Panel, SearchField, showRefusal, type Back } from './ui/Data'
 import { ConfirmDialog } from './ui/Dialog'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
 import { SelectField, TextField, useForm } from './ui/Form'
 import { Icon } from './ui/Icon'
-import { AssetTag, CalendarDate, DateTime, currency, duration, Money, Priority, RecordId, StatusBadge, StatusMark, statusLabel, UserText } from './ui/Format'
+import { AssetTag, CalendarDate, DateTime, currency, duration, Money, Priority, RecordId, StatusBadge, StatusMark, statusGroup, statusLabel, UserText } from './ui/Format'
 import { cost, text, trimText } from './ui/validate'
 
 const statuses = ['Assigned', 'InProgress', 'Completed', 'Reviewed'] as const
@@ -60,7 +60,6 @@ interface Order extends OrderSummary {
 interface UsedPart { sparePartId: number; name: string; quantity: number; unitPrice: number | null; lineCost: number | null }
 
 interface Counts { total: number; assigned: number; inProgress: number; completed: number; reviewed: number }
-interface Back { href: string; label: string }
 
 const options = (names: readonly string[]) => names.map(name => [name, name] as const)
 
@@ -130,16 +129,27 @@ function ReassignDialog({ item, attempt, draft, busy, error, onCancel, onConfirm
   </ConfirmDialog>
 }
 
-function useOrderCommands(updated: Parameters<typeof useCommands<Order>>[0]['updated']) {
-  return useCommands<Order>({
+function useOrderCommands(updated: (latest: Order, outcome: Outcome) => void, gone?: () => void) {
+  return useCommands<OrderSummary, Order>({
     record: item => 'work-orders/' + item.workOrderId,
     changed: 'The work order changed. Check its latest status and technician.',
     unsaved: latest => 'The work order is still ' + statusLabel(latest.status).toLowerCase() + '.',
     resolved: latest => 'Latest saved status: ' + statusLabel(latest.status) + '. Check the progress before continuing.',
     missing: 'This work order is no longer available to you. A supervisor may have reassigned it.',
+    gone,
     updated,
   })
 }
+
+const startWork = (item: OrderSummary): Command<OrderSummary> => ({
+  item, path: 'work-orders/' + item.workOrderId + '/start', body: () => ({ expectedVersion: item.version }),
+  saved: 'Work order #' + item.workOrderId + ' started.',
+  dialog: ({ busy, error, onCancel, onConfirm }) => <ConfirmDialog title={<>Start work order <RecordId>{item.workOrderId}</RecordId>?</>}
+    confirm="Start work" busy={busy} error={error} onCancel={onCancel} onConfirm={() => onConfirm({})}>
+    <p><AssetTag>{item.assetTag}</AssetTag> <UserText>{item.equipmentName}</UserText></p>
+    <p>MMS records the current time as the start of your work.</p>
+  </ConfirmDialog>,
+})
 
 function OrderList({ technician }: { technician: boolean }) {
   const list = useListState()
@@ -148,23 +158,26 @@ function OrderList({ technician }: { technician: boolean }) {
   const priority = priorities.find(value => value === list.get('priority')) ?? ''
   const page = usePage<OrderSummary>('work-orders', { page: list.page, pageSize: list.pageSize, search, status, priority }, list.setPage)
   const { counts, error, reload } = useCounts<Counts>('work-orders/summary')
+  const row = useRowAction(page.reload, reload)
+  const { start, locked, feedback } = useOrderCommands((_, outcome) => row.done(outcome), () => row.done('conflict'))
   const filtered = !!(search || status || priority)
   const clear = () => list.clear('search', 'status', 'priority')
 
   return <>
     <PageHeader title={technician ? 'My work orders' : 'Work orders'} />
+    {feedback}
     <Metrics label="Work orders by status" active={status} error={error} retry={reload} onSelect={value => list.change({ status: value })} items={[
       { key: '', label: technician ? 'All my work orders' : 'All work orders', value: counts?.total },
       { key: 'Assigned', label: 'Assigned', value: counts?.assigned, tone: 'quiet' },
       { key: 'InProgress', label: 'In progress', value: counts?.inProgress, tone: 'caution' },
-      { key: 'Completed', label: 'Completed', value: counts?.completed, tone: 'good' },
+      { key: 'Completed', label: statusGroup('Completed'), value: counts?.completed, tone: 'good' },
       { key: 'Reviewed', label: 'Reviewed', value: counts?.reviewed, tone: 'quiet' },
     ]} />
-    <ListPanel label="Work order list">
+    <ListPanel label="Work order list" ref={row.list}>
       <div className="toolbar">
         <SearchField label="Search work orders" placeholder={technician ? 'Equipment, problem or task' : 'Equipment, technician, problem or task'}
           value={search} onSearch={value => list.change({ search: value })} />
-        <FilterSelect label="Status" value={status} options={[['', 'All statuses'], ...statuses.map(value => [value, statusLabel(value)] as const)]}
+        <FilterSelect label="Status" value={status} options={[['', 'All statuses'], ...statuses.map(value => [value, statusGroup(value)] as const)]}
           onChange={value => list.change({ status: value })} />
         <FilterSelect label="Priority" value={priority} options={[['', 'All priorities'], ...options(priorities)]}
           onChange={value => list.change({ priority: value })} />
@@ -178,18 +191,22 @@ function OrderList({ technician }: { technician: boolean }) {
           {technician ? 'Work orders appear here when a supervisor assigns them to you.' : 'Create a work order from an approved maintenance request or a preventive schedule.'}
         </EmptyState>}>
         <DataTable caption="Work orders" rows={page.items ?? []} busy={page.busy} rowKey={item => item.workOrderId} columns={[
-          { header: 'Work order', kind: 'title', width: '32%', cell: item => <>
+          { header: 'Work order', kind: 'title', cell: item => <>
             <a className="row-title" href={'#work-orders/' + item.workOrderId} aria-label={'Work order ' + item.workOrderId}><RecordId>{item.workOrderId}</RecordId></a>
             {' '}<span className="row-source">{item.source}</span>
             {item.originalTaskMissing && <span className="row-note">{currentTask}</span>}
             <span className="row-note clamp" dir="auto">{item.description}</span>
           </> },
-          { header: 'Equipment', cell: item => <span><AssetTag>{item.assetTag}</AssetTag><span className="row-note"><UserText>{item.equipmentName}</UserText></span></span> },
-          { header: technician ? 'Created' : 'Technician', width: '11.5rem', cell: item => technician ? <DateTime value={item.createdAt} />
+          { header: 'Equipment', width: '18%', cell: item => <span><AssetTag>{item.assetTag}</AssetTag><span className="row-note"><UserText>{item.equipmentName}</UserText></span></span> },
+          { header: technician ? 'Created' : 'Technician', width: technician ? '10rem' : '11.5rem', cell: item => technician ? <DateTime value={item.createdAt} />
             : <span><UserText>{item.technicianName}</UserText><span className="row-note"><DateTime value={item.createdAt} /></span></span> },
           { header: 'Priority', width: '5.5rem', cell: item => <Priority>{item.priority}</Priority> },
           { header: 'Status', width: '8rem', cell: item => <StatusBadge status={item.status} /> },
-          { header: 'Actions', kind: 'actions', width: '7rem', cell: item => <span className="row-actions">
+          { header: 'Actions', kind: 'actions', width: technician ? '13.75rem' : '7rem', cell: item => <span className="row-actions">
+            {technician && item.status === 'Assigned' && <Button small kind="quiet" icon="wrench" aria-label={'Start work order ' + item.workOrderId}
+              disabled={locked} onClick={() => start(startWork(item))}>Start</Button>}
+            {technician && item.status === 'InProgress' && <LinkButton small kind="quiet" icon="check" label={'Complete work order ' + item.workOrderId}
+              href={'#work-orders/' + item.workOrderId + '/complete'}>Complete</LinkButton>}
             <LinkButton small kind="quiet" icon="eye" href={'#work-orders/' + item.workOrderId} label={'Details for work order ' + item.workOrderId}>Details</LinkButton>
           </span> },
         ]} />
@@ -247,14 +264,6 @@ function OrderDetails({ item, technician, back, updated }: { item: Order; techni
     ['Total maintenance cost', <Money>{item.totalCost}</Money>],
   ]
 
-  const begin = () => start({
-    item, path: path + '/start', body: () => expected, saved: name + ' started.',
-    dialog: ({ busy, error, onCancel, onConfirm }) => <ConfirmDialog title={<>Start work order <RecordId>{item.workOrderId}</RecordId>?</>}
-      confirm="Start work" busy={busy} error={error} onCancel={onCancel} onConfirm={() => onConfirm({})}>
-      <p><AssetTag>{item.assetTag}</AssetTag> <UserText>{item.equipmentName}</UserText></p>
-      <p>MMS records the current time as the start of your work.</p>
-    </ConfirmDialog>,
-  })
   const review = () => start({
     item, path: path + '/review', body: () => expected, saved: name + ' reviewed.',
     dialog: ({ busy, error, onCancel, onConfirm }) => <ConfirmDialog title={<>Mark work order <RecordId>{item.workOrderId}</RecordId> as reviewed?</>}
@@ -271,7 +280,7 @@ function OrderDetails({ item, technician, back, updated }: { item: Order; techni
   return <>
     <PageHeader back={back} title={<>Work order <RecordId>{item.workOrderId}</RecordId></>} status={<StatusBadge status={item.status} />}
       actions={technician
-        ? item.status === 'Assigned' ? <Button kind="primary" icon="wrench" disabled={locked} onClick={begin}>Start work</Button>
+        ? item.status === 'Assigned' ? <Button kind="primary" icon="wrench" disabled={locked} onClick={() => start(startWork(item))}>Start work</Button>
           : item.status === 'InProgress' && <LinkButton kind="primary" icon="check" href={'#' + path + '/complete'}>Complete work</LinkButton>
         : open ? <Button icon="users" disabled={locked} onClick={reassign}>Reassign</Button>
           : item.status === 'Completed' && <Button kind="primary" icon="check" disabled={locked} onClick={review}>Mark as reviewed</Button>} />
@@ -393,9 +402,7 @@ function CompletionForm({ item, back, updated }: { item: Order; back: Back; upda
     if (latest.status === 'InProgress') {
       if (outcome !== 'conflict') return
       reloadInventory()
-      // The reason is at the top of the page, far above the button that was used.
-      focusHeading()
-      window.scrollTo(0, 0)
+      showRefusal()
       return
     }
     if (outcome === 'conflict') toast('This work order was already completed. Check the saved details.', 'info')

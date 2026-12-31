@@ -1,0 +1,154 @@
+/* The instrument board of the dashboard and the lists below it. */
+
+/* Prints keep the board and the bars, because their colors carry the values. */
+.dashboard { display: grid; gap: var(--s4); print-color-adjust: exact; }
+.dashboard > *, .dashboard-stack > * { min-width: 0; }
+.dashboard .panel { margin: 0; }
+.dashboard-stack { display: grid; align-content: start; gap: var(--s4); }
+
+/* Board: one dark surface with a module for each area */
+
+.board { container: board / inline-size; display: grid; border-radius: var(--r-surface); background: var(--board); color: var(--board-text); }
+.board-bays { display: grid; }
+.bay { display: grid; grid-template: 'title title' auto 'chart totals' auto / 6rem minmax(0, 1fr); align-content: center; align-items: center; gap: var(--s3) var(--s4); min-width: 0; padding: var(--s4); }
+.bay + .bay { border-top: 1px solid var(--board-line); }
+.bay h2 { grid-area: title; display: flex; align-items: center; gap: var(--s2); font-size: 1rem; color: var(--white); }
+.bay h2 .icon { color: var(--board-text-faint); }
+
+/* The windows work like an annunciator: a window lights up while something waits for action. */
+.board .metrics { grid-area: totals; margin: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+/* A doubled class outranks the phone layout that list totals use. */
+.board .metrics-cells { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.board .metric.metric { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); min-height: max(2.25rem, var(--control-small)); padding: .25rem var(--s3); border: 0; border-radius: var(--r-plate); background: var(--board-face); }
+.board .metric-label { font-size: .875rem; line-height: 1.35; color: var(--board-text); }
+.board .metric-value { font-size: 1.125rem; color: var(--white); }
+.board .metric:not(.metric-plain):hover { background: var(--board-raised); }
+.board .metric:focus-visible { outline-color: var(--white); outline-offset: 2px; border-radius: var(--r-plate); z-index: 1; }
+.board .metric.metric-lit:has(.mark-caution) { background: var(--lamp-caution); }
+.board .metric.metric-lit:has(.mark-danger) { background: var(--danger-fill); }
+.board .metric-lit:has(.mark-caution) :is(.metric-label, .metric-value) { color: var(--navy); }
+.board .metric-lit:has(.mark-danger) .metric-label { color: var(--white); }
+.board a.metric-lit:hover .metric-label { text-decoration: underline; text-underline-offset: 3px; }
+.board .mark-good { background: var(--lamp-good); }
+.board .mark-caution { background: var(--lamp-caution); }
+.board .mark-danger { background: var(--lamp-danger); }
+.board .mark-quiet { background: var(--lamp-quiet); }
+.board .metric-lit .mark { background: currentColor; }
+
+/* Charts of the board */
+
+.dial, .donut, .stages { grid-area: chart; position: relative; }
+.dial svg, .donut svg { display: block; width: 100%; height: 100%; fill: none; }
+.line-good { stroke: var(--lamp-good); }
+.line-caution { stroke: var(--lamp-caution); }
+.line-danger { stroke: var(--lamp-danger); }
+.line-quiet { stroke: var(--lamp-quiet); }
+.chart-text { font-size: .75rem; line-height: 1.3; text-align: center; }
+.chart-text b { display: block; font-size: 1.375rem; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; color: var(--white); }
+:is(.dial, .donut) .chart-text { position: absolute; inset: 0; display: grid; place-content: center; }
+
+.dial { width: min(100%, 17rem); aspect-ratio: 1; margin: 0 auto calc(var(--s5) * -1); }
+.dial-face { fill: var(--board-face); }
+.dial mask circle { stroke: var(--white); stroke-width: 60; stroke-dasharray: 270 360; transform-origin: center; rotate: 135deg; animation: dial-sweep var(--sweep) var(--ease); }
+.dial-needle { stroke: var(--white); stroke-width: 4; transform-origin: center; animation: needle var(--sweep) var(--ease); }
+.dial .chart-text { font-size: .9375rem; }
+.dial .chart-text b { font-size: 4rem; line-height: 1; letter-spacing: -.045em; }
+.dial-note { position: absolute; inset: auto 0 7%; font-size: var(--size-caption); text-align: center; color: var(--board-text-faint); }
+@keyframes dial-sweep { from { stroke-dashoffset: 270; } }
+@keyframes needle { from { rotate: 0deg; } }
+
+.donut { width: 6rem; aspect-ratio: 1; }
+.donut svg { stroke-width: 11; rotate: -90deg; }
+.donut-track { stroke: var(--board-line); }
+.donut .parts circle { animation: donut-part var(--sweep) var(--ease); }
+@keyframes donut-part { from { stroke-dasharray: 0 100; } }
+
+.stages .parts { display: flex; align-items: flex-end; gap: 4px; height: 4rem; padding: 0 .5rem; margin-bottom: var(--s1); border-bottom: 1px solid var(--board-text-faint); }
+.stages .parts i { flex: 1; border-radius: 3px 3px 0 0; transform-origin: bottom; animation: grow-y var(--sweep) var(--ease); }
+.stages .chart-text b { display: inline; font-size: .875rem; letter-spacing: 0; }
+@keyframes grow-y { from { transform: scaleY(0); } }
+
+/* A total points out its part of the chart. */
+.parts > * { transition: opacity var(--fast); }
+.bay:has(.metric:nth-child(1):is(:hover, :focus-visible)) .parts > :not(:nth-child(1)),
+.bay:has(.metric:nth-child(2):is(:hover, :focus-visible)) .parts > :not(:nth-child(2)),
+.bay:has(.metric:nth-child(3):is(:hover, :focus-visible)) .parts > :not(:nth-child(3)),
+.bay:has(.metric:nth-child(4):is(:hover, :focus-visible)) .parts > :not(:nth-child(4)) { opacity: .2; }
+
+.board .metric-wait { height: .875rem; background: var(--board-raised); }
+
+/* Lists: a leading mark, the record, then its time or status */
+
+.brief { list-style: none; margin: 0; padding: 0; }
+.brief li { position: relative; display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) auto; gap: 0 var(--s3); padding: var(--s3) var(--s6); margin-inline: calc(var(--s6) * -1); border-top: 1px solid var(--line); transition: background-color var(--fast); }
+.brief li:last-child { margin-bottom: calc(var(--s3) * -1); border-radius: 0 0 var(--r-surface) var(--r-surface); }
+.dashboard .panel-head { margin-bottom: var(--s4); }
+.dashboard .panel-head a { flex: none; }
+.brief li:has(a):hover { background: var(--surface-sunken); }
+/* The whole row opens the record. */
+.brief .row-title::after { content: ''; position: absolute; inset: 0; }
+.brief-lead .record-id { font-size: 1.25rem; line-height: 1.5; }
+.brief-text { overflow-wrap: anywhere; }
+.brief p { margin-top: .25rem; font-size: .875rem; color: var(--text-muted); text-wrap: pretty; }
+.brief-side { display: flex; flex-direction: column; align-items: flex-end; gap: .125rem; font-size: .875rem; }
+/* Above the link of the row, so the exact time stays in reach. */
+.brief-side time { position: relative; }
+.brief-label { font-size: var(--size-caption); color: var(--text-muted); }
+.brief-empty { color: var(--text-muted); }
+
+/* The longest downtime sets the scale of the ranking. */
+.ranking { display: grid; gap: var(--s4); margin: 0; padding: 0; list-style: none; }
+.ranking li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s3); overflow-wrap: anywhere; }
+.ranking-bar { grid-column: 1 / -1; display: flex; gap: 2px; height: .625rem; border-radius: 0 3px 3px 0; overflow: hidden; animation: grow-x var(--slow) var(--ease); transform-origin: left; }
+.ranking-bar i { flex-basis: 0; }
+.ranking p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--s4); font-size: var(--size-caption); color: var(--text-muted); }
+.ranking p span { display: inline-flex; align-items: center; gap: var(--s2); }
+.series-1 { background: var(--series-1); }
+.series-2 { background: var(--series-2); }
+
+.leaf { display: grid; place-content: center; justify-items: center; width: 3.5rem; min-height: 2.875rem; padding: .1875rem 0 .25rem; border-radius: var(--r-plate); font-size: .75rem; line-height: 1.25; white-space: nowrap; }
+.leaf b { font-size: 1.25rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.leaf.tone-quiet b { color: var(--text-strong); }
+
+/* The first module holds the main gauge. */
+.bay:first-child { grid-template: 'title' auto 'chart' auto 'totals' auto / minmax(0, 1fr); }
+
+@container board (min-width: 36rem) {
+  .bay { padding: var(--s4) var(--s6); }
+  .bay:first-child { grid-template: 'title title' auto 'chart totals' auto / 17rem minmax(0, 1fr); column-gap: var(--s8); }
+  .bay + .bay { grid-template: 'chart title' auto 'chart totals' auto / 6rem minmax(0, 1fr); column-gap: var(--s5); }
+  .bay + .bay .metrics-cells { grid-auto-flow: column; grid-template-columns: none; }
+  .bay + .bay .metric.metric { flex-direction: column; align-items: stretch; padding: .4375rem var(--s3); }
+  .bay + .bay .metric-value { font-size: 1.5rem; }
+}
+
+@container board (min-width: 57rem) {
+  .board-bays { grid-template-columns: 21rem minmax(0, 1fr); }
+  .bay:first-child { grid-row: span 3; grid-template: 'title' auto 'chart' auto 'totals' auto / minmax(0, 1fr); padding-block: var(--s6); }
+  .bay + .bay { border-inline-start: 1px solid var(--board-line); }
+  .bay:nth-child(2) { border-top: 0; }
+}
+
+@media (min-width: 1100px) {
+  .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .board, .dashboard-wait { grid-column: 1 / -1; }
+}
+
+/* A wide screen keeps the waiting requests beside the board. */
+@media (min-width: 1700px) {
+  .dashboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dashboard > .panel { align-self: start; }
+  .board { grid-column: 1 / 3; }
+  .dashboard > .beside-board { grid-area: 1 / 3; align-self: stretch; }
+}
+
+@media (max-width: 719px) {
+  .brief li { grid-template-columns: 3.5rem minmax(0, 1fr); padding: var(--s3) var(--s4); margin-inline: calc(var(--s4) * -1); }
+  .brief-side { grid-column: 2; flex-flow: row wrap; align-items: center; gap: 0 var(--s2); margin-top: var(--s1); }
+}
+
+/* System colors replace backgrounds, but the bars of a chart carry data. */
+@media (forced-colors: active) {
+  .stages .parts, .ranking-bar, .ranking .mark { forced-color-adjust: none; }
+  .dial-needle { stroke: CanvasText; }
+}

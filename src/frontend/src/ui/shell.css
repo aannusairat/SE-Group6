@@ -8,7 +8,7 @@
 .sidebar { position: sticky; top: 0; height: 100dvh; background: var(--nav); color: var(--nav-text); overflow: hidden; }
 .drawer-body { height: 100%; }
 .nav { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--nav-text); }
-.nav-brand { display: flex; align-items: center; justify-content: space-between; height: 3.5rem; padding: 0 1.125rem; color: var(--white); flex: none; }
+.nav-brand { display: flex; align-items: center; justify-content: space-between; height: var(--bar); padding: 0 1.125rem; color: var(--white); flex: none; }
 .nav-brand a { color: inherit; text-decoration: none; border-radius: var(--r-control); }
 .nav-links { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s3) var(--s3) var(--s4); }
 .nav-group + .nav-group { margin-top: var(--s5); }
@@ -32,7 +32,7 @@
 .shell-narrow .nav-group + .nav-group { padding-top: var(--s4); margin-top: var(--s4); border-top: 1px solid var(--nav-line); }
 
 .workarea { min-width: 0; display: flex; flex-direction: column; }
-.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--s3); height: 3.5rem; padding: 0 var(--s6) 0 var(--s4); background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--s3); height: var(--bar); padding: 0 var(--s6) 0 var(--s4); background: var(--surface); border-bottom: 1px solid var(--line); }
 .crumbs { flex: 1; min-width: 0; }
 .crumbs ol { display: flex; align-items: center; gap: .375rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; color: var(--text-muted); white-space: nowrap; }
 .crumbs li + li { display: flex; align-items: center; gap: .375rem; }
@@ -63,18 +63,18 @@
 
 /* Sign in: a gauge face, cropped by the panel edge, above the product name. */
 .entry { display: grid; grid-template-columns: minmax(22rem, 5fr) 7fr; min-height: 100dvh; background: var(--surface); }
-.entry-side { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s8); padding: clamp(2rem, 3.4vw, 3.5rem); background: var(--navy); color: var(--white); overflow: hidden; }
+.entry-side { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s8); padding: clamp(2rem, 3.4vw, 3.5rem); background: var(--board); color: var(--white); overflow: hidden; }
 .entry-side > :not(.entry-gauge) { position: relative; }
 .entry-side .wordmark { font-size: 2.25rem; }
 .entry-intro { max-width: 27rem; }
 .entry-intro p:first-child { font-size: clamp(1.75rem, 2.7vw, 2.75rem); font-weight: 600; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
 .entry-intro p:last-child { max-width: 34ch; margin-top: var(--s4); font-size: var(--size-lead); line-height: 1.5; color: var(--nav-text); }
 .entry-gauge { position: absolute; top: 40%; left: 100%; width: min(150%, 100dvh); translate: -50% -58%; fill: none; }
-.gauge-face { fill: #1c3344; }
-.gauge-ring { stroke: var(--nav-line); stroke-width: 1.5; }
+.gauge-face { fill: var(--board-face); }
+.gauge-ring { stroke: var(--board-line); stroke-width: 1.5; }
 .gauge-minor { stroke: #45606f; stroke-width: 1.5; }
 .gauge-major { stroke: #7e95a4; stroke-width: 3; }
-.gauge-needle { transform-origin: 500px 500px; rotate: 14deg; animation: settle 1100ms var(--ease) both; }
+.gauge-needle { transform-origin: 500px 500px; rotate: 14deg; animation: settle var(--sweep) var(--ease) both; }
 .gauge-needle path { stroke: var(--amber); stroke-width: 4; }
 .gauge-needle circle { fill: var(--amber); }
 @keyframes settle { from { rotate: -46deg; } }

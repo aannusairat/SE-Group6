@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ApiError, errorMessage } from './api'
 import { useAuth } from './Auth'
+import type { Outcome } from './Commands'
 import { LinkButton } from './ui/Button'
-import { PageHeader } from './ui/Data'
+import { backText, PageHeader, showRefusal, type Back } from './ui/Data'
 import { EmptyState, LoadError, Skeleton } from './ui/Feedback'
 
 interface Page<T> {
@@ -90,20 +91,34 @@ export function RecordPage<T>({ source, title, name, back, children }: {
   source: { record?: T; error?: string; missing?: boolean; reload: () => void }
   title: string
   name: string
-  back: { href: string; label: string }
+  back?: Back
   children: (record: T) => ReactNode
 }) {
   if (source.record) return children(source.record)
   return <>
-    <PageHeader title={title} back={back} />
+    {/* The empty state has its own way back. */}
+    <PageHeader title={title} back={source.missing ? undefined : back} />
     <div className="list">
       {source.missing ? <EmptyState title={'This ' + name + ' does not exist'}
-        action={<LinkButton href={back.href} icon="left">{'Back to ' + back.label.toLowerCase()}</LinkButton>}>
+        action={back && <LinkButton href={back.href} icon="left">{backText(back)}</LinkButton>}>
         The link may be old, or the record is not available to you.
       </EmptyState> : source.error ? <LoadError message={source.error} retry={source.reload} />
         : <Skeleton label={name} />}
     </div>
   </>
+}
+
+// Follows an action in a row. The rows and totals load again, and the row may leave the filtered list, so the list takes the focus.
+export function useRowAction(...reload: (() => void)[]) {
+  const list = useRef<HTMLElement>(null)
+  function done(outcome: Outcome) {
+    for (const run of reload) run()
+    // A late answer must not move a user who has left the list.
+    if (!list.current) return
+    if (outcome === 'conflict') showRefusal()
+    else list.current.focus()
+  }
+  return { list, done }
 }
 
 // Keeps the focus in the list when the focused control disappears, such as Clear filters.

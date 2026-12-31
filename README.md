@@ -288,9 +288,9 @@ The MMS will be developed through design checkpoints and functional increments, 
 | v0.7.0 | Merge `bfd5177` into `dev` | Spare parts and maintenance costs |
 | v0.7.1 | PR #11, `8f90ace` | [Spare parts regression fix](docs/testing.md#v070-browser-regression) |
 | v0.8.0 | PR #12, `371d273` and PR #13, `0eab18e` | [Maintenance history, reports and dashboard](docs/testing.md#v080-maintenance-history-reports-and-dashboard) |
-| v0.9.0, not tagged | PR #14, `1f37b4d` | [Simulated IoT monitoring](docs/testing.md#v090-simulated-iot-monitoring-and-alerts) and the [integration with v0.8.0](docs/testing.md#v080-and-v090-integration) |
+| v0.9.0 | PR #14, `1f37b4d` and PR #15, `f0d078c` | [Simulated IoT monitoring](docs/testing.md#v090-simulated-iot-monitoring-and-alerts), the [integration with v0.8.0](docs/testing.md#v080-and-v090-integration) and the [final quality review](docs/testing.md#final-quality-review) |
 
-v0.8.0 is the latest tagged checkpoint, at `0eab18e`. v0.9.0 is merged into `dev` but not tagged. Student review and formal manual acceptance of v0.6.0 to v0.9.0 are [pending](docs/testing.md#v060-student-manual-testing). The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
+v0.9.0 is the latest tagged checkpoint, at `f0d078c`. The student reported the [manual acceptance](docs/testing.md#student-manual-acceptance) of the core workflows on 31 December 2026. Code review of v0.6.0 to v0.9.0 and the open [numbered manual checks](docs/testing.md#mapping-to-the-numbered-manual-tests) are pending. The [increment plan](docs/incremental_development_plan.md) lists the remaining versions.
 
 ---
 

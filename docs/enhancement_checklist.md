@@ -11,6 +11,8 @@ The rows define acceptance checks. The batch sections below record what is imple
 5. B5 Industrial Precision and all existing screens. Implemented. Student review and manual acceptance are pending.
 6. v0.5.0 corrective orders and assignee safeguards. Follow with v0.6.0 preventive occurrences, v0.7.0 atomic stock and historical pricing, v0.8.0 history and reports, v0.9.0 simulated readings and alerts, then v1.0.0 integration and optional animations.
 
+The student reported the [manual acceptance](testing.md#student-manual-acceptance) of the core workflows on 31 December 2026. The [mapping](testing.md#mapping-to-the-numbered-manual-tests) shows partial coverage of the numbered checks. The pending notes in this file refer to those.
+
 ## Functional scope
 
 | ID | Target | Requirements and dependencies | Acceptance |
@@ -292,7 +294,7 @@ The approved design did not settle these points. The student approved all five o
 
 ## v0.9.0 implementation
 
-The [student brief](../prompts/v0.9.0-simulated-iot-monitoring.md) defines this scope. [Traceability](traceability_matrix.md#v090-implementation) holds the mapping. It is integrated with v0.8.0 and merged into `dev` by PR #14 at `1f37b4d`. It is not tagged. Student review and manual acceptance are pending.
+The [student brief](../prompts/v0.9.0-simulated-iot-monitoring.md) defines this scope. [Traceability](traceability_matrix.md#v090-implementation) holds the mapping. It is integrated with v0.8.0 and merged into `dev` by PR #14 at `1f37b4d`. The [final quality review](testing.md#final-quality-review) followed in PR #15 at `f0d078c`, tagged `v0.9.0`. Student review and manual acceptance are pending.
 
 | Task | Implemented |
 |---|---|

@@ -10,7 +10,7 @@ import { DataTable, Facts, FilterSelect, Metrics, PageHeader, Pagination, Panel,
 import { ConfirmDialog } from './ui/Dialog'
 import { EmptyState, Notice, useToast } from './ui/Feedback'
 import { PasswordField, SelectField, TextField, useForm } from './ui/Form'
-import { DateTime, StatusBadge, UserText } from './ui/Format'
+import { DateTime, EmailAddress, StatusBadge, UserText } from './ui/Format'
 import { email, newPassword, text, trimText } from './ui/validate'
 
 interface Counts { total: number; active: number; inactive: number }
@@ -18,7 +18,7 @@ const roleOptions = roles.map(role => [role, role] as const)
 
 export function ProfileFacts({ user }: { user: User }) {
   return <Facts items={[
-    ['Email', <bdi dir="ltr">{user.email}</bdi>],
+    ['Email', <EmailAddress>{user.email}</EmailAddress>],
     ['Status', <StatusBadge status={user.isActive ? 'Active' : 'Inactive'} />],
     ['Phone number', user.phoneNumber ? <bdi dir="ltr" className="figures">{user.phoneNumber}</bdi> : <UserText>{null}</UserText>],
     ['Specialization', <UserText>{user.specialization}</UserText>],
@@ -91,10 +91,10 @@ function UserList() {
         {search ? 'Try another name or email.' : 'No account has this role and status.'}
       </EmptyState>}>
         <DataTable caption="Users" rows={page.items ?? []} busy={page.busy} rowKey={user => user.userId} columns={[
-          { header: 'Name', kind: 'title', cell: user => <>
+          { header: 'Name', kind: 'title', cell: user => <span className="person"><Avatar name={user.fullName} /><span>
             <a className="row-title" href={'#users/' + user.userId}><UserText>{user.fullName}</UserText></a>
-            <bdi className="row-note" dir="ltr">{user.email}</bdi>
-          </> },
+            <EmailAddress className="row-note">{user.email}</EmailAddress>
+          </span></span> },
           { header: 'Role', width: '8.5rem', cell: user => user.role },
           { header: 'Status', width: '7.5rem', cell: user => <StatusBadge status={user.isActive ? 'Active' : 'Inactive'} /> },
           { header: 'Last sign-in', width: '10.5rem', cell: user => <DateTime value={user.lastLoginAt} empty="Never" /> },

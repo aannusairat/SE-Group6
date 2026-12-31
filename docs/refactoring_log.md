@@ -235,3 +235,45 @@ An independent AI review of all these changes found no Critical, High or Medium 
 - The check and the conversion of a quantity removed different white space. Both now use the same function.
 - Three tests were too weak: Keep my draft with an edited quantity, a part quantity after an expired session, and the order of the version and date checks.
 - The older issue: a completion request with `"parts": [null]` returned 500. Nothing was saved, and the interface never sends it. The student approved the fix afterwards. [WorkOrderService](../src/backend/Services/WorkOrderService.cs) now refuses an empty entry with 400, like every other invalid part.
+
+### Interface polish for v1.0.0
+
+The [brief](../prompts/v1.0.0-final-release.md#interface-polish) of 31 December 2026 allows visual changes only. The gauge of the sign-in page moved from [Login](../src/frontend/src/Login.tsx) to [Charts](../src/frontend/src/ui/Charts.tsx), because the dashboard dial uses the same scale. The dashboard styles moved from `components.css` to [dashboard.css](../src/frontend/src/ui/dashboard.css).
+
+An independent AI review found no High defect. All its findings are in the new code and corrected. Evidence is in [testing](testing.md#interface-polish-for-v100).
+
+| Severity | Problem | Change |
+|---|---|---|
+| Medium | Between the tested widths, for example at 1180 px, the board cut the work order labels. | The board changes its layout earlier. A test checks 53 widths. |
+| Medium | The dial drew no mark for one machine and cut the marks of two. | Its mask uses the coordinates of the whole dial. |
+| Medium | A part below 1% of a donut was covered by the next one. | A part below 2% is drawn as 2%. The figures beside it are exact. |
+| Medium | In the downtime ranking, only the color told corrective and preventive work apart. | Each row names both with their time. |
+| Medium | The link over a whole row covered the exact UTC time in the tooltip. | The time is above the link. |
+| Low | The place kept for the downtime ranking was too small, so lists below it moved. | It has five rows, the most that the API returns. |
+| Low | A lit window was unreadable for a moment while its color appeared. | It appears without a transition. |
+| Low | A negative reading filled its bar. | The bar stays empty. |
+| Low | Prints and forced colors lost the board or its bars. | Both keep them. |
+| Low | In the report tables, figures with a bar stood higher than the others. | All figures of a row share one line. |
+
+The review counted prints and forced colors as two findings. Two of its suggestions are not applied: another word for machine, and a class for one layout rule that is now removed.
+
+#### Student visual corrections
+
+The visual review of the student and an independent UI review found two remaining issues on 31 December 2026. Evidence is in [testing](testing.md#student-visual-corrections).
+
+| ID | Module | Problem | Change |
+|---|---|---|---|
+| UI-01 | [Equipment sensors](../src/frontend/src/Monitoring.tsx) | The status stood behind the value, so its place depended on the length of the value. At some widths it moved to the next line for one sensor only, and the bar and the notes moved with it. | Every sensor has the same four rows: name, value, status with its bar, and notes. Sensors side by side share these rows, also without a reading. Threshold and time have their own lines. |
+| UI-02 | [Spare parts](../src/frontend/src/SpareParts.tsx) | The empty inventory repeated the button Register spare part of the page header. | The button in the empty state is removed. |
+
+#### Usability corrections
+
+Requested by the student after the manual acceptance on 31 December 2026. Evidence is in [testing](testing.md#usability-corrections).
+
+| ID | Module | Problem | Change |
+|---|---|---|---|
+| UI-03 | [PageHeader](../src/frontend/src/ui/Data.tsx), [RecordPage](../src/frontend/src/Pages.tsx) | Every detail and nested page already had a link back, but CSS hid it from 1024 px. Only the breadcrumb led back there. | The link shows at every width and says where it goes, such as "Back to work orders". It uses the existing router, so filters and the question about unsaved changes stay. |
+| UI-04 | [Work orders](../src/frontend/src/WorkOrders.tsx), [Schedules](../src/frontend/src/Schedules.tsx), [Commands](../src/frontend/src/Commands.tsx) | Starting work and creating a work order from a schedule needed the details page first. | Technicians have Start or Complete in the row. Complete opens the form. Supervisors create a work order in the schedule row, as they already did for requests. List and details share one definition of each action. `useRowAction` holds what the three lists do afterwards. |
+| UI-05 | [Format](../src/frontend/src/ui/Format.tsx) | Completed did not say that a review is still missing. | The badge of the saved status Completed adds "Awaiting review". Totals and the filter use that name, and the dashboard says "To review", which fits its board. No new status (BR-06). |
+
+Mark as reviewed, Reassign and Reopen stay on the details page. A review needs the work details, cost and downtime, and the others need a reason. After a conflict, a list now shows the reason at the top of the page, also for requests. The Equipment column of the work order list no longer breaks asset tags at about 1180 px.

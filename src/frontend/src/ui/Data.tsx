@@ -4,18 +4,22 @@ import { IconButton } from './Button'
 import { formatNumber, type Tone } from './Format'
 import { Icon } from './Icon'
 
+export interface Back { href: string; label: string }
+
+export const backText = ({ label }: Back) => 'Back to ' + label.toLowerCase()
+
 export function PageHeader({ title, status, actions, back }: {
   title: ReactNode
   status?: ReactNode
   actions?: ReactNode
-  back?: { href: string; label: string }
+  back?: Back
 }) {
   const { moved } = useRouter()
   const heading = useRef<HTMLHeadingElement>(null)
   // Announce the new page to keyboard and screen reader users after navigation.
   useEffect(() => { if (moved) heading.current?.focus({ preventScroll: true }) }, [])
   return <header className="page-header">
-    {back && <a className="back-link" href={back.href}><Icon name="left" size={16} />{back.label}</a>}
+    {back && <div className="page-back"><a className="back-link" href={back.href}><Icon name="left" size={16} />{backText(back)}</a></div>}
     <div className="page-title">
       <h1 ref={heading} tabIndex={-1}>{title}</h1>
       {status}
@@ -27,15 +31,21 @@ export function PageHeader({ title, status, actions, back }: {
 // The page heading is a safe place for the focus when the used control disappears.
 export const focusHeading = () => document.querySelector<HTMLElement>('#content h1')?.focus({ preventScroll: true })
 
-export function Panel({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
-  return <section className="panel">
+// A refused action is explained at the top of the page, which can be far above the control that was used.
+export function showRefusal() {
+  focusHeading()
+  window.scrollTo(0, 0)
+}
+
+export function Panel({ title, children, actions, className = '' }: { title?: string; children: ReactNode; actions?: ReactNode; className?: string }) {
+  return <section className={('panel ' + className).trim()}>
     {title && <header className="panel-head"><h2>{title}</h2>{actions}</header>}
     {children}
   </section>
 }
 
-export function Facts({ items }: { items: [string, ReactNode, 'wide'?][] }) {
-  return <dl className="facts">
+export function Facts({ items, figures }: { items: [string, ReactNode, 'wide'?][]; figures?: boolean }) {
+  return <dl className={'facts' + (figures ? ' facts-figures' : '')}>
     {items.map(([label, value, wide]) => <div key={label} className={wide && 'facts-wide'}><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl>
 }
@@ -45,11 +55,13 @@ export interface Metric {
   label: string
   value?: number
   tone?: Tone
+  /** Something waits for action while the value is above zero. The dashboard board lights this status. */
+  alert?: boolean
 }
 
 // Counts double as filters, or as links when href is set. Without either they are plain figures.
-// The bar shows how the statuses share the total.
-export function Metrics({ label, items, active, onSelect, href, error, retry }: {
+// The bar shows how the statuses share the total. An active filter dims the other statuses.
+export function Metrics({ label, items, active, onSelect, href, error, retry, bar = true }: {
   label: string
   items: Metric[]
   active?: string
@@ -57,6 +69,7 @@ export function Metrics({ label, items, active, onSelect, href, error, retry }: 
   href?: (key: string) => string
   error?: string
   retry?: () => void
+  bar?: boolean
 }) {
   if (error) return <p className="metrics-error">Totals are unavailable. <button type="button" className="text-button" onClick={retry}>Try again</button></p>
   const parts = items.filter(item => item.tone && item.value)
@@ -64,19 +77,20 @@ export function Metrics({ label, items, active, onSelect, href, error, retry }: 
     <div className="metrics-cells">
       {items.map(item => {
         const key = item.key || 'all'
+        const look = 'metric' + (item.alert && item.value ? ' metric-lit' : '')
         const content = <>
           <span className="metric-label">{item.tone && <i className={'mark mark-' + item.tone} />}{item.label}</span>
           <span className="metric-value">{item.value === undefined ? <i className="metric-wait" /> : formatNumber(item.value)}</span>
         </>
-        if (href) return <a key={key} className="metric" href={href(item.key)}>{content}</a>
-        if (!onSelect) return <div key={key} className="metric metric-plain">{content}</div>
-        return <button key={key} type="button" className="metric" aria-pressed={active === item.key}
+        if (href) return <a key={key} className={look} href={href(item.key)}>{content}</a>
+        if (!onSelect) return <div key={key} className={look + ' metric-plain'}>{content}</div>
+        return <button key={key} type="button" className={look} aria-pressed={active === item.key}
           onClick={() => onSelect(item.key)}>{content}</button>
       })}
     </div>
-    <div className="metrics-bar" aria-hidden="true">
-      {parts.map(item => <i key={item.key} className={'mark-' + item.tone} style={{ flexGrow: item.value }} />)}
-    </div>
+    {bar && <div className="metrics-bar" aria-hidden="true">
+      {parts.map(item => <i key={item.key} className={'mark-' + item.tone + (active && active !== item.key ? ' mark-dim' : '')} style={{ flexGrow: item.value }} />)}
+    </div>}
   </div>
 }
 

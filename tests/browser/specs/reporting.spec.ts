@@ -109,3 +109,39 @@ test('a failed dashboard can be loaded again', async ({ as }) => {
   await mms.button('Try again').click()
   await expect(mms.page.getByRole('group', { name: 'Work orders' })).toBeVisible()
 })
+
+test('the charts show a single machine and a very small share', async ({ as }) => {
+  const mms = await as('supervisor')
+  const { page } = mms
+  await page.route('**/api/dashboard', async route => {
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...await response.json(),
+      equipment: { total: 1, operational: 1, underMaintenance: 0, outOfService: 0 },
+      requests: { total: 1000, pending: 1, approved: 999, rejected: 0 } } })
+  })
+  await page.reload()
+  await mms.heading('Dashboard')
+  for (const [name, total] of [['Equipment', 'of 1 operational'], ['Maintenance requests', '1,000 in total']]) {
+    const bay = page.locator('.bay', { has: page.getByRole('heading', { name }) })
+    await expect(bay).toContainText(total)
+    const chart = bay.locator('svg').last()
+    const drawn = await chart.screenshot({ animations: 'disabled' })
+    await chart.locator('.parts > :first-child').evaluate(part => { part.style.visibility = 'hidden' })
+    expect(drawn.equals(await chart.screenshot({ animations: 'disabled' })), name + ' shows its first part').toBe(false)
+  }
+})
+
+test('the dashboard board keeps its labels inside at every width', async ({ as }, { project }) => {
+  test.skip(project.name !== 'desktop-1280', 'Runs once and covers every width.')
+  const mms = await as('supervisor')
+  const { page } = mms
+  await mms.open('dashboard', 'Dashboard')
+  await expect(page.locator('.board .metric-value').first()).toBeVisible()
+  const cut: string[] = []
+  for (let width = 360; width <= 1920; width += 30) {
+    await page.setViewportSize({ width, height: 800 })
+    cut.push(...await page.locator('.board .metric').evaluateAll((cells, width) => cells
+      .filter(cell => cell.scrollWidth > cell.clientWidth).map(cell => width + ' px: ' + cell.textContent), width))
+  }
+  expect(cut).toEqual([])
+})
